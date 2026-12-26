@@ -62,7 +62,7 @@ Restant : PBKDF2 à 60 000 tours est sous les recommandations actuelles (limite 
 
 - Une seule entreprise par serveur : aucune colonne « entreprise ». C'est le plus gros chantier de la version internationale.
 - Le téléphone télécharge toutes les fiches : adapté à une usine, pas à un groupe. Il faudra limiter par site et par période.
-- L'offre gratuite permet 500 000 appels par mois. Avec une synchronisation toutes les 90 secondes, 8 h par jour, cela couvre environ 50 personnes actives (estimation). Au-delà, ou pour vendre à plusieurs clients, il faudra une offre payante.
+- L'offre gratuite permet 500 000 appels par mois. Avec une synchronisation toutes les 90 secondes, 8 h par jour, cela couvre environ 40 personnes actives (estimation). Au-delà, ou pour vendre à plusieurs clients, il faudra une offre payante.
 
 ## 9. Recommandations
 

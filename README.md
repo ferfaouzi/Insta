@@ -1,4 +1,4 @@
-# Pannes
+# PANNES INDUSTRY 2027
 
 Application Android et page Web de suivi des pannes, avec un serveur gratuit (Supabase). Dépôt public : aucune donnée réelle, aucun secret.
 
@@ -8,11 +8,12 @@ Application Android et page Web de suivi des pannes, avec un serveur gratuit (Su
 | `app/src/main/assets/seed.js` | données de démonstration inventées ; seules les listes générales vont au serveur |
 | `supabase/migrations` | base : tables privées, sécurité par ligne sans aucune ouverture publique |
 | `supabase/functions/api` | serveur : connexion, droits, synchronisation, photos |
+| `web/`, `tools/page-worker.js`, `tools/page.sh` | page Web installable et programme qui la sert |
 | `tools/online.sh` | met l'adresse du serveur dans l'application et en retire les données |
 | `tools/sauvegarde.mjs` | sauvegarde chiffrée de la base, restaurable dans l'application |
 | `tests/` | tests automatiques |
 
-La mise en ligne est décrite dans `MISE-EN-LIGNE.md`.
+Documents : `AUDIT_INITIAL.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `SECURITY.md`, `TEST_REPORT.md`, `DEPLOYMENT.md`, `ROLLBACK.md`, `USER_GUIDE_FR.md`, `ADMIN_GUIDE.md`, `MISE-EN-LIGNE.md`, et dans `docs/` : droits, normes, indicateurs.
 
 ## Tester
 
