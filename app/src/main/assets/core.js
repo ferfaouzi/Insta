@@ -100,7 +100,11 @@ function filter(D,q,now){q=q||{};const s=norm(q.text);return live(D.f).filter(f=
  if(s&&norm([f.no,f.equipName,f.shortName,f.cost,f.plant,f.type&&f.type.fr,f.desc,f.declarant,f.agent,f.responsible].join(' ')).indexOf(s)<0)return false;
  return true}).sort((a,b)=>b.downSince-a.downSince||numOf(b.no)-numOf(a.no))}
 function group(L,key,val){const m=new Map();L.forEach(x=>{const k=key(x);if(k==null||k==='')return;const v=m.get(k)||{k,n:0,min:0};v.n++;v.min+=val?val(x):0;m.set(k,v)});return Array.from(m.values())}
-/* MTBF = (temps calendaire × nb de machines − arrêts) × heures d'ouverture/24 ÷ nb de pannes. MTTR = arrêt moyen des pannes terminées. */
+/* Temps de réparation d'une panne : temps couvert par les interventions, sans compter deux fois deux techniciens présents ensemble.
+   Une clôture rapide donne seulement les minutes d'arrêt : sa réparation est inconnue (null), elle n'entre pas dans le MTTR. */
+function repair(D,f){const L=ivOf(D,f.id).filter(i=>!(f.quick&&i.start===f.downSince)).map(i=>[i.start,typeof i.minutes==='number'&&i.minutes>=0?(i.end?Math.min(i.end,i.start+i.minutes*MIN):i.start+i.minutes*MIN):i.end||i.start]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]);if(!L.length)return null;
+ let min=0,end=0;L.forEach(x=>{const a=Math.max(x[0],end);if(x[1]>a)min+=x[1]-a;end=Math.max(end,x[1])});return {min:min/MIN,wait:Math.max(0,L[0][0]-f.downSince)/MIN}}
+/* MTBF = (temps calendaire × nb de machines − arrêts) × heures d'ouverture/24 ÷ nb de pannes. MTTR = réparation moyenne, MDT = arrêt moyen, attente = arrêt avant la première intervention. */
 function stats(D,q,now){now=now||Date.now();const from=q.from||now-30*DAY,to=Math.min(q.to||now,now);
  const base=Object.assign({},q,{from:0,to:0,archive:'all'});
  const all=filter(D,base).filter(f=>f.status!=='cancelled'),inAll=new Set(all),L=all.filter(f=>f.downSince>=from&&f.downSince<=to);
@@ -108,7 +112,7 @@ function stats(D,q,now){now=now||Date.now();const from=q.from||now-30*DAY,to=Mat
  const eq=live(D.e).filter(e=>(!q.equipId||e.id===q.equipId)&&(!q.plant||e.plant===q.plant));
  const nEq=Math.max(eq.length,q.equipId?1:0),span=Math.max(1,(to-from)/MIN),down=over.reduce((s,f)=>s+dt(f),0),cal=nEq*span;
  const openR=Math.min(24,Math.max(1,cfg(D).openHours||24))/24;
- const fin=L.filter(f=>f.endAt&&downtime(f,now)>0);
+ const fin=L.filter(f=>f.endAt&&downtime(f,now)>0),RP=L.filter(f=>f.endAt).map(f=>repair(D,f)).filter(Boolean),avg=k=>RP.length?RP.reduce((s,r)=>s+r[k],0)/RP.length:null;
  const I=live(D.i).filter(i=>i.start>=from&&i.start<=to&&(!q.tech||i.tech===q.tech)&&D.f[i.fid]&&!D.f[i.fid]._del&&inAll.has(D.f[i.fid]));
  const label=f=>f.shortName&&norm(f.shortName)!==norm(f.equipName)?f.equipName+' · '+f.shortName:f.equipName;
  const both=[...new Set(L.concat(over))],mk=(key)=>group(both,key,dt).map(g=>{g.n=L.filter(f=>key(f)===g.k).length;return g}).sort((a,b)=>b.min-a.min||b.n-a.n);
@@ -117,7 +121,7 @@ function stats(D,q,now){now=now||Date.now();const from=q.from||now-30*DAY,to=Mat
  const c={labor:0,parts:0,ext:0,total:0};let ivTot=0;I.forEach(i=>{ivTot+=ivMin(i);const l=ivMin(i)/60*(+i.rate||0),p=(i.parts||[]).reduce((s,x)=>s+x.qty*(+x.price||0),0),e=+i.extCost||0;c.labor+=l;c.parts+=p;c.ext+=e;c.total+=l+p+e});
  const rep={};L.forEach(f=>{const n=repeats(D,f);if(n>=(cfg(D).repeatN||3)){const k=(f.equipId||f.equipName)+'|'+f.type.fr;if(!rep[k]||rep[k].n<n)rep[k]={k:label(f)+' / '+f.type.fr,n,min:0,equipId:f.equipId,type:f.type}}});
  const nb=Math.min(31,Math.max(1,Math.ceil((to-from)/DAY))),w=(to-from)/nb,trend=[];for(let i=0;i<nb;i++){const a=from+i*w,b=a+w;const X=L.filter(f=>f.downSince>=a&&(f.downSince<b||(i===nb-1&&f.downSince<=b)));trend.push({a,b,n:X.length,min:over.reduce((s,f)=>s+downtime(f,now,a,b),0)})}
- return {from,to,list:L,n:L.length,open:L.filter(isOpen).length,down,nEq,mtbf:L.length?Math.max(0,cal-down)*openR/L.length:null,mttr:fin.length?fin.reduce((s,f)=>s+downtime(f,now),0)/fin.length:null,avail:cal?Math.max(0,1-down/cal):null,
+ return {from,to,list:L,n:L.length,open:L.filter(isOpen).length,down,nEq,mtbf:L.length?Math.max(0,cal-down)*openR/L.length:null,mttr:avg('min'),nRep:RP.length,wait:avg('wait'),mdt:fin.length?fin.reduce((s,f)=>s+downtime(f,now),0)/fin.length:null,avail:cal?Math.max(0,1-down/cal):null,
   byEquip:mk(label),byPlant:mk(f=>f.plant||'—'),byType:mk(f=>f.type?f.type.fr:'—'),byPrio:['A','B','C'].map(p=>({k:p,n:L.filter(f=>f.prio===p).length})),byStatus:Object.keys(STATUS).map(s=>({k:s,n:L.filter(f=>f.status===s).length})),techs,parts:Object.keys(use).map(k=>use[k]).sort((a,b)=>b.n-a.n),cost:c,nIv:I.length,min:ivTot,rep:Object.keys(rep).map(k=>rep[k]).sort((a,b)=>b.n-a.n),trend}}
 
 /* ---- maintenance préventive ----
@@ -146,6 +150,19 @@ function prevStats(D,q,now){now=now||Date.now();const today=dayOf(now),from=dayO
  const L=R.filter(t=>t.due>=from&&t.due<=to0),done=L.filter(t=>!t.skip),late=plans(D,q).filter(x=>x.due>=from&&x.due<=to0&&x.due<today).length,missed=L.reduce((s,t)=>s+(t.missed||0),0),onTime=done.filter(t=>t.day<=t.due).length,total=L.length+missed+late;
  const W=R.filter(t=>!t.skip&&t.day>=from&&t.day<=to0),min=W.reduce((s,t)=>s+ivMin(t),0),cost=W.reduce((s,t)=>s+ivMin(t)/60*(+t.rate||0)+(t.parts||[]).reduce((a,p)=>a+p.qty*(+p.price||0),0),0);
  return {total,done:done.length,onTime,skipped:L.length-done.length,missed,late,rate:total?onTime/total:null,min,cost,n:W.length,nok:W.filter(t=>t.nok>0).length}}
+
+/* ---- import des machines ---- */
+const IMP=['code','name','shortName','family','cost','plant','workshop','line','location','ref','brand','model','serial','notes'];
+/* Étiquette d'une autre machine portant ce texte : le scan ouvrirait la mauvaise fiche. */
+const qrOwner=(D,code,id)=>live(D.e).find(e=>e.id!==id&&(e.qr||[]).some(q=>low(q)===low(code)));
+/* Dit ce que deviendra chaque ligne, sans rien écrire : new, upd (ch = champs changés), same ou err (msg = raison). */
+function importCheck(D,rows,o){o=o||{};const E=live(D.e),by={},qr={},nm={},seen={};E.forEach(e=>{by[low(e.code)]=e;nm[norm(e.name)+'|'+norm(e.shortName)]=e;(e.qr||[]).forEach(q=>{qr[low(q)]=e})});rows.forEach(r=>{const c=low(S(r.code));if(c)seen[c]=seen[c]||0});let n=E.length+1;
+ const gen=()=>{let c;do{c='EQ-'+String(n++).padStart(3,'0')}while(by[low(c)]||qr[low(c)]||low(c) in seen);return c};
+ return rows.map(r=>{let code=S(r.code),e=by[low(code)];const bad=msg=>({row:r,code,st:'err',msg});if(!code){if(!o.gen)return bad('Code manquant');if(!S(r.name))return bad('Nom manquant');e=nm[norm(r.name)+'|'+norm(r.shortName)];code=e?e.code:gen()}
+  if(IMP.some(k=>S(r[k]).length>(k==='notes'?2000:200)))return bad('Texte trop long');if(seen[low(code)])return bad('Même code deux fois dans le fichier');seen[low(code)]=1;
+  if(e){const ch=IMP.filter(k=>k!=='code'&&S(r[k])&&S(r[k])!==S(e[k]));return ch.length?(o.update?{row:r,code,st:'upd',id:e.id,ch,msg:ch.map(k=>IMPN[k]+' : '+(S(e[k])||'vide')+' → '+S(r[k])).join(', ')}:{row:r,code,st:'same',msg:'Différences non reprises : '+ch.map(k=>IMPN[k]).join(', ')}):{row:r,code,st:'same'}}
+  if(!S(r.name))return bad('Nom manquant');if(qr[low(code)])return bad('Ce code est déjà sur une étiquette de '+qr[low(code)].name);return {row:r,code,st:'new'}})}
+const IMPN={name:'nom',shortName:'nom court',family:'famille',cost:'centre de coûts',plant:'usine',workshop:'atelier',line:'ligne',location:'emplacement',ref:'référence',brand:'marque',model:'modèle',serial:'numéro de série',notes:'remarques'};
 
 /* ---- écriture : chaque opération renvoie la liste des fiches à enregistrer d'un seul coup ---- */
 /* Le déclarant peut corriger sa déclaration tant que personne ne l'a prise en charge. */
@@ -223,11 +240,15 @@ const ops={
  archive(T,fid,on){T.need('validate');const f=T.edit('f',fid);if(isOpen(f))fail('Terminez d’abord la panne');if(on)f.archivedAt=T.now;else delete f.archivedAt;T.log(f,on?'Archivage':'Retour d’archive');return f},
  delFailure(T,fid){if(T.user.role!=='admin')fail('Votre rôle ne permet pas cette opération');T.need('users');const f=T.get('f',fid);if(!f)fail('Cette fiche n’existe plus');ivOf(T.D,fid).forEach(i=>{(i.parts||[]).forEach(p=>T.add('m',{id:uid(),pid:p.pid,at:T.now,by:T.user.name,qty:p.qty,type:'back',why:'Panne '+f.no+' supprimée',fid}));T.add('i',{id:i.id,fid,_del:true})});live(T.D.r).filter(r=>r.fid===fid&&r.state==='open').forEach(r=>{T.edit('r',r.id).state='cancelled'});T.add('f',{id:fid,no:f.no,_del:true});if(f.equipId&&isOpen(f))equipState(T,f.equipId,'ok','Panne '+f.no+' supprimée');T.audit('Panne supprimée',f.no,f.equipName)},
  dropSamples(T){T.need('settings');live(T.D.f).filter(f=>f.sample&&!ivOf(T.D,f.id).length).forEach(f=>ops.delFailure(T,f.id))},
- equip(T,x){T.need('equip');need(x.name,'Indiquez le nom de l’équipement');need(x.code,'Indiquez le code');if(live(T.D.e).some(e=>e.id!==x.id&&low(e.code)===low(x.code)))fail('Ce code existe déjà');
-  const old=x.id&&T.get('e',x.id),e=old?T.edit('e',x.id):T.add('e',{id:uid(),avail:'ok',availLog:[],qr:[]});['code','name','shortName','cost','family','plant','workshop','line','location','ref','brand','model','serial','notes','photo'].forEach(k=>{e[k]=S(x[k])});
+ equip(T,x){T.need('equip');need(x.name,'Indiquez le nom de l’équipement');need(x.code,'Indiquez le code');if(live(T.D.e).some(e=>e.id!==x.id&&low(e.code)===low(x.code)))fail('Ce code existe déjà');{const o=qrOwner(T.D,x.code,x.id);if(o)fail('Ce code est déjà sur une étiquette de '+o.name)}
+  const old=x.id&&T.get('e',x.id),was=old&&!old._del?old.code:'',e=old?T.edit('e',x.id):T.add('e',{id:uid(),avail:'ok',availLog:[],qr:[]});['code','name','shortName','cost','family','plant','workshop','line','location','ref','brand','model','serial','notes','photo'].forEach(k=>{e[k]=S(x[k])});if(was&&low(was)!==low(e.code)&&!(e.qr||[]).some(q=>low(q)===low(was)))e.qr=(e.qr||[]).concat([was]);
   if(old&&(old.name!==e.name||old.shortName!==e.shortName))live(T.D.f).filter(f=>f.equipId===e.id).forEach(f=>{const c=T.edit('f',f.id);c.equipName=e.name;c.shortName=e.shortName});
   T.audit(old?'Équipement modifié':'Équipement ajouté',e.code,e.name);return e},
  delEquip(T,id){T.need('equip');const e=T.get('e',id);if(!e||e._del)fail('Cette fiche n’existe plus');if(live(T.D.f).some(f=>f.equipId===id&&isOpen(f)))fail('Une panne est encore ouverte sur cet équipement');live(T.D.g).filter(g=>g.equipId===id).forEach(g=>T.add('g',{id:g.id,name:g.name,_del:true}));T.add('e',{id,code:e.code,name:e.name,_del:true});T.audit('Équipement supprimé',e.code,e.name)},
+ equipImport(T,rows,o){T.need('equip');o=o||{};if(!Array.isArray(rows)||rows.length>5000)fail('5 000 lignes au plus');const A=importCheck(T.D,rows,o),F=IMP.filter(k=>k!=='code'),s=cfg(T.D),add={plants:[],families:[]};let added=0,updated=0;
+  A.forEach(x=>{if(x.st==='new'){const e=T.add('e',{id:uid(),avail:'ok',availLog:[],qr:[],code:x.code,photo:''});F.forEach(k=>{e[k]=S(x.row[k])});if(!e.family)e.family='Autre';added++}else if(x.st==='upd'){const e=T.edit('e',x.id);x.ch.forEach(k=>{e[k]=S(x.row[k])});updated++}else return;[['plant','plants'],['family','families']].forEach(p=>{const v=S(x.row[p[0]]);if(v&&(s[p[1]]||[]).indexOf(v)<0&&add[p[1]].indexOf(v)<0)add[p[1]].push(v)})});
+  if(!added&&!updated)fail('Aucune machine à enregistrer');if(can(T.user,'lists')){const p={};Object.keys(add).forEach(k=>{if(add[k].length)p[k]=(s[k]||[]).concat(add[k])});if(Object.keys(p).length)ops.settings(T,p)}
+  T.audit('Machines importées','',added+' ajoutées, '+updated+' complétées');return {added,updated}},
  link(T,id,code){T.need('work');code=S(code);live(T.D.e).filter(e=>(e.qr||[]).indexOf(code)>=0&&e.id!==id).forEach(e=>{const c=T.edit('e',e.id);c.qr=c.qr.filter(q=>q!==code)});const e=T.edit('e',id);if((e.qr=e.qr||[]).indexOf(code)<0)e.qr.push(code);T.audit('Code QR associé',e.code,code);return e},
  unlink(T,id,code){T.need('work');const e=T.edit('e',id);e.qr=(e.qr||[]).filter(q=>q!==code);T.audit('Code QR retiré',e.code,code);return e},
  part(T,x){T.need('part');need(x.ref,'Indiquez la référence');need(x.name,'Indiquez la désignation');if(live(T.D.p).some(p=>p.id!==x.id&&low(p.ref)===low(x.ref)))fail('Cette référence existe déjà');const min=Number(x.min||0),price=Number(String(x.price||0).replace(',','.')),blind=x.id&&T.D.p[x.id]&&T.D.p[x.id].price===undefined&&!S(x.price);if(!(min>=0)||min!==Math.floor(min))fail('Stock minimum incorrect');if(!(price>=0))fail('Prix incorrect');
@@ -387,5 +408,5 @@ function assist(D,q,now){now=now||Date.now();const e=q.equipId&&D.e[q.equipId],f
  const rep=f0?repeats(D,f0):0;return {similar:sim.slice(0,5).map(x=>x.f),nSim:sim.length,causes,diag,acts,prev,parts,rep}}
 function repeated(D,now,days){const from=now-(days||90)*DAY,m={};live(D.f).filter(f=>f.status!=='cancelled'&&f.type&&f.downSince>=from).forEach(f=>{const k=(f.equipId||f.equipName)+'|'+f.type.fr,x=m[k]||(m[k]={equipId:f.equipId,name:eqName(f),type:f.type,n:0,min:0,at:[]});x.n++;x.min+=downtime(f,now);x.at.push(f.downSince)});
  return Object.keys(m).map(k=>m[k]).filter(x=>x.n>=(cfg(D).repeatN||3)).map(x=>{x.at.sort((a,b)=>a-b);x.every=x.at.length>1?(x.at[x.at.length-1]-x.at[0])/(x.at.length-1)/DAY:0;return x}).sort((a,b)=>b.n-a.n||b.min-a.min)}
-return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,hideCosts,keepCosts,german,UNITS,dayOf,isDay,addDays,runsOf,planDue,occurrences:(D,...a)=>cached(D,()=>occurrences(D,...a)),plans:(D,...a)=>cached(D,()=>plans(D,...a)),defects,prevStats:(D,...a)=>cached(D,()=>prevStats(D,...a)),lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
+return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,hideCosts,keepCosts,german,UNITS,repair,importCheck,dayOf,isDay,addDays,runsOf,planDue,occurrences:(D,...a)=>cached(D,()=>occurrences(D,...a)),plans:(D,...a)=>cached(D,()=>plans(D,...a)),defects,prevStats:(D,...a)=>cached(D,()=>prevStats(D,...a)),lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
 });

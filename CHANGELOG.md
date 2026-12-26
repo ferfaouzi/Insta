@@ -1,5 +1,13 @@
 # Journal des changements
 
+## 2.4.0
+
+- MTTR : mesure maintenant le temps de réparation, sans l'attente. L'ancien chiffre reste affiché sous son vrai nom, « Arrêt moyen par panne ». Nouveau : attente moyenne avant réparation.
+- Étiquettes QR : feuille A4 de 24 petites ou 8 moyennes, pour une machine ou toute une liste filtrée. Chaque code est relu avant l'impression.
+- Un code de machine changé reste reconnu : les étiquettes déjà collées marchent encore.
+- Import des machines depuis Excel (.xlsx) ou CSV : colonnes reconnues, contrôle ligne par ligne, rien n'est écrit avant l'accord, pas de doublon si on recommence.
+- Base de données : aucune modification de structure.
+
 ## 2.3.0
 
 - Maintenance préventive : plans par machine (jours, semaines, mois), liste des contrôles avec mesures et limites, pièces et consignes.
