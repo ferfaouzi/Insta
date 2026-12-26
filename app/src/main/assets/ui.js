@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.4.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.5.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};

@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.5.0
+
+- Import des pièces de rechange depuis Excel ou CSV, avec la même vérification avant l'accord que pour les machines. Le fichier exporté par l'application peut être corrigé puis relu.
+- Quantités du fichier : reprises seulement sur demande, comme un inventaire tracé, et seulement par les rôles qui gèrent le stock.
+- Analyse des causes : constat, 5 pourquoi, cause racine, famille, actions avec responsable et date.
+- Les pannes concernées sont rattachées seules. L'application compte les pannes avant et après les actions, puis un responsable donne le verdict : efficace ou à reprendre.
+- Chacun voit ses actions sur son accueil et les marque faites, même sans réseau. Les responsables voient les retards.
+- Les pannes répétitives sans analyse sont proposées. Rapport PDF.
+- Nouveau droit « Analyser les causes » : technicien méthode, ingénieur, chef de service, administrateur.
+- Base de données : aucune modification de structure. Un appareil resté en 2.4 continue de marcher.
+
 ## 2.4.0
 
 - MTTR : mesure maintenant le temps de réparation, sans l'attente. L'ancien chiffre reste affiché sous son vrai nom, « Arrêt moyen par panne ». Nouveau : attente moyenne avant réparation.

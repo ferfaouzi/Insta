@@ -15,7 +15,7 @@ const AVI=()=>Object.keys(C.AVAIL).map(a=>({id:a,t:C.AVAIL[a]}));
 const ON={
  /* navigation */
  back(){onBack()},
- async nav(d){if(!await leave())return;const p={};if(d.av)p.av=d.av;if(d.low)p.low=1;go(d.v,p);if(d.v==='home')hist=[]},
+ async nav(d){if(!await leave())return;const p={};if(d.av)p.av=d.av;if(d.low)p.low=1;if(d.k)p.k=d.k;go(d.v,p);if(d.v==='home')hist=[]},
  me(){openDlg('<h2>'+h(me.name)+'</h2><p class="mute">'+C.ROLES[me.role]+'</p><div class="g2 mt">'+btn('dlgnav','Réglages','','set',{v:'settings'})+btn('dlgnav','Aide','','help',{v:'help'})+btn('logout','Se déconnecter','d','out')+btn('dlgx','Fermer','t')+'</div>')},
  dlgnav(d){closeDlg();return ON.nav(d)},dlgx(){closeDlg()},
  async logout(){if(!$('dlg').hidden)closeDlg();if(me.mustChange||await leave())await logout()},
@@ -137,7 +137,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on);Object.assign(SUB,PREV.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on);Object.assign(SUB,PREV.sub,RCA.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -149,7 +149,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
-const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun'];     // jamais les comptes ni les mots de passe
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca'];     // jamais les comptes ni les mots de passe
 function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}

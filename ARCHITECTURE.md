@@ -1,7 +1,7 @@
 # Architecture
 
     Téléphone / PC / page Web              Supabase (Irlande)
-    app.js, views.js, prev.js, ui.js   écrans       fonction « api » : api.js + core.js
+    app.js, views.js, prev.js, rca.js, ui.js   écrans       fonction « api » : api.js + core.js
     core.js                   règles  ---> PostgreSQL, schéma « pannes »
     store.js                  copie locale stockage privé « pannes-photos »
         SQLite (APK) ou IndexedDB (Web)

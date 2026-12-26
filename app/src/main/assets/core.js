@@ -2,7 +2,7 @@
 (function(root,f){if(typeof module==='object'&&module.exports)module.exports=f();else root.Core=f()})(typeof self!=='undefined'?self:this,function(){
 'use strict';
 const DAY=864e5,MIN=6e4;
-const KINDS=['f','i','e','p','m','r','u','s','a','c','g','t'];
+const KINDS=['f','i','e','p','m','r','u','s','a','c','g','t','n'];
 /* Règles d'accès demandées par l'atelier : seul l'administrateur gère les comptes ; les chefs d'équipe et de ligne déclarent ;
    maintenancier, technicien méthode, ingénieur et chef de service interviennent et clôturent. */
 const ROLES={admin:'Administrateur',chef:'Chef d’équipe',ligne:'Chef de ligne',tech:'Maintenancier',meth:'Technicien méthode',ing:'Ingénieur',resp:'Chef de service',mag:'Magasinier',oper:'Opérateur (consultation)',prod:'Production (consultation)'};
@@ -12,13 +12,13 @@ const PERMS={
  chef:['create','stats'],
  ligne:['create','stats'],
  tech:['edit','work','test','validate','avail','reserve','stats','ai'],
- meth:['cost','plan','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
- ing:['cost','plan','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
- resp:['cost','plan','edit','assign','work','test','validate','cancel','avail','equip','part','move','reserve','stats','export','ai','audit','lists'],
+ meth:['cost','plan','rca','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
+ ing:['cost','plan','rca','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
+ resp:['cost','plan','rca','edit','assign','work','test','validate','cancel','avail','equip','part','move','reserve','stats','export','ai','audit','lists'],
  mag:['cost','part','move','reserve','export'],
  oper:[],
  prod:['stats','export']};
-const PERM_LABELS={create:'Déclarer une panne',edit:'Modifier une panne',assign:'Attribuer à un technicien',work:'Saisir une intervention',test:'Tester le fonctionnement',validate:'Valider et clôturer',cancel:'Annuler une panne',avail:'Changer la disponibilité',equip:'Gérer les équipements',part:'Gérer les pièces',move:'Entrées et sorties de stock',reserve:'Réserver une pièce',plan:'Gérer la maintenance préventive',stats:'Voir les statistiques',cost:'Voir les coûts et les prix',export:'Exporter PDF et Excel',ai:'Utiliser l’assistant',audit:'Voir le journal',backup:'Sauvegarder les données',lists:'Modifier les listes',users:'Gérer les utilisateurs',settings:'Régler l’application'};
+const PERM_LABELS={create:'Déclarer une panne',edit:'Modifier une panne',assign:'Attribuer à un technicien',work:'Saisir une intervention',test:'Tester le fonctionnement',validate:'Valider et clôturer',cancel:'Annuler une panne',avail:'Changer la disponibilité',equip:'Gérer les équipements',part:'Gérer les pièces',move:'Entrées et sorties de stock',reserve:'Réserver une pièce',plan:'Gérer la maintenance préventive',rca:'Analyser les causes',stats:'Voir les statistiques',cost:'Voir les coûts et les prix',export:'Exporter PDF et Excel',ai:'Utiliser l’assistant',audit:'Voir le journal',backup:'Sauvegarder les données',lists:'Modifier les listes',users:'Gérer les utilisateurs',settings:'Régler l’application'};
 const STATUS={new:'Nouvelle',progress:'En cours',parts:'En attente de pièces',supplier:'En attente de fournisseur',adjust:'Réglage long',done:'Terminée',cancelled:'Annulée'};
 const PRIO={A:'Urgent',B:'Court terme',C:'Normal / jour'};
 const AVAIL={ok:'Disponible',lim:'Disponible avec limitations',no:'Non disponible'};
@@ -151,6 +151,29 @@ function prevStats(D,q,now){now=now||Date.now();const today=dayOf(now),from=dayO
  const W=R.filter(t=>!t.skip&&t.day>=from&&t.day<=to0),min=W.reduce((s,t)=>s+ivMin(t),0),cost=W.reduce((s,t)=>s+ivMin(t)/60*(+t.rate||0)+(t.parts||[]).reduce((a,p)=>a+p.qty*(+p.price||0),0),0);
  return {total,done:done.length,onTime,skipped:L.length-done.length,missed,late,rate:total?onTime/total:null,min,cost,n:W.length,nok:W.filter(t=>t.nok>0).length}}
 
+/* ---- analyse des causes (n) ----
+   acts = [{id,t,who,due,done}]. L'état et l'efficacité se calculent : rien n'est à tenir à jour à la main. */
+const CAUSES={mac:'Machine',met:'Méthode',mat:'Matière',hom:'Personnel et formation',mil:'Environnement',mes:'Mesure et réglage'};
+const mayAct=(u,a)=>can(u,'rca')||(can(u,'work')&&a.who===u.name);
+const rcaState=(n,now)=>{if(n.closed)return n.closed.ok?'done':'back';const L=n.acts.filter(a=>!a.done);return n.acts.length&&!L.length?'check':L.some(a=>a.due<dayOf(now||Date.now()))?'late':'open'};
+const rcaFails=(D,n)=>live(D.f).filter(f=>f.status!=='cancelled'&&(f.id===n.fid||(f.equipId===n.equipId&&(!n.type||(f.type&&f.type.fr===n.type))))).sort((a,b)=>b.downSince-a.downSince);
+/* Mêmes durées avant la première action faite et après la dernière, 90 jours au plus. Rien avant un jour entier. */
+function rcaEffect(D,n,now){now=now||Date.now();const A=n.acts.map(a=>a.done&&a.done.at);if(!A.length||A.some(x=>!x))return null;const from=Math.min.apply(null,A),to=Math.max.apply(null,A),days=Math.min(90,Math.floor((now-to)/DAY));if(days<1)return null;const L=rcaFails(D,n);
+ return {days,before:L.filter(f=>f.downSince<from&&f.downSince>=from-days*DAY).length,after:L.filter(f=>f.downSince>to&&f.downSince<=to+days*DAY).length}}
+
+/* ---- import des pièces ---- */
+const PIMP=['pos','ref','name','store','supplier','notes'],PNAME={pos:'position',name:'désignation',store:'magasin',supplier:'fournisseur',notes:'remarques',min:'minimum',price:'prix',qty:'stock'};
+/* « 1 234,50 € », « 1,234.50 » ou « 12.5 » → nombre ; vide → null ; illisible → NaN */
+function amount(v){let s=S(v).replace(/[\s\u00a0\u202f']/g,'').replace(/(€|eur|tnd|dt|usd|\$|£)$/i,'').replace(/^(€|\$|£)/,'');if(!s)return null;const c=s.lastIndexOf(','),d=s.lastIndexOf('.');if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN}
+function partCheck(D,rows,o){o=o||{};const by={},seen={};live(D.p).forEach(p=>{by[low(p.ref)]=p});
+ return rows.map(r=>{const code=S(r.ref),bad=msg=>({row:r,code,st:'err',msg});if(!code)return bad('Référence manquante');if(seen[low(code)])return bad('Même référence deux fois dans le fichier');seen[low(code)]=1;if(PIMP.some(k=>S(r[k]).length>(k==='notes'?2000:200)))return bad('Texte trop long');
+  const min=amount(r.min),price=amount(r.price),qty=/^à compter$/i.test(S(r.qty))?null:amount(r.qty);if(min!==null&&!(min>=0&&min===Math.floor(min)))return bad('Stock minimum incorrect : '+S(r.min));if(price!==null&&!(price>=0))return bad('Prix incorrect : '+S(r.price));if(o.stock&&qty!==null&&!(qty>=0&&qty===Math.floor(qty)))return bad('Quantité incorrecte : '+S(r.qty));
+  const p=by[low(code)],N={min,price},s=p?stock(D,p.id):{qty:0,known:false},cnt=o.stock&&qty!==null&&(!s.known||s.qty!==qty)?qty:null;
+  if(!p)return S(r.name)?{row:r,code,st:'new',N,cnt,have:0,msg:cnt!==null?'Stock : '+cnt:''}:bad('Désignation manquante');
+  const ch=PIMP.filter(k=>k!=='ref'&&S(r[k])&&S(r[k])!==S(p[k])).concat(['min','price'].filter(k=>N[k]!==null&&N[k]!==(+p[k]||0)&&!(k==='price'&&p.price===undefined))),txt=k=>PNAME[k]+' : '+(S(p[k])||'vide')+' → '+(k in N?N[k]:S(r[k]));
+  if((o.update&&ch.length)||cnt!==null)return {row:r,code,st:'upd',id:p.id,ch:o.update?ch:[],N,cnt,have:s.qty,msg:(o.update?ch.map(txt):[]).concat(cnt!==null?['stock : '+(s.known?s.qty:'à compter')+' → '+cnt]:[]).join(', ')};
+  return {row:r,code,st:'same',msg:ch.length?'Différences non reprises : '+ch.map(k=>PNAME[k]).join(', '):''}})}
+
 /* ---- import des machines ---- */
 const IMP=['code','name','shortName','family','cost','plant','workshop','line','location','ref','brand','model','serial','notes'];
 /* Étiquette d'une autre machine portant ce texte : le scan ouvrirait la mauvaise fiche. */
@@ -253,6 +276,18 @@ const ops={
  unlink(T,id,code){T.need('work');const e=T.edit('e',id);e.qr=(e.qr||[]).filter(q=>q!==code);T.audit('Code QR retiré',e.code,code);return e},
  part(T,x){T.need('part');need(x.ref,'Indiquez la référence');need(x.name,'Indiquez la désignation');if(live(T.D.p).some(p=>p.id!==x.id&&low(p.ref)===low(x.ref)))fail('Cette référence existe déjà');const min=Number(x.min||0),price=Number(String(x.price||0).replace(',','.')),blind=x.id&&T.D.p[x.id]&&T.D.p[x.id].price===undefined&&!S(x.price);if(!(min>=0)||min!==Math.floor(min))fail('Stock minimum incorrect');if(!(price>=0))fail('Prix incorrect');
   const old=x.id&&T.get('p',x.id),p=old?T.edit('p',x.id):T.add('p',{id:uid()});['pos','ref','name','store','supplier','notes','photo'].forEach(k=>{p[k]=S(x[k])});p.min=min;if(!blind)p.price=price;p.compat=x.compat||[];T.audit(old?'Pièce modifiée':'Pièce ajoutée',p.ref,p.name);return p},
+ partImport(T,rows,o){T.need('part');o=o||{};if(o.stock)T.need('move');if(!Array.isArray(rows)||rows.length>5000)fail('5 000 lignes au plus');let added=0,updated=0;
+  cached(T.D,()=>partCheck(T.D,rows,o)).forEach(x=>{if(x.st!=='new'&&x.st!=='upd')return;let p;if(x.st==='new'){p=T.add('p',{id:uid(),photo:'',compat:[]});PIMP.forEach(k=>{p[k]=S(x.row[k])});p.min=x.N.min||0;p.price=x.N.price||0;added++}else{p=x.ch.length?T.edit('p',x.id):T.D.p[x.id];x.ch.forEach(k=>{p[k]=k in x.N?x.N[k]:S(x.row[k])});updated++}
+   if(x.cnt!==null)T.add('m',{id:uid(),pid:p.id,at:T.now,by:T.user.name,qty:x.cnt-x.have,type:'count',why:'Import'})});
+  if(!added&&!updated)fail('Aucune pièce à enregistrer');T.audit('Pièces importées','',added+' ajoutées, '+updated+' complétées');return {added,updated}},
+ /* analyse des causes */
+ rca(T,x){T.need('rca');need(x.title,'Indiquez le titre');const e=x.equipId?T.get('e',x.equipId):null;if(!e||e._del)fail('Choisissez l’équipement');if(x.cat&&!CAUSES[x.cat])fail('Famille de cause incorrecte');
+  const old=x.id&&T.get('n',x.id),was={};if(old)old.acts.forEach(a=>{was[a.id]=a});const acts=(x.acts||[]).map(a=>{need(a.t,'Une action n’a pas de texte');need(a.who,'Choisissez le responsable de l’action');if(!isDay(a.due))fail('Indiquez la date de l’action');return {id:a.id||uid(),t:S(a.t).slice(0,500),who:S(a.who),due:a.due,done:was[a.id]?was[a.id].done:null}});if(acts.length>50)fail('50 actions au plus');
+  const n=old?T.edit('n',x.id):T.add('n',{id:uid(),createdAt:T.now,by:T.user.name,byId:T.user.id,fid:S(x.fid)}),whys=(x.whys||[]).map(w=>S(w&&w.t!==undefined?w.t:w)).filter(Boolean).slice(0,5).map((t,i)=>({id:'w'+(i+1),t:t.slice(0,500)}));
+  Object.assign(n,{title:S(x.title).slice(0,200),equipId:e.id,equipName:e.name,shortName:e.shortName||'',plant:e.plant||'',type:S(x.type),problem:S(x.problem).slice(0,2000),whys,root:S(x.root).slice(0,2000),cat:x.cat||'',acts});delete n.closed;T.audit(old?'Analyse de cause modifiée':'Analyse de cause ouverte',n.title,e.name);return n},
+ rcaAct(T,id,aid,note){const o=T.get('n',id),a0=o&&!o._del&&o.acts.find(a=>a.id===aid);if(!a0)fail('Cette fiche n’existe plus');if(!mayAct(T.user,a0))fail('Votre rôle ne permet pas cette opération');if(a0.done)fail('Cette action est déjà faite');const n=T.edit('n',id);n.acts.find(a=>a.id===aid).done={by:T.user.name,at:T.now,note:S(note).slice(0,500)};T.audit('Action corrective faite',a0.t,n.title);return n},
+ rcaClose(T,id,ok,note){T.need('rca');need(note,'Indiquez ce que vous avez constaté');const n=T.edit('n',id);if(!n.root)fail('Écrivez d’abord la cause racine');if(!n.acts.length||n.acts.some(a=>!a.done))fail('Terminez d’abord toutes les actions');n.closed={ok:!!ok,by:T.user.name,at:T.now,note:S(note)};T.audit(ok?'Analyse terminée, efficace':'Analyse à reprendre',n.title,note);return n},
+ delRca(T,id){T.need('rca');const n=T.get('n',id);if(!n||n._del)fail('Cette fiche n’existe plus');T.add('n',{id,title:n.title,_del:true});T.audit('Analyse de cause supprimée',n.title)},
  delPart(T,id){T.need('part');const p=T.get('p',id);if(!p||p._del)fail('Cette fiche n’existe plus');if(live(T.D.r).some(r=>r.pid===id&&r.state==='open'))fail('Cette pièce est réservée');T.add('p',{id,ref:p.ref,name:p.name,_del:true});T.audit('Pièce supprimée',p.ref,p.name)},
  move(T,pid,type,qty,why){T.need('move');const p=T.get('p',pid);if(!p||p._del)fail('Cette fiche n’existe plus');const q=Number(qty),s=stock(T.D,pid);if(qty===''||qty==null||!isFinite(q)||q!==Math.floor(q)||q<0||(type!=='count'&&q===0))fail('Quantité incorrecte');let d=type==='in'?q:type==='out'?-q:q-s.qty;if(type==='out'){need(why,'Indiquez le motif');if(q>s.qty)fail('Stock insuffisant')}T.add('m',{id:uid(),pid,at:T.now,by:T.user.name,qty:d,type,why:S(why)});T.audit({in:'Entrée en stock',out:'Sortie de stock',count:'Inventaire'}[type],p.ref,(d>0?'+':'')+d)},
  reserve(T,pid,qty,fid,wait){T.need('reserve');const p=T.get('p',pid),q=Number(qty);if(!p||p._del)fail('Choisissez la pièce');if(!(q>0)||q!==Math.floor(q))fail('Quantité incorrecte');const r=T.add('r',{id:uid(),pid,qty:q,fid:fid||'',at:T.now,by:T.user.name,state:'open'});if(fid){const f=T.edit('f',fid);if(!isOpen(f))fail('Cette panne est clôturée');T.log(f,'Demande de pièces',p.ref+' × '+q);if(wait)f.status='parts'}T.audit('Pièce réservée',p.ref,'× '+q);return r},
@@ -364,6 +399,9 @@ function mayWrite(user,kind,old,doc,D){
   case 'i':if(doc._del)return adm;if(!c('work')||typeof doc.fid!=='string')return false;return !old||old.fid===doc.fid;
   case 'g':if(!c('plan'))return false;return !!doc._del||(typeof doc.equipId==='string'&&isDay(doc.start)&&!!UNITS[doc.unit]&&doc.every>=1&&doc.every<=999&&doc.every===Math.floor(doc.every)&&Array.isArray(doc.checks));
   case 't':if(doc._del)return adm&&!!old;if(old)return c('plan')&&changed(old,doc).every(k=>k==='handled');return c(doc.skip?'plan':'work')&&typeof doc.gid==='string'&&isDay(doc.due)&&isDay(doc.day)&&(doc.byId===user.id||adm)&&!doc.handled;
+  case 'n':if(c('rca'))return !!doc._del||(typeof doc.title==='string'&&typeof doc.equipId==='string'&&Array.isArray(doc.whys)&&Array.isArray(doc.acts)&&doc.acts.every(a=>a&&a.id&&isDay(a.due)));
+   /* le responsable d'une action peut seulement la marquer faite, en son nom */
+   if(!c('work')||!old||old._del||doc._del||!changed(old,doc).every(k=>k==='acts')||!Array.isArray(doc.acts)||doc.acts.length!==old.acts.length)return false;return old.acts.every((a,i)=>{const b=doc.acts[i];return same(a,b)||(a.who===user.name&&!a.done&&!!b&&changed(a,b).every(k=>k==='done')&&!!b.done&&b.done.by===user.name)});
   case 'e':if(c('equip'))return true;if(!old||doc._del)return false;return changed(old,doc).every(k=>(k==='qr'&&c('work'))||(k==='avail'&&!!AVAIL[doc.avail]&&(c('create')||c('work')))||(k==='availLog'&&(c('create')||c('work'))&&keeps(old.availLog,doc.availLog)));
   case 'p':return c('part');
   case 's':if(doc._del||doc.id!=='main')return false;if(c('settings'))return true;if(!old)return false;return changed(old,doc).every(k=>c('lists')&&['faults','actions','hints','groups','people','plants','families'].indexOf(k)>=0);
@@ -408,5 +446,5 @@ function assist(D,q,now){now=now||Date.now();const e=q.equipId&&D.e[q.equipId],f
  const rep=f0?repeats(D,f0):0;return {similar:sim.slice(0,5).map(x=>x.f),nSim:sim.length,causes,diag,acts,prev,parts,rep}}
 function repeated(D,now,days){const from=now-(days||90)*DAY,m={};live(D.f).filter(f=>f.status!=='cancelled'&&f.type&&f.downSince>=from).forEach(f=>{const k=(f.equipId||f.equipName)+'|'+f.type.fr,x=m[k]||(m[k]={equipId:f.equipId,name:eqName(f),type:f.type,n:0,min:0,at:[]});x.n++;x.min+=downtime(f,now);x.at.push(f.downSince)});
  return Object.keys(m).map(k=>m[k]).filter(x=>x.n>=(cfg(D).repeatN||3)).map(x=>{x.at.sort((a,b)=>a-b);x.every=x.at.length>1?(x.at[x.at.length-1]-x.at[0])/(x.at.length-1)/DAY:0;return x}).sort((a,b)=>b.n-a.n||b.min-a.min)}
-return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,hideCosts,keepCosts,german,UNITS,repair,importCheck,dayOf,isDay,addDays,runsOf,planDue,occurrences:(D,...a)=>cached(D,()=>occurrences(D,...a)),plans:(D,...a)=>cached(D,()=>plans(D,...a)),defects,prevStats:(D,...a)=>cached(D,()=>prevStats(D,...a)),lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
+return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,hideCosts,keepCosts,german,UNITS,repair,importCheck,partCheck:(D,...a)=>cached(D,()=>partCheck(D,...a)),CAUSES,mayAct,rcaState,rcaFails,rcaEffect,dayOf,isDay,addDays,runsOf,planDue,occurrences:(D,...a)=>cached(D,()=>occurrences(D,...a)),plans:(D,...a)=>cached(D,()=>plans(D,...a)),defects,prevStats:(D,...a)=>cached(D,()=>prevStats(D,...a)),lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
 });
