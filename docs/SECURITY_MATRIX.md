@@ -20,13 +20,21 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Voir coûts et prix | oui | oui | oui | – | – | oui |
 | Machines | oui | oui | oui | code QR | – | – |
 | Mouvements de stock | oui | oui | pièces utilisées | pièces utilisées | – | oui |
+| BT : déclaration signée | oui | – | – | – | oui | – |
+| BT : laisser ouvert, reprise, clôture technique | oui | oui | oui | oui | – | – |
+| BT : validation production | oui | – | – | – | oui | – |
+| BT : fiche et validation méthode | oui | oui | oui | – | – | – |
+| BT : consulter, imprimer | oui | oui | oui | oui | oui | oui |
 | Voir le journal | oui | oui | – | – | – | – |
+
+Le contrôleur qualité (2.8) signale une panne, remplit la fiche qualité, valide pour la qualité et consulte le reste.
 
 | Menace | Protection | Test |
 |---|---|---|
 | Appel sans session, faux jeton, jeton d'une session fermée | Refus 401 | oui |
 | Se donner un autre rôle, changer le mot de passe d'un autre | Refus sur le serveur | oui |
 | Effacer l'historique, clôturer sans test | Refus sur le serveur | oui |
+| Clôturer un BT sans toutes les signatures, modifier ou supprimer une fiche signée ou un BT, signer au nom d'un autre | Refus sur le serveur, administrateur compris | oui |
 | Modifier ou effacer un contrôle déjà enregistré, le signer au nom d'un autre | Refus sur le serveur ; seul l'administrateur peut supprimer | oui |
 | Marquer l'action d'un autre, changer sa date ou signer à sa place | Refus sur le serveur | oui |
 | Modifier un relevé de compteur ou le signer au nom d'un autre | Refus sur le serveur | oui |

@@ -1,6 +1,6 @@
 'use strict';
 /* Parcours complet d'une panne, chrono, pièces, équipements, redémarrage. */
-const {pw,ok,open,login,act,pick,nav,toast,end}=require('./ui-lib.js'),fs=require('fs');
+const {pw,ok,open,login,act,pick,nav,toast,sign,end}=require('./ui-lib.js'),fs=require('fs');
 (async()=>{const b=await pw.chromium.launch(),p=await open(b);
  await p.fill('#i_login','admin');await p.fill('#i_pass','faux');await p.click('form button');await p.waitForSelector('.al[role=alert]');ok(true,'mauvais mot de passe refusé');await login(p);ok(/^\w{4}-\w{4}-\w{4}$/.test(p.code),'code de secours affiché');
  await nav(p,'ffail');await p.click('main form .stick button');ok(await toast(p,/priorité/),'formulaire vide refusé');
@@ -20,6 +20,7 @@ const {pw,ok,open,login,act,pick,nav,toast,end}=require('./ui-lib.js'),fs=requir
  await p.click('main form .stick button');ok(await toast(p,/Intervention enregistrée/),'intervention enregistrée');ok(await p.locator('img[alt=Signature]').count()===1,'signature enregistrée');ok(await p.evaluate(()=>C.live(D.m).some(m=>m.type==='use'&&m.qty===-2)),'pièces sorties du stock');
  await act(p,'test');await pick(p,'Échoué');await p.fill('#dq','vibre');await p.click('#dlg [data-d=y]');ok(await toast(p,/Test échoué/),'test échoué');
  await act(p,'test');await p.locator('#dlg [data-id=ok]').click();ok(await toast(p,/Test réussi/),'test réussi');ok((await st()).e==='ok','machine de nouveau disponible');
+ ok(!await p.locator('[data-act=valid]').count(),'pas de clôture sans signatures');await act(p,'fbt','[data-k=close]');await p.fill('#i_report','Capteur remplacé');await p.fill('#i_trials','20 cycles bons');await p.click('main form .stick button');ok(await toast(p,/Signez dans le cadre/),'signature obligatoire');await sign(p);await p.click('main form .stick button');ok(await toast(p,/Fiche signée/),'clôture technique signée');ok((await st()).s!=='done','le BT reste ouvert');await act(p,'fbt','[data-k=vprod]');await p.click('[data-act=seg][data-val="1"]');await sign(p);await p.click('main form .stick button');ok(await toast(p,/Fiche signée/),'validation du chef d’équipe signée');await act(p,'fail');
  await act(p,'valid');await p.click('#dlg [data-d=y]');ok(await toast(p,/terminée/),'validation et clôture');ok((await st()).s==='done','état « Terminée »');
  await act(p,'fde');{const t=await p.evaluate(()=>window._copied);ok(/elektr/i.test(t),'texte allemand copié : '+t)};
  await act(p,'fedit');await p.fill('#i_cost','999');await p.click('main form .stick button');ok(await toast(p,/enregistrée/),'panne modifiée');
@@ -27,8 +28,8 @@ const {pw,ok,open,login,act,pick,nav,toast,end}=require('./ui-lib.js'),fs=requir
  await act(p,'farch');await toast(p,/archivée/);ok(await p.evaluate(()=>!C.filter(D,{}).some(f=>f.no==='76070')),'panne archivée hors de la liste');
  /* chrono de la version 1.2 */
  await nav(p,'home');await act(p,'fast');await pick(p,'Poste 1');ok(await toast(p,/Chrono démarré/),'chrono démarré');await p.evaluate(()=>{const f=C.live(D.f).find(x=>x.quick&&C.isOpen(x));return onCode(D.e[f.equipId].code)});ok(await p.locator('form[data-sub=quick]').count()===1,'deuxième scan : écran de clôture');
- await p.locator('[data-act=qf]').first().click();await p.locator('[data-act=qa]').first().click();await p.fill('#i_minutes','12');await p.click('main form .stick button');ok(await toast(p,/Faites le test/),'test obligatoire avant clôture');await p.check('[name=tested]');await p.click('main form .stick button');ok(await toast(p,/terminée/),'clôture rapide');
- ok(await p.evaluate(()=>C.live(D.f).some(f=>f.quick&&f.status==='done'&&C.downtime(f)===12)),'12 minutes comptées');
+ await p.locator('[data-act=qf]').first().click();await p.locator('[data-act=qa]').first().click();await p.fill('#i_minutes','12');await p.click('main form .stick button');ok(await toast(p,/Faites le test/),'test obligatoire avant clôture');await p.check('[name=tested]');await p.click('main form .stick button');ok(await toast(p,/signer la clôture/),'saisie rapide');
+ ok(await p.evaluate(()=>C.live(D.f).some(f=>f.quick&&C.toCheck(f)&&C.downtime(f)===12)),'12 minutes comptées');
  await nav(p,'home');await act(p,'fast');await pick(p,'Poste 1');await toast(p,/Chrono/);await act(p,'undo');await p.click('#dlg [data-d=y]');ok(await toast(p,/annulé/),'chrono annulé');
  await nav(p,'more');await act(p,'past');await act(p,'pkeq');await pick(p,'Poste 1');await p.locator('[data-act=qf]').first().click();await p.fill('#i_minutes','30');await p.check('[name=tested]');await p.click('main form .stick button');ok(await toast(p,/Enregistré/),'panne passée ajoutée');
  p.evaluate(()=>onCode('QR-INCONNU-1'));await p.waitForSelector('#dlg .ls');await pick(p,'Poste 9').catch(()=>pick(p,''));await p.waitForSelector('#dlg [data-d=n]');await p.click('#dlg [data-d=n]');ok(await p.evaluate(()=>!!machineOf('QR-INCONNU-1')),'code QR inconnu relié à une machine');

@@ -88,7 +88,10 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     d=Core.keepCosts(me,x.k,old&&old.doc,d,D.s.main,id=>(seen.get('p:'+id)||{}).doc,b.v>=22);
     if(old&&JSON.stringify(old.doc)===JSON.stringify(d)){res.push({rev:old.rev});continue}
     if(old&&old.rev!==x.rev){let o={...old.doc};if(x.k==='u'&&me.id!==x.id)delete o.pw;o=Core.hideCosts(me,x.k,o);if(x.k==='a'){res.push({denied:'Droits insuffisants'});continue}res.push({conflict:true,rev:old.rev,doc:o});continue}
-    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:'Droits insuffisants'});continue}
+    /* Clôture d'un BT : les signatures enregistrées sont relues dans la base, jamais crues sur parole. */
+    const end=x.k==='f'&&old&&old.doc.status!=='done'&&d.status==='done';
+    if(end){await flush();D.b={};(await q`select data::text as data from ${T.docs} where kind='b' and data->>'fid'=${x.id}`).forEach(r=>{const b=JSON.parse(r.data);D.b[b.id]=b})}
+    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:end?'Clôture refusée : il manque une signature du BT':'Droits insuffisants'});continue}
     if(x.k==='u'){await flush();const L=await users(q);
      if(old&&old.doc.role==='admin'&&!old.doc._del&&old.doc.active!==false&&(d._del||d.role!=='admin'||d.active===false)&&!L.some(r=>r.id!==x.id&&!r.doc._del&&r.doc.role==='admin'&&r.doc.active!==false)){res.push({denied:'Il faut garder au moins un administrateur'});continue}
      if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&Core.low(r.doc.login)===Core.low(d.login))){res.push({denied:'Identifiant déjà utilisé'});continue}
@@ -96,7 +99,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     let ren=null;if(x.k==='f'&&!d._del){if(!old){await flush();if(await taken(String(d.no),x.id)){const base=Core.numOf(d.no)+'-'+await codeOf();let no=base,i=2;while(await taken(no,x.id))no=base+i++;d=ren={...d,no}}}}
     ++rev;seen.set(x.k+':'+x.id,{rev,doc:d});wait.set(x.k+':'+x.id,{k:x.k,i:x.id,r:rev,d:JSON.stringify(d)});
     const ch=old?Object.keys({...old.doc,...d}).filter(k=>JSON.stringify(old.doc[k])!==JSON.stringify(d[k])).join(','):'création';
-    if((x.k==='f'||x.k==='n'||x.k==='r')&&!d._del)news.push({k:x.k,old:old&&old.doc,doc:d});
+    if((x.k==='f'||x.k==='n'||x.k==='r'||x.k==='b')&&!d._del)news.push({k:x.k,old:old&&old.doc,doc:d});
     if(x.k!=='a')trace.push({k:x.k,i:x.id,r:rev,c:d._del?'suppression':ch});
     if(x.k==='s')D.s.main=d;if(x.k==='u'&&x.id===me.id)me=d;res.push(ren?{rev,doc:Core.hideCosts(me,x.k,ren)}:{rev})}
    await flush();return [200,{res}]})}

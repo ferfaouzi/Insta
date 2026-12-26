@@ -23,6 +23,8 @@
 | 3 | Préventif selon l'état de la machine | NON COMMENCÉ |
 | 3 | Notifications : pannes urgentes, travail confié (2.7) | FAIT ET TESTÉ avec un service simulé ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.7 | NÉCESSITE MON AUTORISATION |
+| 3 | Carnet de bons de travail : six fiches signées, conditions de clôture, PDF (2.8) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone et sur une imprimante |
+| 3 | Mise en production de la 2.8 | NÉCESSITE MON AUTORISATION |
 | 3 | Rappel quotidien du préventif en retard | NON COMMENCÉ |
 | 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel et CSV des machines avec aperçu (2.4) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.4 | FAIT ET TESTÉ (26 décembre 2026) |

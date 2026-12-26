@@ -105,3 +105,18 @@ Sur chaque téléphone : « Réglages », « Notifications sur cet appareil », 
 - **Toutes les pannes** : aussi les pannes normales et les réparations à valider.
 
 Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vous déconnectez et reprennent à la connexion suivante. Sur iPhone, ajoutez d'abord la page à l'écran d'accueil. L'APK n'en reçoit pas : utilisez la page Web dans Chrome. Si rien n'arrive, vérifiez que l'économie de batterie d'Android ne bloque pas Chrome.
+
+## 15. Carnet de bons de travail
+
+« Carnet BT » (menu « Plus ») montre les BT ouverts, à signer, restés ouverts et clôturés. Chaque panne a son BT, avec le même numéro.
+
+1. **Chef d'équipe** : « Nouveau BT », ou « Signaler », puis « Signer la déclaration ».
+2. **Contrôleur qualité** : « Déclaration qualité », sur un BT ouvert ou en créant un BT.
+3. **Maintenancier** : « Prendre en charge », « Ajouter une intervention », « Essai de fonctionnement ».
+4. **Méthode** : « Suivi méthode ».
+5. **Attente** : « Laisser le BT ouvert » avec le motif et la date, puis « Signer la reprise » quand c'est réglé.
+6. **Clôture** : le maintenancier signe la clôture technique. Le chef d'équipe valide ou refuse. La qualité et la méthode valident si c'est demandé, ou si elles ont rempli une fiche. Quand tout est signé, touchez « Clôturer le BT ».
+
+En cas de refus : « Reprendre les travaux », nouvel essai, puis nouvelles signatures. Les anciennes restent dans l'historique.
+
+« PDF de cette fiche » ou « PDF du BT complet » prépare le document à imprimer. L'administrateur règle l'entreprise et le préfixe des codes de formulaire dans « Réglages », et les matricules dans « Utilisateurs ».
