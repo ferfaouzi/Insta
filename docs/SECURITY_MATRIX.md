@@ -12,6 +12,10 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Annuler une panne | oui | oui | oui | – | son chrono | – |
 | Gérer les plans préventifs | oui | oui | oui | – | – | – |
 | Faire un contrôle préventif | oui | oui | oui | oui | – | – |
+| Analyser les causes, donner le verdict | oui | oui | oui | – | – | – |
+| Marquer faite une action corrective | oui | oui | oui | les siennes | – | – |
+| Relever un compteur | oui | oui | oui | oui | oui | – |
+| Effacer un relevé | oui | oui | oui | les siens | les siens | – |
 | Voir le préventif | oui | oui | oui | oui | oui | – |
 | Voir coûts et prix | oui | oui | oui | – | – | oui |
 | Machines | oui | oui | oui | code QR | – | – |
@@ -24,6 +28,8 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Se donner un autre rôle, changer le mot de passe d'un autre | Refus sur le serveur | oui |
 | Effacer l'historique, clôturer sans test | Refus sur le serveur | oui |
 | Modifier ou effacer un contrôle déjà enregistré, le signer au nom d'un autre | Refus sur le serveur ; seul l'administrateur peut supprimer | oui |
+| Marquer l'action d'un autre, changer sa date ou signer à sa place | Refus sur le serveur | oui |
+| Modifier un relevé de compteur ou le signer au nom d'un autre | Refus sur le serveur | oui |
 | Fausser un prix ou un taux | Valeur du serveur remise | oui |
 | Injection SQL | Requêtes paramétrées partout | relecture |
 | Injection de HTML | Échappement et politique de contenu stricte | oui |

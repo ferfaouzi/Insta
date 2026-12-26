@@ -117,3 +117,4 @@ fieldset.card{padding:14px 16px}.blk{display:block;font-weight:400;font-size:13p
 summary{font-weight:600;padding:10px 0;cursor:pointer}
 .seg.v3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px}.seg.v3 button{margin:0;justify-content:center;text-align:center;padding-left:4px;padding-right:4px}
 .seg.v3 button[data-v=ok][aria-checked=true]{background:var(--Gbg);color:var(--go);border-color:var(--go)}.seg.v3 button[data-v=nok][aria-checked=true]{background:var(--Abg);color:var(--A);border-color:var(--A)}
+.lk{border:0;background:none;padding:6px 0;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

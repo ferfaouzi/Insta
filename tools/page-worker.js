@@ -2,8 +2,9 @@
 // __COMMIT__, __STOP__, __API__ (https://xxx.supabase.co) et __FN__ (/functions/v1 ou /functions/v1/api-test) sont remplacés par tools/page.sh.
 const RAW = 'https://raw.githubusercontent.com/ferfaouzi/insta/__COMMIT__/';
 const API = '__API__', FN = '__FN__', TEST = FN !== '/functions/v1';
+const VERSION = '__COMMIT__'.slice(0, 12);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', png: 'image/png', webmanifest: 'application/manifest+json; charset=utf-8' };
-const APP = ['index.html', 'boot.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'prev.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
+const APP = ['index.html', 'boot.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'prev.js', 'rca.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
 const WEB = ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const FIXED = {
   'config.js': 'window.CONFIG={server:"' + API + FN + '",region:"eu-west-1"' + (TEST ? ',test:true' : '') + '};',
@@ -29,6 +30,7 @@ export default {
       'Content-Security-Policy': CSP, 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex',
       'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()', 'Cross-Origin-Opener-Policy': 'same-origin',
       'Cache-Control': p === 'sw.js' ? 'no-cache' : 'max-age=300',
+      'X-Version': VERSION,   // lu par sw.js, pour refuser un mélange de deux versions
     };
     if (p === 'sw.js' && STOP) return new Response(BYE, { headers: h });
     if (FIXED[p]) return new Response(FIXED[p], { headers: h });
@@ -36,7 +38,7 @@ export default {
     const r = await fetch(RAW + (web ? 'web/' : 'app/src/main/assets/') + p, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '400-599': 0 } } });
     if (!r.ok) return plain('Page momentanément indisponible, réessayez.', 502);
     if (p !== 'index.html' && p !== 'sw.js') return new Response(r.body, { headers: h });
-    const t = await r.text(), n = p === 'sw.js' ? t.replace('__VERSION__', '__COMMIT__'.slice(0, 12)) : t.replace('connect-src *', "connect-src 'self' data: blob: " + API);
+    const t = await r.text(), n = p === 'sw.js' ? t.replace('__VERSION__', VERSION) : t.replace('connect-src *', "connect-src 'self' data: blob: " + API);
     if (n === t) return plain('Erreur de préparation', 500);
     return new Response(n, { headers: h });
   },

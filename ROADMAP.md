@@ -18,12 +18,16 @@
 | 2 | Mise en production de la 2.2 | FAIT ET TESTÉ (26 décembre 2026, ouverte sur un vrai téléphone Android) |
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |
-| 3 | Préventif au compteur (heures, cycles) ou selon l'état de la machine | NON COMMENCÉ |
+| 3 | Préventif au compteur : relevés, estimation, compteur remplacé (2.6) | FAIT ET TESTÉ |
+| 3 | Mise en production de la 2.6 | NÉCESSITE MON AUTORISATION |
+| 3 | Préventif selon l'état de la machine | NON COMMENCÉ |
 | 3 | Rappels par notification | NON COMMENCÉ |
 | 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel et CSV des machines avec aperçu (2.4) | FAIT ET TESTÉ |
-| 3 | Mise en production de la 2.4 | NÉCESSITE MON AUTORISATION |
-| 3 | Import Excel des pièces de rechange | NON COMMENCÉ |
-| 4 | Analyse des causes, statuts et champs personnalisés, documents, notifications | NON COMMENCÉ |
+| 3 | Mise en production de la 2.4 | FAIT ET TESTÉ (26 décembre 2026) |
+| 3 | Import Excel et CSV des pièces de rechange, inventaire compris (2.5) | FAIT ET TESTÉ |
+| 4 | Analyse des causes : 5 pourquoi, actions suivies, efficacité mesurée (2.5) | FAIT ET TESTÉ |
+| 4 | Mise en production de la 2.5 | NÉCESSITE MON AUTORISATION |
+| 4 | Statuts et champs personnalisés, documents, notifications | NON COMMENCÉ |
 | 5 | Plusieurs entreprises et sites isolés | NON COMMENCÉ |
 | 6 | Hors ligne, file d'envoi, conflits | FAIT ET TESTÉ (déjà présent en 2.1) |
 | 7 | APK 2.2 | NON COMMENCÉ, après validation de la page Web |

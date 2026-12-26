@@ -15,5 +15,7 @@ Formules de `core.js`, fonction `stats`. Un indicateur sans données affiche « 
 | Reprises | Pannes dont un test ou une validation a échoué | nombre | – |
 | Préventif réalisé à temps | Contrôles faits au plus tard le jour prévu ÷ (faits + passés + échéances manquées + plans en retard) | % | Fonction `prevStats`, échéances de la période. Un contrôle fait en retard compte comme réalisé, pas comme « à temps » |
 | Temps de préventif | Somme des temps saisis | min | Le pourcentage compare avec préventif + interventions sur pannes |
+| Moyenne du compteur | (cumul du dernier relevé − cumul du plus ancien des 90 jours avant lui) ÷ jours entre les deux | unité par jour | Affichée à partir d'un jour d'écart. Sert seulement à estimer une date |
+| Pannes avant et après une analyse | Pannes de la même machine et du même type, sur N jours avant la première action faite et N jours après la dernière | nombre | N = jours écoulés depuis la dernière action, 90 au plus. Rien n'est affiché avant un jour entier. Peu de jours donnent un chiffre fragile : le verdict reste humain |
 
 Pas encore calculés, faute de données : respect des délais de réponse, arriéré en heures.

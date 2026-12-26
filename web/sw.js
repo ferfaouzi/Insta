@@ -1,9 +1,14 @@
 /* Garde l'application sur l'appareil pour l'ouvrir sans réseau. Aucune donnée de l'usine ici : elle reste dans la base locale (store.js).
-   Une nouvelle version est téléchargée en entier, puis attend l'accord de la personne : deux versions ne se mélangent jamais. */
+   Une nouvelle version est téléchargée en entier, puis attend l'accord de la personne : deux versions ne se mélangent jamais.
+   Juste après une publication, le réseau peut encore servir d'anciens fichiers : chacun annonce sa version, et au moindre écart rien n'est gardé.
+   L'appareil réessaie à l'ouverture suivante ou une heure plus tard. */
 const V = 'pannes-__VERSION__';
-const FILES = ['./', 'boot.js', 'config.js', 'zxing.js', 'core.js', 'seed.js', 'export.js', 'store.js', 'ui.js', 'views.js', 'prev.js', 'import.js', 'camera.js', 'files.js', 'app.js', 'style.css', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'boot.js', 'config.js', 'zxing.js', 'core.js', 'seed.js', 'export.js', 'store.js', 'ui.js', 'views.js', 'prev.js', 'import.js', 'rca.js', 'camera.js', 'files.js', 'app.js', 'style.css', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const HERE = FILES.map(f => new URL(f, self.location).href);
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(HERE.map(u => new Request(u, { cache: 'reload' }))))));
+self.addEventListener('install', e => e.waitUntil(Promise.all(HERE.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => {
+  if (!r.ok || 'pannes-' + r.headers.get('X-Version') !== V) throw new Error('version incomplète : ' + u);
+  return r;
+}))).then(L => caches.open(V).then(c => Promise.all(L.map((r, i) => c.put(HERE[i], r)))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.indexOf('pannes-') === 0 && k !== V).map(k => caches.delete(k))))));
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('fetch', e => {

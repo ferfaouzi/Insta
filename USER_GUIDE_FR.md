@@ -50,13 +50,18 @@ Le **temps d'arrêt** compte seulement quand la machine est « Non disponible »
 
 **Dates** : « Garder les dates prévues » convient au calendrier de l'atelier. « Repartir du jour où il est fait » convient à une usure qui repart de zéro. « Reporter » et « Passer cette fois » demandent un motif.
 
+**Au compteur** : ouvrez la machine, « Modifier », choisissez l'unité de son compteur. Relevez-le depuis sa fiche ou dans « Préventif », « Compteurs ». Dans le plan, touchez « Suivre le compteur de la machine » et indiquez l'intervalle, par exemple 500. L'entretien devient à faire quand un relevé atteint la limite, ou à la date de sécurité si elle arrive avant. La date affichée « Vers le » est une estimation. Si le compteur est remplacé, cochez la case dans le relevé.
+
 ## 6. Pièces de rechange
 
 Entrée, sortie et inventaire se font sur la fiche de la pièce. Les pièces saisies dans une intervention sortent du stock automatiquement. Une alerte apparaît quand le stock libre (stock moins réservations) passe sous le minimum.
 
+**Importer une liste** : « Pièces », « Importer ». La référence et la désignation sont obligatoires. Cochez « Prendre les quantités du fichier comme inventaire d'aujourd'hui » pour reprendre aussi le stock. Vérifiez la liste proposée, puis « Enregistrer ».
+
 ## 7. Statistiques et rapports
 
-- **MTTR** : durée moyenne d'arrêt des pannes réparées.
+- **MTTR** : temps de réparation moyen, sans l'attente.
+- **Arrêt moyen par panne** : attente comprise.
 - **MTBF** : temps de fonctionnement divisé par le nombre de pannes.
 - **Disponibilité** : part du temps sans arrêt.
 
@@ -83,3 +88,11 @@ Ouvrir la page Web de l'application avec le même compte que sur le téléphone.
 **Étiquettes** : « Machines », filtrez si besoin, puis « Étiquettes QR ». Choisissez la taille et créez le PDF. Imprimez à 100 %, sans « ajuster à la page ». Pour une seule machine, le bouton est sur sa fiche.
 
 **Import** : « Machines », « Importer ». Le fichier Excel (.xlsx) ou CSV a une ligne par machine et les titres en haut ; un modèle est fourni. L'application montre ce qui sera ajouté, complété ou refusé, avec la raison. Rien n'est enregistré avant « Enregistrer ». Vous pouvez recommencer avec le même fichier sans créer de doublon.
+
+## 13. Analyse des causes
+
+**Commencer** (technicien méthode, ingénieur, chef de service, administrateur) : « Plus », « Causes », ou « Analyser la cause » sur une panne. Choisissez la machine et le type de panne, puis répondez aux « pourquoi » jusqu'à la vraie cause. Elle peut être complétée plus tard.
+
+**Actions** : écrivez ce qui empêchera la panne de revenir, avec un responsable et une date. Le responsable trouve l'action sur son accueil et touche « Fait ».
+
+**Verdict** : quand toutes les actions sont faites, l'application montre le nombre de pannes avant et après, sur la même durée. Touchez « Efficace » ou « Pas efficace ». Si la panne revient, « Modifier » reprend l'analyse.
