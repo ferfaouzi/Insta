@@ -51,7 +51,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
   return sql.begin(async q=>{await lock(q);const res=[];
    /* Toutes les fiches concernées sont lues en une fois, et écrites en une fois : un import de 100 machines ne fait plus 300 allers-retours. */
    const seen=new Map(),ask=b.docs.filter(x=>x&&typeof x.k==='string'&&typeof x.id==='string').map(x=>({k:x.k,i:x.id}));
-   b.docs.forEach(x=>{if(x&&x.k==='i'&&x.doc&&Array.isArray(x.doc.parts))x.doc.parts.slice(0,100).forEach(p=>{if(p&&typeof p.pid==='string')ask.push({k:'p',i:p.pid})})});
+   b.docs.forEach(x=>{if(x&&(x.k==='i'||x.k==='t')&&x.doc&&Array.isArray(x.doc.parts))x.doc.parts.slice(0,100).forEach(p=>{if(p&&typeof p.pid==='string')ask.push({k:'p',i:p.pid})})});
    if(ask.length)(await q`select d.kind,d.id,d.rev,d.data::text as data from ${T.docs} d join (select distinct * from json_to_recordset(${JSON.stringify(ask)}::text::json) as z(k text,i text)) w on d.kind=w.k and d.id=w.i`).forEach(r=>seen.set(r.kind+':'+r.id,{rev:Number(r.rev),doc:JSON.parse(r.data)}));
    let wait=new Map(),trace=[];
    const flush=async()=>{if(wait.size){const L=[...wait.values()];wait=new Map();await q`insert into ${T.docs}(kind,id,rev,data,author,updated) select w.k,w.i,w.r,w.d::json,${me.id},now() from json_to_recordset(${JSON.stringify(L)}::text::json) as w(k text,i text,r bigint,d text) on conflict(kind,id) do update set rev=excluded.rev,data=excluded.data,author=excluded.author,updated=excluded.updated`}

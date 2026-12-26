@@ -1,7 +1,7 @@
 # Architecture
 
     Téléphone / PC / page Web              Supabase (Irlande)
-    app.js, views.js, ui.js   écrans       fonction « api » : api.js + core.js
+    app.js, views.js, prev.js, ui.js   écrans       fonction « api » : api.js + core.js
     core.js                   règles  ---> PostgreSQL, schéma « pannes »
     store.js                  copie locale stockage privé « pannes-photos »
         SQLite (APK) ou IndexedDB (Web)
@@ -11,6 +11,10 @@
 - **Sondage de 90 secondes** plutôt que WebSocket : suffisant pour des pannes, et sans connexion permanente à payer.
 - **Page Web** : `tools/page-worker.js` sert une liste fermée de fichiers du dépôt, figés sur un commit. `web/sw.js` les garde sur l'appareil.
 - **Essai** : fonction `api-test`, schéma `pannes_test`, stockage `pannes-test-photos`. Mêmes programmes, données séparées.
+
+## Maintenance préventive
+
+Deux sortes de fiches : `g` (plan) et `t` (contrôle fait). La prochaine date n'est pas enregistrée : `planDue` la calcule à partir du plan et des contrôles faits. Deux appareils hors ligne ne peuvent donc pas se contredire. Si le même contrôle est fait deux fois, les deux restent dans l'historique et la date n'avance qu'une fois.
 
 ## Appels du serveur
 

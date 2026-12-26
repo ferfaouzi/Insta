@@ -50,7 +50,7 @@ const ON={
  /* signalement rapide */
  dm(d){keep();form.equipId=d.id;redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
  fdecl(d){go('decl',{equipId:d.id})},
- async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,dirty:true};render();m().scrollTop=0},
+ async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,tid:f.tid,dirty:true};render();m().scrollTop=0},
  async chrono(){const id=form.equipId;if(!id)return toast('Choisissez d’abord la machine',true);await startTimer(id)},
  resume(){const x=draft;draftOn=true;view=x.view;form=x.form;form.dirty=true;hist=[{v:'home',p:{},y:0}];render()},async nodraft(){if(await ask('Effacer cette saisie ?','Effacer',{danger:true})){draftOn=true;dropDraft();redraw()}},
  async update(){if(form&&form.dirty)return toast('Terminez d’abord la saisie en cours',true);if(newSW)newSW.postMessage('skip')},
@@ -96,7 +96,7 @@ const ON={
 const SUB={
  async decl(){
   grab();const f=form;if(!f.equipId)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);
-  const r=await act('declare',[{equipId:f.equipId,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,downSince:f.at,dev:Store.code}]);if(r)openFail(r,'Panne '+r.no+' envoyée')},
+  const r=await act('declare',[{equipId:f.equipId,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,downSince:f.at,tid:f.tid,dev:Store.code}]);if(r)openFail(r,'Panne '+r.no+' envoyée')},
  async login(f){
   const login=f.login.value.trim(),pass=f.pass.value;if(Date.now()<lockT)return toast('Trop d’essais. Attendez '+Math.ceil((lockT-Date.now())/1000)+' secondes',true);if(!login||!pass)return toast('Entrez l’identifiant et le mot de passe',true);
   const b=f.querySelector('button');b.disabled=true;b.textContent='Vérification…';await new Promise(r=>setTimeout(r,30));
@@ -137,6 +137,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
+Object.assign(ON,PREV.on);Object.assign(SUB,PREV.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -148,7 +149,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
-const DRAFTS=['decl','ffail','quick','iv','fequip','fpart'];     // jamais les comptes ni les mots de passe
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun'];     // jamais les comptes ni les mots de passe
 function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}

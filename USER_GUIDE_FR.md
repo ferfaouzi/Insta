@@ -40,11 +40,21 @@ Si le test ou la validation échoue, la panne reste ouverte et l'arrêt continue
 
 Le **temps d'arrêt** compte seulement quand la machine est « Non disponible ».
 
-## 5. Pièces de rechange
+## 5. Maintenance préventive
+
+**Créer un plan** (technicien méthode, ingénieur, chef de service, administrateur) : « Plus », « Préventif », « Ajouter un plan ». Choisissez la machine, la périodicité, la première date, puis les contrôles, un par ligne. Pour une pression ou une température, ouvrez « C'est une mesure » et donnez l'unité et les limites.
+
+**Faire un contrôle** (maintenancier et responsables) : touchez le plan, puis « Faire maintenant ». Répondez à chaque contrôle. Une mesure hors limite devient un défaut et demande une observation. Tout marche sans réseau.
+
+**Défaut trouvé** : il reste dans « Défauts à traiter ». Un chef d'équipe ou de ligne peut en faire une panne ; un responsable peut noter la suite donnée.
+
+**Dates** : « Garder les dates prévues » convient au calendrier de l'atelier. « Repartir du jour où il est fait » convient à une usure qui repart de zéro. « Reporter » et « Passer cette fois » demandent un motif.
+
+## 6. Pièces de rechange
 
 Entrée, sortie et inventaire se font sur la fiche de la pièce. Les pièces saisies dans une intervention sortent du stock automatiquement. Une alerte apparaît quand le stock libre (stock moins réservations) passe sous le minimum.
 
-## 6. Statistiques et rapports
+## 7. Statistiques et rapports
 
 - **MTTR** : durée moyenne d'arrêt des pannes réparées.
 - **MTBF** : temps de fonctionnement divisé par le nombre de pannes.
@@ -52,18 +62,18 @@ Entrée, sortie et inventaire se font sur la fiche de la pièce. Les pièces sai
 
 Choisissez la période, l'usine, la machine ou le technicien, puis « Rapport PDF » ou « Rapport Excel ». Les coûts restent à 0 tant que le coût horaire et le prix des pièces ne sont pas saisis.
 
-## 7. Assistant
+## 8. Assistant
 
 Il propose des causes, des contrôles, des pièces et des mesures de prévention à partir de l'historique de l'atelier et de règles générales de maintenance. Il fonctionne hors ligne et n'envoie rien. Ce n'est pas une intelligence artificielle en ligne. Chaque proposition indique son origine et doit être retenue ou écartée par un technicien.
 
-## 8. Rôles
+## 9. Rôles
 
 Chef d'équipe et chef de ligne déclarent. Maintenancier, technicien méthode, ingénieur et chef de service interviennent et clôturent. Seul l'administrateur gère les comptes. La liste exacte des droits est dans **Plus > Utilisateurs**. Il doit toujours rester au moins un administrateur.
 
-## 9. Sauvegarde
+## 10. Sauvegarde
 
 **Plus > Sauvegarde**. L'administrateur fait une sauvegarde par semaine et la garde ailleurs que sur son téléphone. Le mot de passe du fichier est conseillé. S'il est perdu, le fichier est illisible.
 
-## 10. PC
+## 11. PC
 
 Ouvrir la page Web de l'application avec le même compte que sur le téléphone.
