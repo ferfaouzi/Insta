@@ -36,6 +36,7 @@ Preuve : 44 tests du serveur et des règles, et 220 contrôles d’écran, tous 
 | Envoi de nombreuses fiches lent : 18 s mesurées lors de l'import des machines | Moyenne | Corrigé, testé en local |
 | Fonction exécutée loin de la base : 1 à 10 s par appel depuis un point éloigné, 0,2 s près de la base | Moyenne | Région fixée en Irlande |
 | Page impossible à ouvrir sans réseau après quelques minutes | Moyenne | Corrigé, testé |
+| Connexion parfois annulée sans message quand le contrôle automatique tombait au même instant | Moyenne | Corrigé, testé |
 | Formulaire perdu si la page se ferme | Moyenne | Corrigé, testé |
 | En-têtes de sécurité incomplets, scripts en ligne autorisés | Moyenne | Corrigé, testé |
 | Déclaration longue : une dizaine de champs visibles | Moyenne | Signalement rapide ajouté |

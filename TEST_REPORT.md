@@ -10,7 +10,7 @@ Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | Synchronisation et conflits | 25 / 25 |
 | Caméra et QR (caméra simulée) | 7 / 7 |
 | Application reliée au serveur | 63 / 63 |
-| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 44 / 44 |
+| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 45 / 45 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 |
 
 Parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
