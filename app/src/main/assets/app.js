@@ -2,8 +2,8 @@
 /* Réactions aux boutons et aux formulaires, session, démarrage. Règles métier : core.js. Stockage : store.js. */
 let tries=0,lockT=0;
 const saveSession=u=>Store.setMeta('session',JSON.stringify({id:u.id,until:Date.now()+(cfg().sessionHours||12)*36e5,h:C.sha256(u.pw?u.pw.hash:'')}));
-async function enter(u,keep){me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};if(!keep)await saveSession(u);render();window.onNative();if(Store.server)Store.sync()}
-async function logout(){me=null;Store.user=null;recov=false;form=null;await Store.setMeta('session','');render()}
+async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync()}
+async function logout(){const id=me&&me.id;Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
 async function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=C.rnd(12).map(x=>A[x%32]).join(''),o=C.makePw(c);o.uid=me.id;await Store.setMeta('recover',JSON.stringify(o));recAvail=true;setTimeout(()=>openDlg('<h2>Notez votre code de secours</h2><p class="mt">Il permet de retrouver l’accès si vous oubliez le mot de passe. Il ne sera plus affiché.</p><p class="mt" style="text-align:center;font-size:24px;font-weight:700" id="rcode">'+c.replace(/(.{4})(?=.)/g,'$1-')+'</p><button type="button" class="b p w mt" data-act="dlgx">Je l’ai noté</button>'),50)}
 const allActs=()=>{const A=[];cfg().actions.concat(cfg().hints,form&&form.actions||[]).forEach(a=>{if(!A.some(b=>b.fr===a.fr))A.push(a)});return A};
 const addPhoto=async(k,u)=>{const id=await Store.photoAdd(u);form[k]=view.v==='fequip'||view.v==='fpart'?[id]:(form[k]||[]).concat([id]);redraw()};
@@ -24,7 +24,7 @@ const ON={
  more(){shown+=60;redraw()},
  tip(d,el){document.querySelectorAll('.ch g.on').forEach(g=>g.classList.remove('on'));el.classList.add('on');const r=el.getBoundingClientRect(),t=$('tip');t.textContent=d.tip;t.hidden=false;t.style.top=Math.max(4,r.top-t.offsetHeight-6)+'px';t.style.left=Math.max(6,Math.min(innerWidth-t.offsetWidth-6,r.left+r.width/2-t.offsetWidth/2))+'px'},
  drill(d){const q=JSON.parse(d.q);if(view.v==='stats'){const s=statQ();['from','to','plant','equipId','tech'].forEach(k=>{if(s[k]&&!q[k])q[k]=s[k]});q.archive='all'}Q=q;go('fails')},
- fail(d){go('fail',{id:d.id})},equip(d){go('equip',{id:d.id})},part(d){go('part',{id:d.id})},fedit(d){go('ffail',{id:d.id})},fdecl(d){go('ffail',{equipId:d.id})},fequip(d){go('fequip',{id:d.id})},fpart(d){go('fpart',{id:d.id})},fuser(d){go('fuser',{id:d.id})},quick(d){go('quick',{id:d.id})},past(){go('quick')},iv(d){go('iv',{fid:d.fid,id:d.id})},
+ fail(d){go('fail',{id:d.id})},equip(d){go('equip',{id:d.id})},part(d){go('part',{id:d.id})},fedit(d){go('ffail',{id:d.id})},fequip(d){go('fequip',{id:d.id})},fpart(d){go('fpart',{id:d.id})},fuser(d){go('fuser',{id:d.id})},quick(d){go('quick',{id:d.id})},past(){go('quick')},iv(d){go('iv',{fid:d.fid,id:d.id})},
  /* listes et filtres */
  qs(d){Q.status=d.val;shown=40;redraw()},ftog(){view.p.open=!view.p.open;redraw()},fclr(){Q={status:Q.status};redraw()},sort(d){sort=sort.k===d.k?{k:d.k,d:-sort.d}:{k:d.k,d:d.k==='date'||d.k==='dn'?-1:1};redraw()},days(d){SQ.days=+d.d;redraw()},plow(d){view.p.low=d.v;redraw()},lk(d){view.p.k=d.k;redraw()},
  /* champs de formulaire */
@@ -47,6 +47,13 @@ const ON={
  phfile(d){keep();file('image/*',async x=>{try{await addPhoto(d.f,await shrink(x))}catch(e){toast(e instanceof C.Err?e.message:'Cette image est illisible',true)}})},
  phdel(d){keep();form[d.f]=form[d.f].filter(x=>x!==d.id);redraw()},
  async photo(d){const u=await Store.photo(d.id);if(!u)return toast('Photo indisponible hors ligne',true);openDlg('<img src="'+h(u)+'" alt="Photo">'+btn('dlgx','Fermer','w mt'),'full')},
+ /* signalement rapide */
+ dm(d){keep();form.equipId=d.id;redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
+ fdecl(d){go('decl',{equipId:d.id})},
+ async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,dirty:true};render();m().scrollTop=0},
+ async chrono(){const id=form.equipId;if(!id)return toast('Choisissez d’abord la machine',true);await startTimer(id)},
+ resume(){const x=draft;draftOn=true;view=x.view;form=x.form;form.dirty=true;hist=[{v:'home',p:{},y:0}];render()},async nodraft(){if(await ask('Effacer cette saisie ?','Effacer',{danger:true})){draftOn=true;dropDraft();redraw()}},
+ async update(){if(form&&form.dirty)return toast('Terminez d’abord la saisie en cours',true);if(newSW)newSW.postMessage('skip')},
  /* pannes */
  async fast(){const cnt={},on=new Set();C.live(D.f).forEach(f=>{cnt[f.equipId]=(cnt[f.equipId]||0)+1;if(C.isOpen(f)&&!f.endAt&&f.quick)on.add(f.equipId)});const v=await pick({title:'Quelle machine est arrêtée ?',items:eqItems().filter(e=>!on.has(e.id)).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0))});if(v)await startTimer(v)},
  scan(){openScan()},
@@ -87,6 +94,9 @@ const ON={
 };
 
 const SUB={
+ async decl(){
+  grab();const f=form;if(!f.equipId)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);
+  const r=await act('declare',[{equipId:f.equipId,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,downSince:f.at,dev:Store.code}]);if(r)openFail(r,'Panne '+r.no+' envoyée')},
  async login(f){
   const login=f.login.value.trim(),pass=f.pass.value;if(Date.now()<lockT)return toast('Trop d’essais. Attendez '+Math.ceil((lockT-Date.now())/1000)+' secondes',true);if(!login||!pass)return toast('Entrez l’identifiant et le mot de passe',true);
   const b=f.querySelector('button');b.disabled=true;b.textContent='Vérification…';await new Promise(r=>setTimeout(r,30));
@@ -94,7 +104,7 @@ const SUB={
   if(Store.server){const r=await Store.remoteLogin(Store.server,login,pass);if(r.refused)return bad(r.refused);if(r.user){Store.state.err='';return enter(r.user)}}
   const u=C.live(D.u).find(x=>C.low(x.login)===C.low(login));
   if(Store.server&&(!u||!u.pw))return bad('Serveur injoignable, et ce compte ne s’est jamais connecté sur cet appareil.');
-  if(!u||!C.checkPw(pass,u.pw))return bad('Identifiant ou mot de passe incorrect');if(u.active===false)return bad('Ce compte est désactivé');await enter(u)},
+  if(!u||!C.checkPw(pass,u.pw))return bad('Identifiant ou mot de passe incorrect');if(u.active===false)return bad('Ce compte est désactivé');if(Store.server)Store.later={id:u.id,login,pass};await enter(u)},
  async pw(f){
   const forced=me.mustChange,a=f.n1.value;if(a!==f.n2.value)return toast('Les deux mots de passe sont différents',true);if(!await act('password',[forced?null:f.old.value,a]))return;await saveSession(me);
   if(me.role==='admin'&&!Store.server&&!recAvail)await newCode();else toast('Mot de passe changé');hist=[];form=null;view={v:forced?'home':'settings',p:{}};render()},
@@ -121,7 +131,7 @@ const SUB={
  ai(f){const t=f.text.value.trim();if(!t&&!view.p.equipId)return toast('Choisissez une machine ou décrivez le problème',true);view.p.text=t;view.p.type='';view.p.res=1;redraw()},
  async listadd(f){const k=f.dataset.k,v=f.fr.value.trim(),L=C.clone(cfg()[k]||[]);if(!v)return toast('Écrivez d’abord le nom',true);if(L.some(x=>C.low(x.fr||x)===C.low(v)))return toast('Déjà dans la liste',true);L.push(f.de?{fr:v,de:f.de.value.trim()}:v);const o={};o[k]=L;if(await act('settings',[o],'Ajouté'))redraw()},
  async settings(f){
-  const n=k=>Number(String(f[k].value).replace(',','.')),o={company:f.company.value.trim(),currency:f.currency.value.trim()||'TND',laborRate:n('laborRate'),nextNo:n('nextNo'),openHours:n('openHours'),repeatN:n('repeatN'),repeatDays:n('repeatDays'),sessionHours:n('sessionHours'),requireValidation:f.requireValidation.checked};
+  const n=k=>Number(String(f[k].value).replace(',','.')),o={brand:f.brand.value.trim()||'PANNES INDUSTRY 2027',company:f.company.value.trim(),currency:f.currency.value.trim()||'TND',laborRate:n('laborRate'),nextNo:n('nextNo'),openHours:n('openHours'),repeatN:n('repeatN'),repeatDays:n('repeatDays'),sessionHours:n('sessionHours'),requireValidation:f.requireValidation.checked};
   if(!(o.laborRate>=0))return toast('Coût horaire incorrect',true);if(!(o.openHours>=1&&o.openHours<=24))return toast('Heures de production : entre 1 et 24',true);if(!(o.repeatN>=2&&o.repeatDays>=1&&o.sessionHours>=1&&o.nextNo>=1&&o.nextNo===Math.floor(o.nextNo)))return toast('Une valeur est incorrecte',true);
   if(C.live(D.f).some(x=>C.numOf(x.no)>=o.nextNo))return toast('Ce numéro est déjà dépassé par une panne existante',true);if(await act('settings',[o],'Réglages enregistrés'))redraw()},
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
@@ -133,15 +143,35 @@ document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){$('tip').hidden=true;return}if(b.dataset.act!=='tip')$('tip').hidden=true;safe(ON[b.dataset.act],b.dataset,b)});
 document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('[data-act=tip]');if(g)ON.tip(g.dataset,g);else $('tip').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('scan').hidden)closeScan();else if(!$('dlg').hidden)closeDlg()}if(e.key==='Enter'&&e.target.matches&&e.target.matches('tr[data-act]'))e.target.click()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.q){Q[d.q]=d.q==='from'?fromD(t.value):d.q==='to'?fromD(t.value,true):t.value;if(!Q[d.q])delete Q[d.q];shown=40;redraw()}else if(d.p){view.p[d.p]=t.value;shown=40;redraw()}else if(d.s){SQ[d.s]=t.value;redraw()}else if(form&&t.closest('main form'))form.dirty=true});
-let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(!fq&&!('ps' in t.dataset)){if(form&&t.closest('main form'))form.dirty=true;return}clearTimeout(st);st=setTimeout(()=>{if(!document.contains(t))return;const s=t.selectionStart;if(fq)Q.text=t.value;else view.p.text=t.value;shown=40;redraw();const n=document.querySelector(fq?'#fq':'[data-ps]');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(x){}}},250)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.q){Q[d.q]=d.q==='from'?fromD(t.value):d.q==='to'?fromD(t.value,true):t.value;if(!Q[d.q])delete Q[d.q];shown=40;redraw()}else if(d.p){view.p[d.p]=t.value;shown=40;redraw()}else if(d.s){SQ[d.s]=t.value;redraw()}else if(form&&t.closest('main form')){form.dirty=true;saveDraft();if(t.name==='safe'){grab();redraw()}}});
+let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(!fq&&!('ps' in t.dataset)){if(form&&t.closest('main form')){form.dirty=true;saveDraft()}return}clearTimeout(st);st=setTimeout(()=>{if(!document.contains(t))return;const s=t.selectionStart;if(fq)Q.text=t.value;else view.p.text=t.value;shown=40;redraw();const n=document.querySelector(fq?'#fq':'[data-ps]');if(n){n.focus();try{n.setSelectionRange(s,s)}catch(x){}}},250)});
+
+/* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
+let draft=null,draftOn=false,draftT=0;
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart'];     // jamais les comptes ni les mots de passe
+function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
+function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
+async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}
+
+/* ---- page Web : installation, ouverture sans réseau, mise à jour ---- */
+let newSW=null;
+function pwa(){
+ if(N||!/^https?:$/.test(location.protocol)||!navigator.serviceWorker||!window.isSecureContext)return;
+ const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ let had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
+ const seen=w=>{if(w&&navigator.serviceWorker.controller){newSW=w;if(view.v==='home'&&me&&!form)redraw()}};
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{seen(r.waiting);
+  r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')seen(w)})});
+  setInterval(()=>{if(!document.hidden)r.update().catch(()=>{})},36e5)}).catch(e=>console.warn('hors ligne indisponible',e.message))}
 
 /* ---- thème, session, démarrage ---- */
 const mq=window.matchMedia('(prefers-color-scheme: dark)');
 const paint=()=>{document.documentElement.dataset.theme=theme==='auto'?(mq.matches?'dark':'light'):theme};
 function setTheme(t){theme=t;paint();Store.setMeta('theme',t)}
 mq.addListener(paint);
-async function checkSession(){if(!me)return;let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=D.u[me.id];if(s&&s.until>Date.now()&&u&&!u._del&&u.active!==false)return;if(form&&form.dirty)return;await logout();toast('Session terminée, reconnectez-vous')}
+async function checkSession(){const w=me;if(!w)return;let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}if(me!==w)return;const u=D.u[me.id];if(s&&s.until>Date.now()&&u&&!u._del&&u.active!==false)return;if(form&&form.dirty)return;await logout();toast('Session terminée, reconnectez-vous')}
 setInterval(()=>{checkSession();if(Store.server&&me&&!document.hidden&&Date.now()-Store.state.last>85e3)Store.sync()},3e4);   // 90 s : tient dans le quota gratuit de Supabase
 Store.onGone=async()=>{if(!me)return;await logout();toast('Ce compte a été désactivé par l’administrateur',true)};
 window.addEventListener('online',()=>Store.kick());
@@ -152,6 +182,7 @@ Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0
 (async()=>{
  try{
   const n=await Store.init();theme=await Store.meta('theme')||'auto';paint();lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
+  if(CONFIG.test)document.body.classList.add('essai');
   if(!n&&!Store.server&&CONFIG.server){Store.server=CONFIG.server;await Store.setMeta('server',CONFIG.server);await Store.setMeta('cursor','0')}
   if(!N&&/^http/.test(location.protocol)&&!Store.server){try{const r=await Store.http('/api/health',{url:location.origin,timeout:5000});if(r.app==='insta'){Store.server=location.origin;await Store.setMeta('server',location.origin);await Store.setMeta('cursor','0')}}catch(e){}}
   if(!n&&!Store.server){
@@ -160,6 +191,6 @@ Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0
    if(v1)try{const r=C.importV1(D,JSON.parse(v1));if(!await Store.putLocal(r.puts,'u-admin'))throw new Error('disque plein');setTimeout(()=>toast('Données de Pannes 1.x reprises : '+pl(r.log,'panne')+(r.timers?', '+pl(r.timers,'chrono en cours','chronos en cours'):'')),400)}
    catch(e){console.error(e);setTimeout(()=>toast('Les données de Pannes 1.x n’ont pas pu être lues. Elles restent intactes sur le téléphone.',true),400)}}
   let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=s&&D.u[s.id];window._ready=true;
-  if(u&&!u._del&&u.active!==false&&s.until>Date.now()&&u.pw&&s.h===C.sha256(u.pw.hash))await enter(u,true);else render();window.onNative()
+  if(u&&!u._del&&u.active!==false&&s.until>Date.now()&&u.pw&&s.h===C.sha256(u.pw.hash))await enter(u,true);else render();window.onNative();pwa()
  }catch(e){console.error(e);$('app').innerHTML='<div class="lgn"><h2>L’application ne peut pas lire ses données</h2><p class="mt">Rien n’a été modifié. Redémarrez l’appareil et vérifiez qu’il reste de l’espace. Détail : '+h(e.message)+'</p></div>'}
 })();

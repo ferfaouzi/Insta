@@ -36,3 +36,4 @@ jobs:
       - run: node tests/ui-3-synchro.js
       - run: node tests/ui-4-camera.js
       - run: node tests/ui-5-en-ligne.js
+      - run: node tests/ui-6-version-2.2.js

@@ -41,6 +41,6 @@ async function onCode(code){
  const e=machineOf(code);
  if(!e){if(!can('work'))return toast('Code inconnu. Demandez à un technicien de le relier à une machine.',true);
   const id=await pick({title:'Code inconnu : à quelle machine le relier ?',items:eqItems()});if(!id||!await act('link',[id,code],'Code associé'))return;
-  if(can('create')&&await ask('Code associé. Démarrer le chrono de cette machine ?','Démarrer'))await onCode(code);return}
+  if(can('create')&&await ask('Code associé. Signaler une panne sur cette machine ?','Signaler'))await onCode(code);return}
  const f=C.live(D.f).filter(x=>x.equipId===e.id&&C.isOpen(x)&&!x.endAt&&!x.sample).sort((a,b)=>b.downSince-a.downSince)[0];
- if(f)return go(can('work')&&f.quick?'quick':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Un chef d’équipe ou un chef de ligne doit la déclarer.',true);await startTimer(e.id)}
+ if(f)return go(can('work')&&f.quick?'quick':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Un chef d’équipe ou un chef de ligne doit la déclarer.',true);go('decl',{equipId:e.id})}

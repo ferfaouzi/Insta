@@ -8,6 +8,6 @@ server/public/
 node_modules/
 supabase/functions/api/core.js
 supabase/functions/api/seed.js
-web/
+site/
 *.jks
 supabase/.temp/

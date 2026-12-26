@@ -12,13 +12,13 @@ const PERMS={
  chef:['create','stats'],
  ligne:['create','stats'],
  tech:['edit','work','test','validate','avail','reserve','stats','ai'],
- meth:['edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
- ing:['edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
- resp:['edit','assign','work','test','validate','cancel','avail','equip','part','move','reserve','stats','export','ai','audit','lists'],
- mag:['part','move','reserve','export'],
+ meth:['cost','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
+ ing:['cost','edit','assign','work','test','validate','cancel','avail','equip','part','reserve','stats','export','ai'],
+ resp:['cost','edit','assign','work','test','validate','cancel','avail','equip','part','move','reserve','stats','export','ai','audit','lists'],
+ mag:['cost','part','move','reserve','export'],
  oper:[],
  prod:['stats','export']};
-const PERM_LABELS={create:'Déclarer une panne',edit:'Modifier une panne',assign:'Attribuer à un technicien',work:'Saisir une intervention',test:'Tester le fonctionnement',validate:'Valider et clôturer',cancel:'Annuler une panne',avail:'Changer la disponibilité',equip:'Gérer les équipements',part:'Gérer les pièces',move:'Entrées et sorties de stock',reserve:'Réserver une pièce',stats:'Voir les statistiques',export:'Exporter PDF et Excel',ai:'Utiliser l’assistant',audit:'Voir le journal',backup:'Sauvegarder les données',lists:'Modifier les listes',users:'Gérer les utilisateurs',settings:'Régler l’application'};
+const PERM_LABELS={create:'Déclarer une panne',edit:'Modifier une panne',assign:'Attribuer à un technicien',work:'Saisir une intervention',test:'Tester le fonctionnement',validate:'Valider et clôturer',cancel:'Annuler une panne',avail:'Changer la disponibilité',equip:'Gérer les équipements',part:'Gérer les pièces',move:'Entrées et sorties de stock',reserve:'Réserver une pièce',stats:'Voir les statistiques',cost:'Voir les coûts et les prix',export:'Exporter PDF et Excel',ai:'Utiliser l’assistant',audit:'Voir le journal',backup:'Sauvegarder les données',lists:'Modifier les listes',users:'Gérer les utilisateurs',settings:'Régler l’application'};
 const STATUS={new:'Nouvelle',progress:'En cours',parts:'En attente de pièces',supplier:'En attente de fournisseur',adjust:'Réglage long',done:'Terminée',cancelled:'Annulée'};
 const PRIO={A:'Urgent',B:'Court terme',C:'Normal / jour'};
 const AVAIL={ok:'Disponible',lim:'Disponible avec limitations',no:'Non disponible'};
@@ -203,8 +203,8 @@ const ops={
  delEquip(T,id){T.need('equip');const e=T.get('e',id);if(!e||e._del)fail('Cette fiche n’existe plus');if(live(T.D.f).some(f=>f.equipId===id&&isOpen(f)))fail('Une panne est encore ouverte sur cet équipement');T.add('e',{id,code:e.code,name:e.name,_del:true});T.audit('Équipement supprimé',e.code,e.name)},
  link(T,id,code){T.need('work');code=S(code);live(T.D.e).filter(e=>(e.qr||[]).indexOf(code)>=0&&e.id!==id).forEach(e=>{const c=T.edit('e',e.id);c.qr=c.qr.filter(q=>q!==code)});const e=T.edit('e',id);if((e.qr=e.qr||[]).indexOf(code)<0)e.qr.push(code);T.audit('Code QR associé',e.code,code);return e},
  unlink(T,id,code){T.need('work');const e=T.edit('e',id);e.qr=(e.qr||[]).filter(q=>q!==code);T.audit('Code QR retiré',e.code,code);return e},
- part(T,x){T.need('part');need(x.ref,'Indiquez la référence');need(x.name,'Indiquez la désignation');if(live(T.D.p).some(p=>p.id!==x.id&&low(p.ref)===low(x.ref)))fail('Cette référence existe déjà');const min=Number(x.min||0),price=Number(String(x.price||0).replace(',','.'));if(!(min>=0)||min!==Math.floor(min))fail('Stock minimum incorrect');if(!(price>=0))fail('Prix incorrect');
-  const old=x.id&&T.get('p',x.id),p=old?T.edit('p',x.id):T.add('p',{id:uid()});['pos','ref','name','store','supplier','notes','photo'].forEach(k=>{p[k]=S(x[k])});p.min=min;p.price=price;p.compat=x.compat||[];T.audit(old?'Pièce modifiée':'Pièce ajoutée',p.ref,p.name);return p},
+ part(T,x){T.need('part');need(x.ref,'Indiquez la référence');need(x.name,'Indiquez la désignation');if(live(T.D.p).some(p=>p.id!==x.id&&low(p.ref)===low(x.ref)))fail('Cette référence existe déjà');const min=Number(x.min||0),price=Number(String(x.price||0).replace(',','.')),blind=x.id&&T.D.p[x.id]&&T.D.p[x.id].price===undefined&&!S(x.price);if(!(min>=0)||min!==Math.floor(min))fail('Stock minimum incorrect');if(!(price>=0))fail('Prix incorrect');
+  const old=x.id&&T.get('p',x.id),p=old?T.edit('p',x.id):T.add('p',{id:uid()});['pos','ref','name','store','supplier','notes','photo'].forEach(k=>{p[k]=S(x[k])});p.min=min;if(!blind)p.price=price;p.compat=x.compat||[];T.audit(old?'Pièce modifiée':'Pièce ajoutée',p.ref,p.name);return p},
  delPart(T,id){T.need('part');const p=T.get('p',id);if(!p||p._del)fail('Cette fiche n’existe plus');if(live(T.D.r).some(r=>r.pid===id&&r.state==='open'))fail('Cette pièce est réservée');T.add('p',{id,ref:p.ref,name:p.name,_del:true});T.audit('Pièce supprimée',p.ref,p.name)},
  move(T,pid,type,qty,why){T.need('move');const p=T.get('p',pid);if(!p||p._del)fail('Cette fiche n’existe plus');const q=Number(qty),s=stock(T.D,pid);if(qty===''||qty==null||!isFinite(q)||q!==Math.floor(q)||q<0||(type!=='count'&&q===0))fail('Quantité incorrecte');let d=type==='in'?q:type==='out'?-q:q-s.qty;if(type==='out'){need(why,'Indiquez le motif');if(q>s.qty)fail('Stock insuffisant')}T.add('m',{id:uid(),pid,at:T.now,by:T.user.name,qty:d,type,why:S(why)});T.audit({in:'Entrée en stock',out:'Sortie de stock',count:'Inventaire'}[type],p.ref,(d>0?'+':'')+d)},
  reserve(T,pid,qty,fid,wait){T.need('reserve');const p=T.get('p',pid),q=Number(qty);if(!p||p._del)fail('Choisissez la pièce');if(!(q>0)||q!==Math.floor(q))fail('Quantité incorrecte');const r=T.add('r',{id:uid(),pid,qty:q,fid:fid||'',at:T.now,by:T.user.name,state:'open'});if(fid){const f=T.edit('f',fid);if(!isOpen(f))fail('Cette panne est clôturée');T.log(f,'Demande de pièces',p.ref+' × '+q);if(wait)f.status='parts'}T.audit('Pièce réservée',p.ref,'× '+q);return r},
@@ -248,6 +248,22 @@ const changed=(a,b)=>Object.keys(Object.assign({},a,b)).filter(k=>!same(a[k],b[k
 const keeps=(a,b)=>{const m={};(Array.isArray(b)?b:[]).forEach(x=>{if(x&&x.id)m[x.id]=x});return (a||[]).every(x=>!x.id||(m[x.id]&&same(m[x.id],x)))};
 const selfOnly=(u,a,b)=>a.id===u.id&&changed(a,b).every(k=>k==='pw'||k==='mustChange')&&!!b.pw&&(!a.mustChange||!same(a.pw,b.pw))&&!(b.mustChange&&!a.mustChange);
 const goodPw=p=>!!p&&p.iter===60000&&/^[0-9a-f]{32}$/.test(p.salt)&&/^[0-9a-f]{64}$/.test(p.hash);
+/* Coûts : un rôle sans le droit « cost » ne reçoit ni taux horaire ni prix. Le serveur les remet lui-même quand ce rôle écrit une fiche. */
+function hideCosts(user,kind,d){
+ if(!d||d._del||can(user,'cost'))return d;const o=Object.assign({},d);
+ if(kind==='s')delete o.laborRate;else if(kind==='p')delete o.price;
+ else if(kind==='i'){delete o.rate;if(o.parts)o.parts=o.parts.map(p=>{const q=Object.assign({},p);delete q.price;return q})}
+ return o}
+function keepCosts(user,kind,old,d,main,part,recent){
+ if(!d||d._del)return d;
+ if(can(user,'cost')){ // appareil partagé : une fiche reçue sans prix ne doit pas effacer le prix du serveur
+  if(!old)return d;
+  if(kind==='p'&&old.price>0&&(d.price===undefined||(!recent&&!d.price)))return Object.assign({},d,{price:old.price});
+  if(kind==='s'&&old.laborRate>0&&d.laborRate===undefined)return Object.assign({},d,{laborRate:old.laborRate});
+  if(kind!=='i'||(d.rate!==undefined&&(d.parts||[]).every(p=>p.price!==undefined)))return d}
+ if(kind==='i'){const o=Object.assign({},d,{rate:old?+old.rate||0:+(main&&main.laborRate)||0});
+  if(o.parts)o.parts=o.parts.map(p=>{const was=((old&&old.parts)||[]).find(x=>x.pid===p.pid),now=part(p.pid);return Object.assign({},p,{price:was?+was.price||0:+(now&&now.price)||0})});return o}
+ return d}
 function mayWrite(user,kind,old,doc,D){
  if(!user||user._del||user.active===false)return false;
  if(!doc||typeof doc!=='object'||typeof doc.id!=='string'||doc.id.length>80||!/^[\w.-]+$/.test(doc.id))return false;
@@ -314,5 +330,5 @@ function assist(D,q,now){now=now||Date.now();const e=q.equipId&&D.e[q.equipId],f
  const rep=f0?repeats(D,f0):0;return {similar:sim.slice(0,5).map(x=>x.f),nSim:sim.length,causes,diag,acts,prev,parts,rep}}
 function repeated(D,now,days){const from=now-(days||90)*DAY,m={};live(D.f).filter(f=>f.status!=='cancelled'&&f.type&&f.downSince>=from).forEach(f=>{const k=(f.equipId||f.equipName)+'|'+f.type.fr,x=m[k]||(m[k]={equipId:f.equipId,name:eqName(f),type:f.type,n:0,min:0,at:[]});x.n++;x.min+=downtime(f,now);x.at.push(f.downSince)});
  return Object.keys(m).map(k=>m[k]).filter(x=>x.n>=(cfg(D).repeatN||3)).map(x=>{x.at.sort((a,b)=>a-b);x.every=x.at.length>1?(x.at[x.at.length-1]-x.at[0])/(x.at.length-1)/DAY:0;return x}).sort((a,b)=>b.n-a.n||b.min-a.min)}
-return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,german,lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
+return {DAY,MIN,KINDS,ROLES,OLD_ROLES,ownNew,goodPw,PERMS,PERM_LABELS,STATUS,PRIO,AVAIL,CATS,STEPS,TRANS,Err,can,clone,S,low,norm,live,empty,fast,cached,sha256,pbkdf2,makePw,checkPw,pwRule,uid,rnd,hex,numOf,isOpen,toCheck,cfg,downtime,curAvail,ivOf,ivMin,stock,reserved,isLow,cost,steps,repeats,filter:(D,...a)=>cached(D,()=>filter(D,...a)),stats:(D,...a)=>cached(D,()=>stats(D,...a)),run,nextNo,importV1,cleanV1,merge,mayWrite,hideCosts,keepCosts,german,lastHours:(D,...a)=>cached(D,()=>lastHours(D,...a)),eqName,assist:(D,...a)=>cached(D,()=>assist(D,...a)),repeated:(D,...a)=>cached(D,()=>repeated(D,...a)),KB};
 });

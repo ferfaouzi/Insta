@@ -1,7 +1,7 @@
 'use strict';
 /* Exports PDF et Excel, sauvegarde et restauration. */
 const PDF='application/pdf',XLS='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-const FOOT=()=>'Pannes · '+(cfg().company||'')+' · édité par '+me.name+' le '+dt(Date.now());
+const FOOT=()=>brand()+(cfg().company?' · '+cfg().company:'')+' · édité par '+me.name+' le '+dt(Date.now());
 const HF=['N°','Prio.','État','Date et heure','Équipement','Nom court','Emplacement','Type de panne','Responsable','Arrêt (min)','Disponibilité','Technicien'];
 const rowF=f=>[f.no,f.prio,C.toCheck(f)?'À valider':C.STATUS[f.status],new Date(f.downSince),f.equipName||'',f.shortName||'',f.plant||'',f.type?f.type.fr:'',f.responsible||'',Math.round(C.downtime(f)),C.AVAIL[C.curAvail(f)]||'',techOf(f)];
 const HP=['Position','Référence','Désignation','Quantité','Réservées','Minimum','Magasin','Fournisseur','Prix unitaire'];
@@ -16,12 +16,12 @@ const phFor=async(ids,label)=>{const o=[];for(const id of ids||[]){const u=await
 const ivCost=i=>C.ivMin(i)/60*(+i.rate||0)+(+i.extCost||0)+(i.parts||[]).reduce((s,x)=>s+x.qty*(+x.price||0),0);
 async function pdfFail(f){
  const I=C.ivOf(D,f.id),p=new Export.Pdf({title:'Rapport d’intervention · Panne '+f.no,sub:cfg().company+' · '+eqOf(f)}),V=(x,a,b)=>x?(x.ok?a:b)+', '+x.by+', '+dt(x.at):'À faire';
- p.kpi([['Priorité',f.prio+' = '+C.PRIO[f.prio]],['Temps d’arrêt',dur(C.downtime(f))],['Temps passé',dur(I.reduce((s,i)=>s+C.ivMin(i),0))],['Coût',money(C.cost(D,f).total)]]);
+ p.kpi([['Priorité',f.prio+' = '+C.PRIO[f.prio]],['Temps d’arrêt',dur(C.downtime(f))],['Temps passé',dur(I.reduce((s,i)=>s+C.ivMin(i),0))],can('cost')?['Coût',money(C.cost(D,f).total)]:['Pièces',String(I.reduce((s,i)=>s+(i.parts||[]).reduce((a,x)=>a+x.qty,0),0))]]);
  p.h2('Rapport de panne');p.kv([['État',C.toCheck(f)?'À valider':C.STATUS[f.status]],['Date et heure',dt(f.createdAt)],['Équipement',f.equipName],['Nom court',f.shortName],['Emplacement',f.plant],['Centre de coûts',f.cost],['Déclarant',f.declarant],['Responsable',f.responsible],['Arrêt depuis',dt(f.downSince)],['Fin de l’arrêt',dt(f.endAt)],['Type de panne',f.type?f.type.fr:''],['Catégorie',(f.cats||[]).map(c=>C.CATS[c]).join(', ')],['Disponibilité',C.AVAIL[C.curAvail(f)]],['Date cible',f.target?dstr(fromD(f.target)):'']]);
  if(f.desc){p.para('Description',10,1);p.para(f.desc)}if((f.hints||[]).length){p.para('Résolution',10,1);p.para(f.hints.join(', '))}p.photos(await phFor(f.photos,'Panne'));
- for(let n=0;n<I.length;n++){const i=I[n];p.h2('Intervention '+(n+1)+' · '+i.tech);p.kv([['Début',dt(i.start)],['Fin',i.end?dt(i.end):'En cours'],['Temps passé',dur(C.ivMin(i))],['Coût',money(ivCost(i))]]);
+ for(let n=0;n<I.length;n++){const i=I[n];p.h2('Intervention '+(n+1)+' · '+i.tech);p.kv([['Début',dt(i.start)],['Fin',i.end?dt(i.end):'En cours'],['Temps passé',dur(C.ivMin(i))],can('cost')?['Coût',money(ivCost(i))]:null].filter(Boolean));
   [['Diagnostic',i.diagnosis],['Cause probable',i.cause],['Action réalisée',actTxt(i)],['Observations',i.obs]].forEach(x=>{if(x[1]){p.para(x[0],10,1);p.para(x[1])}});
-  if((i.parts||[]).length)p.table(['Référence','Désignation','Quantité','Prix unitaire'],i.parts.map(x=>[x.ref,x.name,String(x.qty),x.price?money(x.price):'']),[2,5,1,2]);
+  if((i.parts||[]).length)p.table(['Référence','Désignation','Quantité','Prix unitaire'],i.parts.map(x=>[x.ref,x.name,String(x.qty),x.price&&can('cost')?money(x.price):'']),[2,5,1,2]);
   p.photos((await phFor(i.before,'Avant')).concat(await phFor(i.after,'Après')));if(i.signature)p.photos(await phFor([i.signature],'Signature : '+(i.signedBy||i.tech)+', '+dt(i.signedAt)))}
  const A=(f.ai||[]).filter(a=>a.ok);if(A.length){p.h2('Suggestions de l’assistant retenues');A.forEach(a=>p.para('• '+a.text+' ('+a.by+', '+dt(a.at)+')'))}
  p.h2('Contrôle');p.kv([['Test',V(f.test,'Réussi','Échoué')],['Validation',f.noValidation?'Non demandée':V(f.validation,'Validée','Refusée')]]);if(f.prevention){p.para('Mesures de prévention',10,1);p.para(f.prevention)}
