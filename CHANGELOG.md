@@ -5,6 +5,7 @@
 - Compteurs : chaque machine peut avoir un compteur (heures, cycles, pièces, km, tonnes). Relevé sur la fiche de la machine ou dans « Préventif », « Compteurs », même sans réseau.
 - Relevés vérifiés : plus petit que le précédent, plus d'heures que le temps écoulé, date future. Un compteur remplacé garde le cumul.
 - Préventif au compteur : « tous les 500 h » et au moins une fois tous les 12 mois, par exemple. Le premier atteint compte.
+- Mise à jour : juste après une publication, un appareil ne garde plus jamais un mélange d'anciens et de nouveaux fichiers.
 - Date estimée d'après les 90 derniers jours. Une estimation n'est jamais comptée comme un retard : l'application demande de relever le compteur.
 - Base de données : aucune modification de structure. Un appareil resté en 2.5 continue de marcher et suit ces plans par date.
 

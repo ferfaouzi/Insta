@@ -10,7 +10,7 @@ Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | Synchronisation et conflits | 25 / 25 |
 | Caméra et QR (caméra simulée) | 7 / 7 |
 | Application reliée au serveur | 63 / 63 |
-| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 45 / 45 |
+| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 48 / 48 |
 | Maintenance préventive 2.3 : plan, calendrier, hors ligne, défaut, droits, coûts, exports, passage de 2.2 à 2.3 | 52 / 52 |
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 39 / 39 |
