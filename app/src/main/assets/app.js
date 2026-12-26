@@ -2,8 +2,8 @@
 /* Réactions aux boutons et aux formulaires, session, démarrage. Règles métier : core.js. Stockage : store.js. */
 let tries=0,lockT=0;
 const saveSession=u=>Store.setMeta('session',JSON.stringify({id:u.id,until:Date.now()+(cfg().sessionHours||12)*36e5,h:C.sha256(u.pw?u.pw.hash:'')}));
-async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync()}
-async function logout(){const id=me&&me.id;Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
+async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
+async function logout(){const id=me&&me.id;NOTIF.stop();Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
 async function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=C.rnd(12).map(x=>A[x%32]).join(''),o=C.makePw(c);o.uid=me.id;await Store.setMeta('recover',JSON.stringify(o));recAvail=true;setTimeout(()=>openDlg('<h2>Notez votre code de secours</h2><p class="mt">Il permet de retrouver l’accès si vous oubliez le mot de passe. Il ne sera plus affiché.</p><p class="mt" style="text-align:center;font-size:24px;font-weight:700" id="rcode">'+c.replace(/(.{4})(?=.)/g,'$1-')+'</p><button type="button" class="b p w mt" data-act="dlgx">Je l’ai noté</button>'),50)}
 const allActs=()=>{const A=[];cfg().actions.concat(cfg().hints,form&&form.actions||[]).forEach(a=>{if(!A.some(b=>b.fr===a.fr))A.push(a)});return A};
 const addPhoto=async(k,u)=>{const id=await Store.photoAdd(u);form[k]=view.v==='fequip'||view.v==='fpart'?[id]:(form[k]||[]).concat([id]);redraw()};
@@ -137,7 +137,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on);Object.assign(SUB,PREV.sub,RCA.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on);Object.assign(SUB,PREV.sub,RCA.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});

@@ -83,7 +83,7 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::notice::Pas de secret Cloudflare : page Web non publiée"; exit 0; fi
           cp Pannes.apk site/
-          printf '/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n  Strict-Transport-Security: max-age=31536000\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n  Cross-Origin-Opener-Policy: same-origin\n/sw.js\n  Cache-Control: no-cache\n' > site/_headers
+          printf '/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n  Strict-Transport-Security: max-age=31536000\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n  Cross-Origin-Opener-Policy: same-origin\n  X-Version: %s\n/sw.js\n  Cache-Control: no-cache\n' "$GITHUB_SHA" > site/_headers
           N=pannes-$(echo "$REF" | cut -c1-6)
           npx --yes wrangler@4.177.0 pages project create "$N" --production-branch main || true
           npx --yes wrangler@4.177.0 pages deploy site --project-name "$N" --branch main

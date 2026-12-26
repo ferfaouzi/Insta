@@ -96,3 +96,12 @@ Ouvrir la page Web de l'application avec le même compte que sur le téléphone.
 **Actions** : écrivez ce qui empêchera la panne de revenir, avec un responsable et une date. Le responsable trouve l'action sur son accueil et touche « Fait ».
 
 **Verdict** : quand toutes les actions sont faites, l'application montre le nombre de pannes avant et après, sur la même durée. Touchez « Efficace » ou « Pas efficace ». Si la panne revient, « Modifier » reprend l'analyse.
+
+## 14. Notifications
+
+Sur chaque téléphone : « Réglages », « Notifications sur cet appareil », « Activer », puis acceptez la question de Chrome. « Envoyer un essai » vérifie que tout marche.
+
+- **L'important** : pannes urgentes, et ce qui vous est confié.
+- **Toutes les pannes** : aussi les pannes normales et les réparations à valider.
+
+Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vous déconnectez et reprennent à la connexion suivante. Sur iPhone, ajoutez d'abord la page à l'écran d'accueil. L'APK n'en reçoit pas : utilisez la page Web dans Chrome. Si rien n'arrive, vérifiez que l'économie de batterie d'Android ne bloque pas Chrome.

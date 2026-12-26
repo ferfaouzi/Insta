@@ -26,5 +26,7 @@ const photos = {
   },
 };
 const g = globalThis as any;
+// Les notifications partent après la réponse, sans la retarder.
+const later = (p: Promise<unknown>) => g.EdgeRuntime.waitUntil(p);
 const sql = postgres(env('SUPABASE_DB_URL'), { prepare: false, max: 1, idle_timeout: 20 });
-Deno.serve(makeApi({ sql, Core: g.Core, Seed: { docs: () => g.Seed.online() }, adminPass: env('ADMIN_PASS'), photos } as any));
+Deno.serve(makeApi({ sql, Core: g.Core, Seed: { docs: () => g.Seed.online() }, adminPass: env('ADMIN_PASS'), photos, later } as any));

@@ -1,10 +1,10 @@
-# Rapport de tests, version 2.6.0
+# Rapport de tests, version 2.7.0
 
 Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 71 / 71 |
+| Règles et serveur (`npm test`) | 79 / 79 |
 | Parcours complet d'une panne | 49 / 49 |
 | Toutes les pages | 79 / 79 |
 | Synchronisation et conflits | 25 / 25 |
@@ -15,6 +15,7 @@ Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 39 / 39 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
+| 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
@@ -23,10 +24,11 @@ Aussi vérifié : contrastes AA sur 32 pages, puis sur les 5 écrans des compteu
 
 ## Non testé
 
+- Notifications par le vrai service de Google, sur un vrai téléphone.
 - Étiquettes sur une vraie imprimante, puis scannées avec une vraie caméra.
-- 2.4 à 2.6 sur un vrai téléphone (la 2.2 a été ouverte sur un téléphone Android), vraie caméra, tablette.
+- 2.4 à 2.7 sur un vrai téléphone (la 2.2 a été ouverte sur un téléphone Android), vraie caméra, tablette.
 - Firefox, Edge, Safari et iPhone.
 - Lecteur d'écran.
 - Workflow « Publier ».
-- APK 2.2 à 2.6 : pas encore construit.
+- APK 2.2 à 2.7 : pas encore construit.
 - Charge avec beaucoup d'utilisateurs en même temps.

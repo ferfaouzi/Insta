@@ -1,5 +1,13 @@
 # Journal des changements
 
+## 2.7.0
+
+- Notifications sur le téléphone, même application fermée : panne urgente, panne ou action confiée, pièce demandée, panne déclarée terminée. Au choix : seulement l'important, ou toutes les pannes.
+- Rien n'est envoyé à l'auteur du changement, ni après une déconnexion, ni à un compte désactivé.
+- Messages chiffrés de bout en bout jusqu'à l'appareil. La clé d'envoi est créée par le serveur et ne sort jamais de sa base.
+- Une panne de notification ne gêne jamais l'enregistrement.
+- Base de données : deux tables ajoutées (`abonnements`, `cles`), aucune table existante modifiée.
+
 ## 2.6.0
 
 - Compteurs : chaque machine peut avoir un compteur (heures, cycles, pièces, km, tonnes). Relevé sur la fiche de la machine ou dans « Préventif », « Compteurs », même sans réseau.

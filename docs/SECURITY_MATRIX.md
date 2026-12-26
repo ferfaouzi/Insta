@@ -30,6 +30,8 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Modifier ou effacer un contrôle déjà enregistré, le signer au nom d'un autre | Refus sur le serveur ; seul l'administrateur peut supprimer | oui |
 | Marquer l'action d'un autre, changer sa date ou signer à sa place | Refus sur le serveur | oui |
 | Modifier un relevé de compteur ou le signer au nom d'un autre | Refus sur le serveur | oui |
+| Détourner une notification, viser une adresse interne par l'abonnement | Abonnement lié à une session ouverte ; seuls les services de Google, Mozilla, Apple et Microsoft sont acceptés | oui |
+| Lire une notification pendant son transport | Chiffrement vers l'appareil (RFC 8291) | oui |
 | Fausser un prix ou un taux | Valeur du serveur remise | oui |
 | Injection SQL | Requêtes paramétrées partout | relecture |
 | Injection de HTML | Échappement et politique de contenu stricte | oui |
