@@ -8,6 +8,7 @@
 - Page Web installable, qui s'ouvre sans réseau et annonce les nouvelles versions.
 - Coûts et prix visibles seulement par les rôles autorisés, contrôle sur le serveur.
 - La déconnexion ferme aussi la session du serveur. Envoi groupé plus rapide. En-têtes de sécurité renforcés.
+- Bandeau « Aperçu » sur la page d'essai, pour ne pas la confondre avec la vraie.
 - Un scan ouvre le signalement avec la machine déjà choisie ; le chrono reste à un bouton.
 
 ## 2.1.0

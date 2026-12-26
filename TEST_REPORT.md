@@ -13,6 +13,8 @@ Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 44 / 44 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 |
 
+Parcours réel contre le serveur d'essai en ligne (Supabase, base séparée), quatre rôles : 19 / 19.
+
 Aussi vérifié : contrastes AA sur 19 pages en clair et en sombre, aucun débordement à 320 px, noms des boutons et des champs, aucun secret ni donnée d'usine dans le dépôt.
 
 ## Non testé

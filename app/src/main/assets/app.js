@@ -182,6 +182,7 @@ Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0
 (async()=>{
  try{
   const n=await Store.init();theme=await Store.meta('theme')||'auto';paint();lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
+  if(CONFIG.test)document.body.classList.add('essai');
   if(!n&&!Store.server&&CONFIG.server){Store.server=CONFIG.server;await Store.setMeta('server',CONFIG.server);await Store.setMeta('cursor','0')}
   if(!N&&/^http/.test(location.protocol)&&!Store.server){try{const r=await Store.http('/api/health',{url:location.origin,timeout:5000});if(r.app==='insta'){Store.server=location.origin;await Store.setMeta('server',location.origin);await Store.setMeta('cursor','0')}}catch(e){}}
   if(!n&&!Store.server){
