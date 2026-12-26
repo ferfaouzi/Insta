@@ -41,3 +41,4 @@ jobs:
       - run: node tests/ui-7-preventif.js
       - run: node tests/ui-8-machines.js
       - run: node tests/ui-9-causes-pieces.js
+      - run: node tests/ui-10-compteurs.js

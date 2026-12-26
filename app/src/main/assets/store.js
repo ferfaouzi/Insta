@@ -83,7 +83,7 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   if(!S.token()&&S.later&&S.later.id===S.user.id){const r=await S.remoteLogin(S.server,S.later.login,S.later.pass);if(r.offline)throw new Error('offline');S.later=null;if(r.refused)throw new C.Err('Le serveur refuse la connexion : '+r.refused+'. Déconnectez-vous puis reconnectez-vous')}
   for(let turn=0;turn<30;turn++){
    const by={};Object.keys(M).forEach(k=>{if(M[k].dirty===1){const t=S.tokens[M[k].by]?M[k].by:'';if(t)(by[t]=by[t]||[]).push(k)}});const who=Object.keys(by)[0];if(!who)break;
-   const keys=by[who].sort((a,b)=>'uspegtnfirmca'.indexOf(a[0])-'uspegtnfirmca'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
+   const keys=by[who].sort((a,b)=>'uspehgtnfirmca'.indexOf(a[0])-'uspehgtnfirmca'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
    const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent,v:22}});
    if(r._status===401){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(S.user&&who===S.user.id)throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous');continue}
    if(r._status===403&&r.gone){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(who===S.user.id)throw new C.Err('Ce compte a été désactivé');S.gone=false;continue}
@@ -92,8 +92,8 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
      else if(x.conflict)w.push(...mergeIn(s.k,s.id,x.doc,x.rev));else w.push({k:s.k,id:s.id,doc:D[s.k][s.id],m:Object.assign({},m,{dirty:2,why:x.denied})})});if(!await write(w))throw new C.Err('Non enregistré ! Libérez de l’espace sur l’appareil')});changed=true}
   const tk=S.token();if(!tk)throw new C.Err('Connectez-vous avec le serveur joignable pour synchroniser');
   let cur=+(await A.meta('cursor'))||0;const first=!cur;
-  /* Appareil partagé, nouveau rôle, ou nouvelle version qui connaît plus de sortes de fiches (v23 : préventif, v25 : causes) : ce qui était masqué pour la personne précédente est relu une fois. */
-  const acc=()=>['audit','cost'].filter(p=>C.can(S.user,p)).concat('v23','v25').join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
+  /* Appareil partagé, nouveau rôle, ou nouvelle version qui connaît plus de sortes de fiches (v23 : préventif, v25 : causes, v26 : compteurs) : ce qui était masqué pour la personne précédente est relu une fois. */
+  const acc=()=>['audit','cost'].filter(p=>C.can(S.user,p)).concat('v23','v25','v26').join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
   for(;;){const r=await http('/api/pull?since='+cur,{token:tk});if(r._status===401){delete S.tokens[S.user.id];await A.setMeta('tokens',JSON.stringify(S.tokens));throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous')}if(!r.docs)throw new C.Err(r.error||'Réponse du serveur incorrecte');
    await queue(async()=>{const w=[];r.docs.forEach(x=>{if(!D[x.k])return;const m=M[mk(x.k,x.id)];if(m&&(m.rev>x.rev||(m.rev===x.rev&&!(refill&&(x.k==='p'||x.k==='i'||x.k==='s'||x.k==='t')))))return;if(x.k==='f'&&!first&&!D.f[x.id]&&x.doc.prio==='A'&&x.doc.status==='new')alerts.push(x.doc);if(x.k==='u'&&!x.doc.pw&&D.u[x.id]&&D.u[x.id].pw&&(!m||!m.dirty)){if(!x.doc._del)x.doc.pw=D.u[x.id].pw}w.push(...mergeIn(x.k,x.id,x.doc,x.rev))});if(w.length){changed=true;if(!await write(w))throw new C.Err('Non enregistré ! Libérez de l’espace sur l’appareil')}cur=r.next;if(!refill||!r.more)await A.setMeta('cursor',String(cur))});if(!r.more)break}
   if(now!==had)await A.setMeta('access',now);

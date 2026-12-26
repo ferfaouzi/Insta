@@ -56,7 +56,7 @@ async function pdfRun(t){
  if((t.parts||[]).length){p.h2('Pièces utilisées');p.table(['Référence','Désignation','Quantité'],t.parts.map(x=>[x.ref,x.name,String(x.qty)]),[2,5,1])}
  p.photos(await phFor(t.photos,'Photo'));out('preventif-'+t.day+'.pdf',PDF,p.out(FOOT()))}
 const xlsPrev=()=>C.cached(D,()=>{const day=s=>s?new Date(fromD(s)):'';out('preventif-'+iso(Date.now())+'.xlsx',XLS,Export.xlsx([
- {name:'Plans',w:[34,30,18,20,20,12,18,12,60],head:['Plan','Machine','Code','Périodicité','Prochaine date','Durée (min)','Technicien','État','Contrôles'],rows:C.plans(D,{all:true}).map(x=>[x.g.name,eqLabel(x.e),x.e.code,freq(x.g),day(x.due),x.g.est||'',x.g.tech,x.g.active===false?'Suspendu':x.due<today()?'En retard':'Actif',x.g.checks.map(c=>c.t+(c.num?' ('+lim(c)+')':'')).join('\n')])},
+ {name:'Plans',w:[34,30,18,20,16,16,20,12,18,12,60],head:['Plan','Machine','Code','Périodicité','Au compteur','Reste','Prochaine date','Durée (min)','Technicien','État','Contrôles'],rows:C.plans(D,{all:true}).map(x=>[x.g.name,eqLabel(x.e),x.e.code,freq(x.g),x.m?num(x.g.meter)+' '+x.m.unit:'',x.m&&!x.m.none?num(x.m.left)+' '+x.m.unit:'',day(x.on),x.g.est||'',x.g.tech,x.g.active===false?'Suspendu':x.due<today()?'En retard':'Actif',x.g.checks.map(c=>c.t+(c.num?' ('+lim(c)+')':'')).join('\n')])},
  {name:'Réalisés',w:[34,30,20,20,18,12,10,50,40],head:['Plan','Machine','Prévu le','Fait le','Technicien','Temps (min)','Défauts','Observations','Suite donnée'],rows:C.live(D.t).sort((a,b)=>b.at-a.at).map(t=>[t.name,C.eqName(t),day(t.due),t.skip?'Non fait':day(t.day),t.tech,t.skip?'':C.ivMin(t),t.nok,t.obs,t.handled?t.handled.note:''])}]))});
 
 /* ---- sauvegarde ---- */

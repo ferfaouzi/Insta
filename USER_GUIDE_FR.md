@@ -50,6 +50,8 @@ Le **temps d'arrêt** compte seulement quand la machine est « Non disponible »
 
 **Dates** : « Garder les dates prévues » convient au calendrier de l'atelier. « Repartir du jour où il est fait » convient à une usure qui repart de zéro. « Reporter » et « Passer cette fois » demandent un motif.
 
+**Au compteur** : ouvrez la machine, « Modifier », choisissez l'unité de son compteur. Relevez-le depuis sa fiche ou dans « Préventif », « Compteurs ». Dans le plan, touchez « Suivre le compteur de la machine » et indiquez l'intervalle, par exemple 500. L'entretien devient à faire quand un relevé atteint la limite, ou à la date de sécurité si elle arrive avant. La date affichée « Vers le » est une estimation. Si le compteur est remplacé, cochez la case dans le relevé.
+
 ## 6. Pièces de rechange
 
 Entrée, sortie et inventaire se font sur la fiche de la pièce. Les pièces saisies dans une intervention sortent du stock automatiquement. Une alerte apparaît quand le stock libre (stock moins réservations) passe sous le minimum.

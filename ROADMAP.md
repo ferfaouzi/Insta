@@ -18,7 +18,9 @@
 | 2 | Mise en production de la 2.2 | FAIT ET TESTÉ (26 décembre 2026, ouverte sur un vrai téléphone Android) |
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |
-| 3 | Préventif au compteur (heures, cycles) ou selon l'état de la machine | NON COMMENCÉ |
+| 3 | Préventif au compteur : relevés, estimation, compteur remplacé (2.6) | FAIT ET TESTÉ |
+| 3 | Mise en production de la 2.6 | NÉCESSITE MON AUTORISATION |
+| 3 | Préventif selon l'état de la machine | NON COMMENCÉ |
 | 3 | Rappels par notification | NON COMMENCÉ |
 | 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel et CSV des machines avec aperçu (2.4) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.4 | FAIT ET TESTÉ (26 décembre 2026) |
