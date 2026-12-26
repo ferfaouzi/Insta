@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 2.2.0
+
+- Signalement rapide : machine, symptôme, envoyer. Avertit si la machine est déjà signalée. Priorité proposée.
+- Accueil différent pour chaque rôle. Recherche dans toutes les fiches. Saisie interrompue proposée à la reprise.
+- Nouvelle identité « PANNES INDUSTRY 2027 », nom modifiable dans les réglages.
+- Page Web installable, qui s'ouvre sans réseau et annonce les nouvelles versions.
+- Coûts et prix visibles seulement par les rôles autorisés, contrôle sur le serveur.
+- La déconnexion ferme aussi la session du serveur. Envoi groupé plus rapide. En-têtes de sécurité renforcés.
+- Un scan ouvre le signalement avec la machine déjà choisie ; le chrono reste à un bouton.
+
 ## 2.1.0
 
 - Version en ligne : serveur Supabase, publication par GitHub Actions.

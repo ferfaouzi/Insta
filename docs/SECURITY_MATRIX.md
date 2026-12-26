@@ -1,0 +1,29 @@
+# Matrice des droits et des contrôles
+
+Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
+
+| Droit | Admin | Chef de service | Ingénieur, méthode | Maintenancier | Chefs d'équipe et de ligne | Magasinier |
+|---|---|---|---|---|---|---|
+| Comptes et accès | oui | – | – | – | – | – |
+| Réglages | oui | listes | – | – | – | – |
+| Signaler une panne | oui | – | – | – | oui | – |
+| Attribuer | oui | oui | oui | se l'attribuer | – | – |
+| Intervenir, tester, clôturer | oui | oui | oui | oui | – | – |
+| Annuler une panne | oui | oui | oui | – | son chrono | – |
+| Voir coûts et prix | oui | oui | oui | – | – | oui |
+| Machines | oui | oui | oui | code QR | – | – |
+| Mouvements de stock | oui | oui | pièces utilisées | pièces utilisées | – | oui |
+| Voir le journal | oui | oui | – | – | – | – |
+
+| Menace | Protection | Test |
+|---|---|---|
+| Appel sans session, faux jeton, jeton d'une session fermée | Refus 401 | oui |
+| Se donner un autre rôle, changer le mot de passe d'un autre | Refus sur le serveur | oui |
+| Effacer l'historique, clôturer sans test | Refus sur le serveur | oui |
+| Fausser un prix ou un taux | Valeur du serveur remise | oui |
+| Injection SQL | Requêtes paramétrées partout | relecture |
+| Injection de HTML | Échappement et politique de contenu stricte | oui |
+| Requête forgée depuis un autre site | Pas de cookie : jeton dans l'en-tête | relecture |
+| Fichier piégé | Photos JPEG ou PNG seulement, taille limitée, jamais exécutées | oui |
+| Essais de mots de passe | Limite par adresse et par compte | oui |
+| Accès entre entreprises | **Sans objet : une seule entreprise par serveur aujourd'hui** | – |

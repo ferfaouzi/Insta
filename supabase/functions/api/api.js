@@ -10,11 +10,13 @@ async function pbkdf2(pass,salt){const k=await crypto.subtle.importKey('raw',te(
 const letters=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 class Bad extends Error{constructor(code,msg){super(msg);this.code=code}}
 
-export function makeApi({sql,Core,Seed,adminPass,photos,log=console.error}){
- const read=async(q,k,id)=>{const r=(await q`select rev,data::text as data from pannes.docs where kind=${k} and id=${id}`)[0];return r?{rev:Number(r.rev),doc:JSON.parse(r.data)}:null};
- const write=(q,k,id,rev,doc,uid)=>q`insert into pannes.docs(kind,id,rev,data,author,updated) values(${k},${id},${rev},${JSON.stringify(doc)}::text::json,${uid},now()) on conflict(kind,id) do update set rev=excluded.rev,data=excluded.data,author=excluded.author,updated=excluded.updated`;
- const users=async q=>(await q`select id,rev,data::text as data from pannes.docs where kind='u'`).map(r=>({id:r.id,rev:Number(r.rev),doc:JSON.parse(r.data)}));
- const maxRev=async q=>Number((await q`select coalesce(max(rev),0) as m from pannes.docs`)[0].m);
+export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=console.error}){
+ if(!/^[a-z_]{3,30}$/.test(schema))throw new Error('schema');
+ const T={};['docs','tokens','devices','fails','journal'].forEach(t=>{T[t]=sql(schema+'.'+t)});   // « pannes » en production, « pannes_test » pour l'aperçu
+ const read=async(q,k,id)=>{const r=(await q`select rev,data::text as data from ${T.docs} where kind=${k} and id=${id}`)[0];return r?{rev:Number(r.rev),doc:JSON.parse(r.data)}:null};
+ const write=(q,k,id,rev,doc,uid)=>q`insert into ${T.docs}(kind,id,rev,data,author,updated) values(${k},${id},${rev},${JSON.stringify(doc)}::text::json,${uid},now()) on conflict(kind,id) do update set rev=excluded.rev,data=excluded.data,author=excluded.author,updated=excluded.updated`;
+ const users=async q=>(await q`select id,rev,data::text as data from ${T.docs} where kind='u'`).map(r=>({id:r.id,rev:Number(r.rev),doc:JSON.parse(r.data)}));
+ const maxRev=async q=>Number((await q`select coalesce(max(rev),0) as m from ${T.docs}`)[0].m);
  const lock=q=>q`select pg_advisory_xact_lock(20270)`;   // une seule écriture à la fois : les numéros de version restent dans l'ordre
 
  /* Première mise en route : machines, pièces, listes et compte administrateur. Le mot de passe provisoire vient d'un secret, jamais du code. */
@@ -27,49 +29,57 @@ export function makeApi({sql,Core,Seed,adminPass,photos,log=console.error}){
 
  async function login(b,ip){
   const name=Core.low(b.login).slice(0,60),pass=String(b.pass||'').slice(0,200),keys=[['ip|'+ip+'|'+name,10,'5 minutes'],['nom|'+name,60,'30 minutes']];
-  for(const [k,max,t] of keys){const f=(await sql`select n from pannes.fails where k=${k} and t>now()-${t}::text::interval`)[0];if(f&&f.n>=max)return [429,{error:'Trop d’essais. Réessayez dans '+t+'.'}]}
+  for(const [k,max,t] of keys){const f=(await sql`select n from ${T.fails} where k=${k} and t>now()-${t}::text::interval`)[0];if(f&&f.n>=max)return [429,{error:'Trop d’essais. Réessayez dans '+t+'.'}]}
   const row=(await users(sql)).find(r=>!r.doc._del&&Core.low(r.doc.login)===name),pw=row&&Core.goodPw(row.doc.pw)?row.doc.pw:null;
   const calc=await pbkdf2(pass,pw?pw.salt:'00'.repeat(16));   // même durée si le compte n'existe pas
   if(!pw||!equal(calc,pw.hash)||typeof b.device!=='string'||!/^\w{4,60}$/.test(b.device)){
-   for(const [k,,t] of keys)await sql`insert into pannes.fails values(${k},1,now()) on conflict(k) do update set n=case when pannes.fails.t>now()-${t}::text::interval then pannes.fails.n+1 else 1 end,t=now()`;
+   for(const [k,,t] of keys)await sql`insert into ${T.fails} values(${k},1,now()) on conflict(k) do update set n=case when ${T.fails}.t>now()-${t}::text::interval then ${T.fails}.n+1 else 1 end,t=now()`;
    return [401,{error:'Identifiant ou mot de passe incorrect'}]}
   if(row.doc.active===false)return [403,{error:'Ce compte est désactivé'}];
   const token=hex(crypto.getRandomValues(new Uint8Array(32))),h=await sha(token);
-  const n=await sql.begin(async q=>{await lock(q);for(const [k] of keys)await q`delete from pannes.fails where k=${k}`;await q`delete from pannes.fails where t<now()-interval '1 day'`;await q`delete from pannes.tokens where expires<now()`;
-   await q`insert into pannes.tokens values(${h},${row.id},${b.device},now()+interval '90 days')`;
-   await q`insert into pannes.devices(id,n) select ${b.device},coalesce(max(n),0)+1 from pannes.devices on conflict(id) do nothing`;return (await q`select n from pannes.devices where id=${b.device}`)[0].n});
+  const n=await sql.begin(async q=>{await lock(q);for(const [k] of keys)await q`delete from ${T.fails} where k=${k}`;await q`delete from ${T.fails} where t<now()-interval '1 day'`;await q`delete from ${T.tokens} where expires<now()`;
+   await q`insert into ${T.tokens} values(${h},${row.id},${b.device},now()+interval '90 days')`;
+   await q`insert into ${T.devices}(id,n) select ${b.device},coalesce(max(n),0)+1 from ${T.devices} on conflict(id) do nothing`;return (await q`select n from ${T.devices} where id=${b.device}`)[0].n});
   return [200,{token,user:row.doc,rev:row.rev,code:letters(n)}]}
 
  async function auth(req){const t=(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!/^[0-9a-f]{64}$/.test(t))throw new Bad(401,'Connexion requise');
-  const h=await sha(t),r=(await sql`select t.uid,t.device,d.data::text as data from pannes.tokens t left join pannes.docs d on d.kind='u' and d.id=t.uid where t.hash=${h} and t.expires>now()`)[0];
+  const h=await sha(t),r=(await sql`select t.uid,t.device,d.data::text as data from ${T.tokens} t left join ${T.docs} d on d.kind='u' and d.id=t.uid where t.hash=${h} and t.expires>now()`)[0];
   if(!r)throw new Bad(401,'Connexion requise');const u=r.data&&JSON.parse(r.data);if(!u||u._del||u.active===false)throw Object.assign(new Bad(403,'Ce compte est désactivé'),{gone:true});return {user:u,hash:h,device:r.device}}
 
  async function push(a,b){
   if(!Array.isArray(b.docs)||b.docs.length>200)throw new Bad(400,'Demande incorrecte');
-  return sql.begin(async q=>{await lock(q);const res=[];let rev=await maxRev(q);const main=await read(q,'s','main'),D={s:{main:main?main.doc:{}}};
+  return sql.begin(async q=>{await lock(q);const res=[];
+   /* Toutes les fiches concernées sont lues en une fois, et écrites en une fois : un import de 100 machines ne fait plus 300 allers-retours. */
+   const seen=new Map(),ask=b.docs.filter(x=>x&&typeof x.k==='string'&&typeof x.id==='string').map(x=>({k:x.k,i:x.id}));
+   b.docs.forEach(x=>{if(x&&x.k==='i'&&x.doc&&Array.isArray(x.doc.parts))x.doc.parts.slice(0,100).forEach(p=>{if(p&&typeof p.pid==='string')ask.push({k:'p',i:p.pid})})});
+   if(ask.length)(await q`select d.kind,d.id,d.rev,d.data::text as data from ${T.docs} d join (select distinct * from json_to_recordset(${JSON.stringify(ask)}::text::json) as z(k text,i text)) w on d.kind=w.k and d.id=w.i`).forEach(r=>seen.set(r.kind+':'+r.id,{rev:Number(r.rev),doc:JSON.parse(r.data)}));
+   let wait=new Map(),trace=[];
+   const flush=async()=>{if(wait.size){const L=[...wait.values()];wait=new Map();await q`insert into ${T.docs}(kind,id,rev,data,author,updated) select w.k,w.i,w.r,w.d::json,${me.id},now() from json_to_recordset(${JSON.stringify(L)}::text::json) as w(k text,i text,r bigint,d text) on conflict(kind,id) do update set rev=excluded.rev,data=excluded.data,author=excluded.author,updated=excluded.updated`}
+    if(trace.length){const L=trace;trace=[];await q`insert into ${T.journal}(uid,device,kind,id,rev,champs) select ${me.id},${a.device},w.k,w.i,w.r,w.c from json_to_recordset(${JSON.stringify(L)}::text::json) as w(k text,i text,r bigint,c text) order by w.r`}};let rev=await maxRev(q);const main=await read(q,'s','main'),D={s:{main:main?main.doc:{}}};
    let me=(await read(q,'u',a.user.id)).doc;
-   const codeOf=async()=>letters((await q`select n from pannes.devices where id=${a.device}`)[0].n);
-   const taken=async(no,id)=>(await q`select 1 from pannes.docs where kind='f' and data->>'no'=${no} and id<>${id} limit 1`).length>0;
+   const codeOf=async()=>letters((await q`select n from ${T.devices} where id=${a.device}`)[0].n);
+   const taken=async(no,id)=>(await q`select 1 from ${T.docs} where kind='f' and data->>'no'=${no} and id<>${id} limit 1`).length>0;
    for(const x of b.docs){
     if(!x||Core.KINDS.indexOf(x.k)<0||!x.doc||typeof x.id!=='string'||x.doc.id!==x.id){res.push({denied:'Fiche incorrecte'});continue}
-    const old=await read(q,x.k,x.id);let d=x.doc;
+    const old=seen.get(x.k+':'+x.id)||null;let d=x.doc;
     if(x.k==='u'&&old&&!d._del&&!d.pw)d={...d,pw:old.doc.pw};
+    d=Core.keepCosts(me,x.k,old&&old.doc,d,D.s.main,id=>(seen.get('p:'+id)||{}).doc,b.v>=22);
     if(old&&JSON.stringify(old.doc)===JSON.stringify(d)){res.push({rev:old.rev});continue}
-    if(old&&old.rev!==x.rev){const o={...old.doc};if(x.k==='u'&&me.id!==x.id)delete o.pw;if(x.k==='a'){res.push({denied:'Droits insuffisants'});continue}res.push({conflict:true,rev:old.rev,doc:o});continue}
+    if(old&&old.rev!==x.rev){let o={...old.doc};if(x.k==='u'&&me.id!==x.id)delete o.pw;o=Core.hideCosts(me,x.k,o);if(x.k==='a'){res.push({denied:'Droits insuffisants'});continue}res.push({conflict:true,rev:old.rev,doc:o});continue}
     if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:'Droits insuffisants'});continue}
-    if(x.k==='u'){const L=await users(q);
+    if(x.k==='u'){await flush();const L=await users(q);
      if(old&&old.doc.role==='admin'&&!old.doc._del&&old.doc.active!==false&&(d._del||d.role!=='admin'||d.active===false)&&!L.some(r=>r.id!==x.id&&!r.doc._del&&r.doc.role==='admin'&&r.doc.active!==false)){res.push({denied:'Il faut garder au moins un administrateur'});continue}
      if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&Core.low(r.doc.login)===Core.low(d.login))){res.push({denied:'Identifiant déjà utilisé'});continue}
-      if(old&&JSON.stringify(old.doc.pw)!==JSON.stringify(d.pw))await q`delete from pannes.tokens where uid=${x.id} and hash<>${a.hash}`}}
-    let ren=null;if(x.k==='f'&&!d._del){if(!old&&await taken(String(d.no),x.id)){const base=Core.numOf(d.no)+'-'+await codeOf();let no=base,i=2;while(await taken(no,x.id))no=base+i++;d=ren={...d,no}}}
-    await write(q,x.k,x.id,++rev,d,me.id);
+      if(old&&JSON.stringify(old.doc.pw)!==JSON.stringify(d.pw))await q`delete from ${T.tokens} where uid=${x.id} and hash<>${a.hash}`}}
+    let ren=null;if(x.k==='f'&&!d._del){if(!old){await flush();if(await taken(String(d.no),x.id)){const base=Core.numOf(d.no)+'-'+await codeOf();let no=base,i=2;while(await taken(no,x.id))no=base+i++;d=ren={...d,no}}}}
+    ++rev;seen.set(x.k+':'+x.id,{rev,doc:d});wait.set(x.k+':'+x.id,{k:x.k,i:x.id,r:rev,d:JSON.stringify(d)});
     const ch=old?Object.keys({...old.doc,...d}).filter(k=>JSON.stringify(old.doc[k])!==JSON.stringify(d[k])).join(','):'création';
-    if(x.k!=='a')await q`insert into pannes.journal(uid,device,kind,id,rev,champs) values(${me.id},${a.device},${x.k},${x.id},${rev},${d._del?'suppression':ch})`;
-    if(x.k==='s')D.s.main=d;if(x.k==='u'&&x.id===me.id)me=d;res.push(ren?{rev,doc:ren}:{rev})}
-   return [200,{res}]})}
+    if(x.k!=='a')trace.push({k:x.k,i:x.id,r:rev,c:d._del?'suppression':ch});
+    if(x.k==='s')D.s.main=d;if(x.k==='u'&&x.id===me.id)me=d;res.push(ren?{rev,doc:Core.hideCosts(me,x.k,ren)}:{rev})}
+   await flush();return [200,{res}]})}
 
- async function pull(a,since){const rows=await sql`select kind,id,rev,data::text as data from pannes.docs where rev>${since} order by rev limit 400`,audit=Core.can(a.user,'audit');
-  return [200,{docs:rows.filter(r=>r.kind!=='a'||audit).map(r=>{const d=JSON.parse(r.data);if(r.kind==='u'&&r.id!==a.user.id)delete d.pw;return {k:r.kind,id:r.id,rev:Number(r.rev),doc:d}}),next:rows.length?Number(rows[rows.length-1].rev):since,more:rows.length===400}]}
+ async function pull(a,since){const rows=await sql`select kind,id,rev,data::text as data from ${T.docs} where rev>${since} order by rev limit 400`,audit=Core.can(a.user,'audit');
+  return [200,{docs:rows.filter(r=>r.kind!=='a'||audit).map(r=>{const d=JSON.parse(r.data);if(r.kind==='u'&&r.id!==a.user.id)delete d.pw;return {k:r.kind,id:r.id,rev:Number(r.rev),doc:Core.hideCosts(a.user,r.kind,d)}}),next:rows.length?Number(rows[rows.length-1].rev):since,more:rows.length===400}]}
 
  const body=async(req,max)=>{if(+(req.headers.get('content-length')||0)>max)throw new Bad(413,'Envoi trop gros');const t=await req.text();if(t.length>max)throw new Bad(413,'Envoi trop gros');try{const o=JSON.parse(t||'{}');if(o&&typeof o==='object')return o}catch(e){}throw new Bad(400,'Demande incorrecte')};
  const HEAD={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST','Access-Control-Max-Age':'7200','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'};
@@ -81,6 +91,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,log=console.error}){
    if(p==='/api/health'){await setup();return send(200,{app:'insta',v:3})}
    if(p==='/api/login'&&post){await setup();const ip=(req.headers.get('x-forwarded-for')||'?').split(',')[0].trim().slice(0,60);return send(...await login(await body(req,1e5),ip))}
    const a=await auth(req);
+   if(p==='/api/logout'&&post){await sql`delete from ${T.tokens} where hash=${a.hash}`;return send(200,{ok:true})}
    if(p==='/api/push'&&post)return send(...await push(a,await body(req,8e6)));
    if(a.user.mustChange)throw new Bad(403,'Changez d’abord votre mot de passe');
    if(p==='/api/pull')return send(...await pull(a,Math.max(0,parseInt(u.searchParams.get('since'),10)||0)));

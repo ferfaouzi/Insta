@@ -1,0 +1,26 @@
+# Plan et état
+
+États : **FAIT ET TESTÉ** · **FAIT MAIS NON TESTÉ** · **EN COURS** · **NON COMMENCÉ** · **BLOQUÉ** · **NÉCESSITE MON AUTORISATION**.
+« Testé » veut dire : test automatique réussi, dans un navigateur et contre une vraie base PostgreSQL.
+
+| Phase | Contenu | État |
+|---|---|---|
+| 0 | Audit, cartographie, tests de référence | FAIT ET TESTÉ |
+| 1 | Session fermée à la déconnexion | FAIT ET TESTÉ |
+| 1 | Coûts et prix réservés aux rôles autorisés, contrôle sur le serveur | FAIT ET TESTÉ |
+| 1 | Envoi groupé, téléphone partagé, en-têtes de sécurité | FAIT ET TESTÉ |
+| 1 | Base d'essai séparée de la production | FAIT ET TESTÉ |
+| 1 | Double authentification, réinitialisation du mot de passe | NON COMMENCÉ |
+| 2 | Signalement rapide, accueil par rôle, recherche globale, brouillons | FAIT ET TESTÉ |
+| 2 | Nouvelle identité, thème clair et sombre, contrastes AA, écran de 320 px | FAIT ET TESTÉ |
+| 2 | Page installable, ouverture sans réseau, mise à jour | FAIT ET TESTÉ |
+| 2 | Anglais, arabe et écriture de droite à gauche | NON COMMENCÉ |
+| 2 | Mise en production de la 2.2 | NÉCESSITE MON AUTORISATION |
+| 3 | Maintenance préventive : plans, gammes, calendrier, retards | NON COMMENCÉ, prochaine étape proposée |
+| 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel avec aperçu | NON COMMENCÉ |
+| 4 | Analyse des causes, statuts et champs personnalisés, documents, notifications | NON COMMENCÉ |
+| 5 | Plusieurs entreprises et sites isolés | NON COMMENCÉ |
+| 6 | Hors ligne, file d'envoi, conflits | FAIT ET TESTÉ (déjà présent en 2.1) |
+| 7 | APK 2.2 | NON COMMENCÉ, après validation de la page Web |
+| 7 | Application Windows | NON COMMENCÉ ; la page installable sous Windows couvre déjà une partie du besoin |
+| 8 | API, capteurs, passerelles industrielles, IA en option | NON COMMENCÉ |

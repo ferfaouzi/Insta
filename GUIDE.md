@@ -1,6 +1,6 @@
 # Pannes : guide d'utilisation
 
-Version 2.1.0. Elle marche hors ligne et envoie les changements au retour du réseau.
+Version 2.2.0. Elle marche hors ligne et envoie les changements au retour du réseau.
 
 ## 1. Installer sur un téléphone
 
@@ -16,9 +16,12 @@ Chaque agent reçoit de l'administrateur un identifiant et un mot de passe provi
 
 ## 3. Une machine s'arrête
 
-- **Avec un code QR** : Accueil > Scanner. Le chrono démarre. Au deuxième scan, l'écran de clôture s'ouvre. Un code inconnu peut être relié à une machine.
-- **Sans code** : Accueil > « Machine arrêtée : lancer le chrono ».
-- **Rapport complet** : bouton « Déclarer ». Le numéro, la date et l'heure se mettent seuls.
+- **Signaler** : touchez « Signaler », choisissez la machine, touchez ce que vous voyez, puis « Envoyer ». Le numéro, l'heure et la priorité se mettent seuls.
+- **Avec un code QR** : Accueil > « Scanner une machine ». Le signalement s'ouvre avec la machine déjà choisie. Si une panne est ouverte, elle s'affiche. Un code inconnu peut être relié à une machine par un technicien.
+- **Chrono** : Accueil > « Machine arrêtée », pour compter l'arrêt tout de suite.
+- **Rapport complet** : « Formulaire détaillé » en bas du signalement.
+
+Une saisie interrompue est gardée sur l'appareil ; l'accueil propose de la reprendre. La loupe en haut cherche dans toutes les fiches.
 
 Priorités : A = Urgent, B = Court terme, C = Normal / jour.
 

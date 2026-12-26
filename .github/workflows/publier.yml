@@ -64,8 +64,8 @@ jobs:
           INSTA_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           U=https://$REF.supabase.co/functions/v1
-          cp -r app/src/main/assets web
-          sh tools/online.sh app/src/main/assets "$U"; sh tools/online.sh web "$U"
+          cp -r app/src/main/assets site; cp web/* site/; sed -i "s/__VERSION__/$GITHUB_SHA/" site/sw.js
+          sh tools/online.sh app/src/main/assets "$U" eu-west-1; sh tools/online.sh site "$U" eu-west-1
           echo "$KEY" | base64 -d > app/key.jks
           gradle -q assembleRelease; rm -f app/key.jks
           cp app/build/outputs/apk/release/app-release.apk Pannes.apk
@@ -82,8 +82,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::notice::Pas de secret Cloudflare : page Web non publiée"; exit 0; fi
-          cp Pannes.apk web/
-          printf '/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n' > web/_headers
+          cp Pannes.apk site/
+          printf '/*\n  X-Frame-Options: DENY\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex\n  Strict-Transport-Security: max-age=31536000\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n  Cross-Origin-Opener-Policy: same-origin\n/sw.js\n  Cache-Control: no-cache\n' > site/_headers
           N=pannes-$(echo "$REF" | cut -c1-6)
           npx --yes wrangler@4.177.0 pages project create "$N" --production-branch main || true
-          npx --yes wrangler@4.177.0 pages deploy web --project-name "$N" --branch main
+          npx --yes wrangler@4.177.0 pages deploy site --project-name "$N" --branch main
