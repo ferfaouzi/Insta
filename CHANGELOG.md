@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.3.0
+
+- Maintenance préventive : plans par machine (jours, semaines, mois), liste des contrôles avec mesures et limites, pièces et consignes.
+- Écran « Préventif » : à faire, calendrier du mois, plans, contrôles faits. Le maintenancier le trouve dans la barre du bas.
+- Saisie guidée : machine consignée si demandé, réponse à chaque contrôle, mesure hors limite notée « Défaut », photos, pièces. Fonctionne sans réseau.
+- Un défaut trouvé reste affiché jusqu'à la création d'une panne ou une suite notée.
+- Reporter ou passer un contrôle demande un motif, gardé dans l'historique. Copie d'un plan vers d'autres machines.
+- Indicateurs : réalisé à temps, temps passé. Rapport PDF et export Excel.
+- Nouveau droit « Gérer la maintenance préventive » : technicien méthode, ingénieur, chef de service, administrateur.
+- Base de données : aucune modification de structure. Un appareil resté en 2.2 continue de marcher et reçoit les plans après sa mise à jour.
+
 ## 2.2.0
 
 - Signalement rapide : machine, symptôme, envoyer. Avertit si la machine est déjà signalée. Priorité proposée.

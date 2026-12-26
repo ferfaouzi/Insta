@@ -46,6 +46,19 @@ const xlsStats=()=>C.cached(D,()=>{
  const q=statQ(),S=C.stats(D,q),g=(n,t,L)=>({name:n,w:[44,12,14],head:[t,'Pannes','Arrêt (min)'],rows:L.map(x=>[x.k,x.n,Math.round(x.min)])});
  out('rapport-maintenance-'+iso(Date.now())+'.xlsx',XLS,Export.xlsx([{name:'Résumé',w:[40,40],head:['Indicateur','Valeur'],rows:[['Période',perTxt(q)],['Pannes',S.n],['Temps d’arrêt (min)',Math.round(S.down)],['MTTR (min)',S.mttr==null?'':Math.round(S.mttr)],['MTBF (h)',S.mtbf==null?'':S.mtbf/60],['Disponibilité (%)',S.avail==null?'':S.avail*100],['Coût main-d’œuvre',S.cost.labor],['Coût pièces',S.cost.parts],['Coût externe',S.cost.ext],['Coût total',S.cost.total],['Interventions',S.nIv]]},{name:'Pannes',w:[10,8,16,17,30,20,20,24,20,12,22,20],head:HF,rows:S.list.map(rowF)},g('Par machine','Machine',S.byEquip),g('Par type','Type de panne',S.byType),g('Par usine','Usine',S.byPlant),{name:'Répétitives',w:[60,12],head:['Panne','Fois'],rows:S.rep.map(r=>[r.k,r.n])},{name:'Techniciens',w:[28],head:['Technicien','Interventions','Pannes','Clôturées','Temps passé (min)','Reprises'],rows:S.techs.map(t=>[t.k,t.n,t.fails,t.closed,t.min,t.rework])},{name:'Pièces',w:[50],head:['Pièce','Quantité','Coût'],rows:S.parts.map(x=>[x.k,x.n,x.cost])}]))});
 
+/* ---- maintenance préventive ---- */
+async function pdfRun(t){
+ const p=new Export.Pdf({title:'Maintenance préventive · '+t.name,sub:cfg().company+' · '+C.eqName(t)}),W={ok:'Bon',nok:'DÉFAUT',na:'Sans objet'};
+ p.kpi([['Prévu le',dd(t.due)],['Fait le',dd(t.day)],['Temps passé',dur(C.ivMin(t))],['Défauts',String(t.nok)]]);
+ p.h2('Intervention');p.kv([['Machine',t.equipName],['Nom court',t.shortName],['Usine',t.plant],['Technicien',t.tech],['Début',dt(t.start)],['Fin',dt(t.end)],['Consignation',t.locked?'Confirmée':'Non demandée'],['Enregistré par',t.by+', '+dt(t.at)]]);
+ p.h2('Contrôles');p.table(['N°','Contrôle','Mesure','Attendu','Résultat'],t.res.map((r,i)=>[String(i+1),r.t,r.v!=null?num(r.v,3)+' '+r.unit:'',r.v!=null?lim(Object.assign({num:true},r)):'',W[r.r]]),[1,8,3,4,2]);
+ if(t.obs){p.para('Observations',10,1);p.para(t.obs)}if(t.handled){p.para('Suite donnée',10,1);p.para(t.handled.note+' ('+t.handled.by+', '+dt(t.handled.at)+')')}
+ if((t.parts||[]).length){p.h2('Pièces utilisées');p.table(['Référence','Désignation','Quantité'],t.parts.map(x=>[x.ref,x.name,String(x.qty)]),[2,5,1])}
+ p.photos(await phFor(t.photos,'Photo'));out('preventif-'+t.day+'.pdf',PDF,p.out(FOOT()))}
+const xlsPrev=()=>C.cached(D,()=>{const day=s=>s?new Date(fromD(s)):'';out('preventif-'+iso(Date.now())+'.xlsx',XLS,Export.xlsx([
+ {name:'Plans',w:[34,30,18,20,20,12,18,12,60],head:['Plan','Machine','Code','Périodicité','Prochaine date','Durée (min)','Technicien','État','Contrôles'],rows:C.plans(D,{all:true}).map(x=>[x.g.name,eqLabel(x.e),x.e.code,freq(x.g),day(x.due),x.g.est||'',x.g.tech,x.g.active===false?'Suspendu':x.due<today()?'En retard':'Actif',x.g.checks.map(c=>c.t+(c.num?' ('+lim(c)+')':'')).join('\n')])},
+ {name:'Réalisés',w:[34,30,20,20,18,12,10,50,40],head:['Plan','Machine','Prévu le','Fait le','Technicien','Temps (min)','Défauts','Observations','Suite donnée'],rows:C.live(D.t).sort((a,b)=>b.at-a.at).map(t=>[t.name,C.eqName(t),day(t.due),t.skip?'Non fait':day(t.day),t.tech,t.skip?'':C.ivMin(t),t.nok,t.obs,t.handled?t.handled.note:''])}]))});
+
 /* ---- sauvegarde ---- */
 const te=s=>new TextEncoder().encode(s);
 const B64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};

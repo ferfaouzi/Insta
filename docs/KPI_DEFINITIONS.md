@@ -11,5 +11,7 @@ Formules de `core.js`, fonction `stats`. Un indicateur sans données affiche « 
 | Coût | Heures × taux + pièces × prix + coût externe | monnaie réglée | Taux et prix du jour de l'intervention |
 | Panne répétitive | Même machine et même type, N fois en X jours | – | 3 fois en 30 jours par défaut |
 | Reprises | Pannes dont un test ou une validation a échoué | nombre | – |
+| Préventif réalisé à temps | Contrôles faits au plus tard le jour prévu ÷ (faits + passés + échéances manquées + plans en retard) | % | Fonction `prevStats`, échéances de la période. Un contrôle fait en retard compte comme réalisé, pas comme « à temps » |
+| Temps de préventif | Somme des temps saisis | min | Le pourcentage compare avec préventif + interventions sur pannes |
 
-Pas encore calculés, faute de données : taux de réalisation du préventif, ratio correctif/préventif, respect des délais, arriéré en heures.
+Pas encore calculés, faute de données : respect des délais de réponse, arriéré en heures.

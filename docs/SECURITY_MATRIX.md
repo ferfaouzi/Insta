@@ -10,6 +10,9 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Attribuer | oui | oui | oui | se l'attribuer | – | – |
 | Intervenir, tester, clôturer | oui | oui | oui | oui | – | – |
 | Annuler une panne | oui | oui | oui | – | son chrono | – |
+| Gérer les plans préventifs | oui | oui | oui | – | – | – |
+| Faire un contrôle préventif | oui | oui | oui | oui | – | – |
+| Voir le préventif | oui | oui | oui | oui | oui | – |
 | Voir coûts et prix | oui | oui | oui | – | – | oui |
 | Machines | oui | oui | oui | code QR | – | – |
 | Mouvements de stock | oui | oui | pièces utilisées | pièces utilisées | – | oui |
@@ -20,6 +23,7 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 | Appel sans session, faux jeton, jeton d'une session fermée | Refus 401 | oui |
 | Se donner un autre rôle, changer le mot de passe d'un autre | Refus sur le serveur | oui |
 | Effacer l'historique, clôturer sans test | Refus sur le serveur | oui |
+| Modifier ou effacer un contrôle déjà enregistré, le signer au nom d'un autre | Refus sur le serveur ; seul l'administrateur peut supprimer | oui |
 | Fausser un prix ou un taux | Valeur du serveur remise | oui |
 | Injection SQL | Requêtes paramétrées partout | relecture |
 | Injection de HTML | Échappement et politique de contenu stricte | oui |
