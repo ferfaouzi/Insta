@@ -1,5 +1,6 @@
 /* Serveur de l'application : connexion, envoi, lecture, photos. Les droits viennent de core.js, le même fichier que le téléphone.
    Aucune dépendance à Supabase ici : index.ts branche la base et le stockage, les tests branchent un PostgreSQL local. */
+import {newKey,unb64,deliver} from './webpush.js';
 const DAY=864e5,ITER=60000;
 const te=s=>new TextEncoder().encode(s);
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -10,9 +11,9 @@ async function pbkdf2(pass,salt){const k=await crypto.subtle.importKey('raw',te(
 const letters=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 class Bad extends Error{constructor(code,msg){super(msg);this.code=code}}
 
-export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=console.error}){
+export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=console.error,later=p=>p,site='https://github.com/ferfaouzi/Insta',pushHost=null}){
  if(!/^[a-z_]{3,30}$/.test(schema))throw new Error('schema');
- const T={};['docs','tokens','devices','fails','journal'].forEach(t=>{T[t]=sql(schema+'.'+t)});   // « pannes » en production, « pannes_test » pour l'aperçu
+ const T={};['docs','tokens','devices','fails','journal','abonnements','cles'].forEach(t=>{T[t]=sql(schema+'.'+t)});   // « pannes » en production, « pannes_test » pour l'aperçu
  const read=async(q,k,id)=>{const r=(await q`select rev,data::text as data from ${T.docs} where kind=${k} and id=${id}`)[0];return r?{rev:Number(r.rev),doc:JSON.parse(r.data)}:null};
  const write=(q,k,id,rev,doc,uid)=>q`insert into ${T.docs}(kind,id,rev,data,author,updated) values(${k},${id},${rev},${JSON.stringify(doc)}::text::json,${uid},now()) on conflict(kind,id) do update set rev=excluded.rev,data=excluded.data,author=excluded.author,updated=excluded.updated`;
  const users=async q=>(await q`select id,rev,data::text as data from ${T.docs} where kind='u'`).map(r=>({id:r.id,rev:Number(r.rev),doc:JSON.parse(r.data)}));
@@ -46,7 +47,28 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
   const h=await sha(t),r=(await sql`select t.uid,t.device,d.data::text as data from ${T.tokens} t left join ${T.docs} d on d.kind='u' and d.id=t.uid where t.hash=${h} and t.expires>now()`)[0];
   if(!r)throw new Bad(401,'Connexion requise');const u=r.data&&JSON.parse(r.data);if(!u||u._del||u.active===false)throw Object.assign(new Bad(403,'Ce compte est désactivé'),{gone:true});return {user:u,hash:h,device:r.device}}
 
- async function push(a,b){
+ /* ---- notifications ----
+    Un abonnement ne sert que si la personne a encore une session ouverte sur cet appareil : déconnexion, mot de passe changé ou compte coupé l'arrêtent. */
+ const HOST=/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+ const goodEnd=e=>{try{const u=new URL(e);return e.length<1000&&((u.protocol==='https:'&&!u.port&&!u.username&&HOST.test(u.hostname))||(!!pushHost&&u.host===pushHost))}catch(x){return false}};
+ let vap=null;const vapid=()=>vap=vap||(async()=>{await sql`insert into ${T.cles} values('vapid',${await newKey()}) on conflict(k) do nothing`;return JSON.parse((await sql`select v from ${T.cles} where k='vapid'`)[0].v)})().catch(e=>{vap=null;throw e});
+ async function notif(a,b){
+  if(!b)return [200,{key:(await vapid()).pub}];
+  const e=String(b.endpoint||'');if(b.off){await sql`delete from ${T.abonnements} where endpoint=${e} and (uid=${a.user.id} or device=${a.device})`;return [200,{ok:true}]}
+  if(b.test){const s=(await sql`select * from ${T.abonnements} where endpoint=${e} and uid=${a.user.id}`)[0];if(!s)throw new Bad(404,'Activez d’abord les notifications sur cet appareil');const c=await deliver(await vapid(),s,{title:'Notifications activées',body:'Cet appareil recevra les messages de '+a.user.name+'.',tag:'essai',open:null,urgent:true,ttl:300},site).catch(x=>{log(x);return 0});if(c<200||c>299)throw new Bad(502,'Le service de notification a refusé l’envoi ('+c+'). Désactivez puis réactivez');return [200,{ok:true}]}
+  let ok=goodEnd(e)&&(b.mode==='all'||b.mode==='me');try{ok=ok&&unb64(b.p256dh).length===65&&unb64(b.auth).length===16}catch(x){ok=false}if(!ok)throw new Bad(400,'Abonnement incorrect');
+  await sql`insert into ${T.abonnements}(endpoint,uid,device,p256dh,auth,mode,at) values(${e},${a.user.id},${a.device},${b.p256dh},${b.auth},${b.mode},now()) on conflict(endpoint) do update set uid=excluded.uid,device=excluded.device,p256dh=excluded.p256dh,auth=excluded.auth,mode=excluded.mode,at=now()`;
+  await sql`delete from ${T.abonnements} where uid=${a.user.id} and endpoint not in (select endpoint from ${T.abonnements} where uid=${a.user.id} order by at desc limit 10)`;return [200,{ok:true}]}
+ async function notify(who,list){
+  const subs=await sql`select distinct s.* from ${T.abonnements} s join ${T.tokens} t on t.uid=s.uid and t.device=s.device and t.expires>now() where s.uid<>${who}`;if(!subs.length)return;
+  const us=(await users(sql)).map(r=>r.doc).filter(u=>!u._del&&u.active!==false&&!u.mustChange),key=await vapid(),jobs=[];
+  list.slice(0,20).forEach(x=>Core.notices(x.k,x.old,x.doc,us,who).forEach(n=>subs.forEach(s=>{if(s.uid===n.uid&&(n.me||s.mode==='all'))jobs.push([s,n.msg])})));
+  for(let i=0;i<Math.min(jobs.length,200);i+=10)await Promise.all(jobs.slice(i,i+10).map(async([s,m])=>{try{const c=await deliver(key,s,m,site);if(c===404||c===410)await sql`delete from ${T.abonnements} where endpoint=${s.endpoint}`;else if(c<200||c>299)log(new Error('notification '+c))}catch(e){log(e)}}))}
+
+ async function push(a,b){const news=[],r=await store(a,b,news);
+  /* Une panne de notification ne doit jamais gêner l'enregistrement : la réponse part avant. */
+  if(news.length)later(notify(a.user.id,news).catch(e=>{if(e&&e.code!=='42P01')log(e)}));return r}
+ async function store(a,b,news){
   if(!Array.isArray(b.docs)||b.docs.length>200)throw new Bad(400,'Demande incorrecte');
   return sql.begin(async q=>{await lock(q);const res=[];
    /* Toutes les fiches concernées sont lues en une fois, et écrites en une fois : un import de 100 machines ne fait plus 300 allers-retours. */
@@ -66,7 +88,10 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     d=Core.keepCosts(me,x.k,old&&old.doc,d,D.s.main,id=>(seen.get('p:'+id)||{}).doc,b.v>=22);
     if(old&&JSON.stringify(old.doc)===JSON.stringify(d)){res.push({rev:old.rev});continue}
     if(old&&old.rev!==x.rev){let o={...old.doc};if(x.k==='u'&&me.id!==x.id)delete o.pw;o=Core.hideCosts(me,x.k,o);if(x.k==='a'){res.push({denied:'Droits insuffisants'});continue}res.push({conflict:true,rev:old.rev,doc:o});continue}
-    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:'Droits insuffisants'});continue}
+    /* Clôture d'un BT : les signatures enregistrées sont relues dans la base, jamais crues sur parole. */
+    const end=x.k==='f'&&old&&old.doc.status!=='done'&&d.status==='done';
+    if(end){await flush();D.b={};(await q`select data::text as data from ${T.docs} where kind='b' and data->>'fid'=${x.id}`).forEach(r=>{const b=JSON.parse(r.data);D.b[b.id]=b})}
+    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:end?'Clôture refusée : il manque une signature du BT':'Droits insuffisants'});continue}
     if(x.k==='u'){await flush();const L=await users(q);
      if(old&&old.doc.role==='admin'&&!old.doc._del&&old.doc.active!==false&&(d._del||d.role!=='admin'||d.active===false)&&!L.some(r=>r.id!==x.id&&!r.doc._del&&r.doc.role==='admin'&&r.doc.active!==false)){res.push({denied:'Il faut garder au moins un administrateur'});continue}
      if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&Core.low(r.doc.login)===Core.low(d.login))){res.push({denied:'Identifiant déjà utilisé'});continue}
@@ -74,6 +99,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     let ren=null;if(x.k==='f'&&!d._del){if(!old){await flush();if(await taken(String(d.no),x.id)){const base=Core.numOf(d.no)+'-'+await codeOf();let no=base,i=2;while(await taken(no,x.id))no=base+i++;d=ren={...d,no}}}}
     ++rev;seen.set(x.k+':'+x.id,{rev,doc:d});wait.set(x.k+':'+x.id,{k:x.k,i:x.id,r:rev,d:JSON.stringify(d)});
     const ch=old?Object.keys({...old.doc,...d}).filter(k=>JSON.stringify(old.doc[k])!==JSON.stringify(d[k])).join(','):'création';
+    if((x.k==='f'||x.k==='n'||x.k==='r'||x.k==='b')&&!d._del)news.push({k:x.k,old:old&&old.doc,doc:d});
     if(x.k!=='a')trace.push({k:x.k,i:x.id,r:rev,c:d._del?'suppression':ch});
     if(x.k==='s')D.s.main=d;if(x.k==='u'&&x.id===me.id)me=d;res.push(ren?{rev,doc:Core.hideCosts(me,x.k,ren)}:{rev})}
    await flush();return [200,{res}]})}
@@ -91,9 +117,10 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
    if(p==='/api/health'){await setup();return send(200,{app:'insta',v:3})}
    if(p==='/api/login'&&post){await setup();const ip=(req.headers.get('x-forwarded-for')||'?').split(',')[0].trim().slice(0,60);return send(...await login(await body(req,1e5),ip))}
    const a=await auth(req);
-   if(p==='/api/logout'&&post){await sql`delete from ${T.tokens} where hash=${a.hash}`;return send(200,{ok:true})}
+   if(p==='/api/logout'&&post){await sql`delete from ${T.tokens} where hash=${a.hash}`;await sql`delete from ${T.abonnements} where uid=${a.user.id} and device=${a.device}`.catch(()=>{});return send(200,{ok:true})}
    if(p==='/api/push'&&post)return send(...await push(a,await body(req,8e6)));
    if(a.user.mustChange)throw new Bad(403,'Changez d’abord votre mot de passe');
+   if(p==='/api/notif')return send(...await notif(a,post?await body(req,1e4):null));
    if(p==='/api/pull')return send(...await pull(a,Math.max(0,parseInt(u.searchParams.get('since'),10)||0)));
    const m=/^\/api\/photo\/([A-Za-z0-9_-]{1,80})$/.exec(p);
    if(m&&post){if(!Core.can(a.user,'create')&&!Core.can(a.user,'work')&&!Core.can(a.user,'part'))throw new Bad(403,'Droits insuffisants');const d=(await body(req,4e6)).data;if(!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d||''))throw new Bad(400,'Photo incorrecte');await photos.put(m[1],d);return send(200,{ok:true})}

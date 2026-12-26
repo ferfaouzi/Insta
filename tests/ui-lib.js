@@ -9,5 +9,7 @@ const act=(p,a,x='')=>p.click('[data-act="'+a+'"]'+x+':visible');
 const pick=async(p,t)=>{if(await p.locator('#ps').count())await p.fill('#ps',t);await p.locator('#dlg .ls button',{hasText:t}).first().click()};
 const nav=(p,v)=>p.evaluate(x=>ON.nav({v:x}),v).then(()=>p.waitForTimeout(60));
 const toast=async(p,re)=>{try{await p.waitForFunction(s=>{const t=document.querySelector('#toast');return !t.hidden&&new RegExp(s,'i').test(t.textContent)},re.source,{timeout:5000});return true}catch(e){console.log('   message affiché :',await p.textContent('#toast'));return false}};
+/* Signe dans le cadre, à la souris. */
+const sign=async p=>{const c=p.locator('canvas.sign');await c.scrollIntoViewIfNeeded();const q=await c.boundingBox();await p.mouse.move(q.x+20,q.y+30);await p.mouse.down();for(const [x,y] of [[60,90],[100,25],[140,95],[190,40]])await p.mouse.move(q.x+x,q.y+y);await p.mouse.up()};
 const end=(p)=>{p.forEach(x=>ok(!x.errs.length,'aucune erreur JavaScript'+(x.errs.length?' : '+x.errs.join(' | '):'')));console.log(n-bad+'/'+n+' réussis');process.exitCode=bad?1:0};
-module.exports={pw,ok,open,login,act,pick,nav,toast,end,PAGE};
+module.exports={pw,ok,open,login,act,pick,nav,toast,sign,end,PAGE};

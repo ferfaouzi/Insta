@@ -1,5 +1,25 @@
 # Journal des changements
 
+## 2.8.0
+
+- Carnet de bons de travail : chaque panne a un BT avec six fiches (déclaration, qualité, intervention, méthode, reste ouvert, clôture), présentées comme des formulaires papier : code documentaire, tableaux, cases à cocher, visas, dates, pagination.
+- Fiches signées au doigt. Une fiche signée ne change plus : une correction est une nouvelle fiche, l'ancienne reste visible.
+- Clôture : interventions terminées, essai réussi, aucun motif en attente, clôture technique signée, validation du chef d'équipe, et validation qualité ou méthode si besoin. Puis une personne autorisée touche « Clôturer le BT ». Rien ne se ferme tout seul. Le serveur vérifie les signatures.
+- « Laisser le BT ouvert » : motif, pièce, aide, action restante, responsable et date de reprise. Rappel sur l'accueil du responsable.
+- PDF d'une fiche ou du BT complet, pour tous les rôles.
+- Nouveau rôle « Contrôleur qualité ». Matricule dans les comptes.
+- Changements de fonctionnement : « Clôture rapide » devient « Saisie rapide » et ne ferme plus la panne ; le réglage qui permettait de clôturer sans validation est retiré ; l'administrateur ne peut plus supprimer une panne, il l'annule avec un motif.
+- Un appareil resté en 2.7 ou avec l'APK 2.1 peut déclarer et intervenir, mais ne peut plus clôturer sans les signatures.
+- Base de données : aucune modification de structure.
+
+## 2.7.0
+
+- Notifications sur le téléphone, même application fermée : panne urgente, panne ou action confiée, pièce demandée, panne déclarée terminée. Au choix : seulement l'important, ou toutes les pannes.
+- Rien n'est envoyé à l'auteur du changement, ni après une déconnexion, ni à un compte désactivé.
+- Messages chiffrés de bout en bout jusqu'à l'appareil. La clé d'envoi est créée par le serveur et ne sort jamais de sa base.
+- Une panne de notification ne gêne jamais l'enregistrement.
+- Base de données : deux tables ajoutées (`abonnements`, `cles`), aucune table existante modifiée.
+
 ## 2.6.0
 
 - Compteurs : chaque machine peut avoir un compteur (heures, cycles, pièces, km, tonnes). Relevé sur la fiche de la machine ou dans « Préventif », « Compteurs », même sans réseau.

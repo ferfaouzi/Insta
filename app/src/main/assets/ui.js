@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.6.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.8.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -73,7 +73,8 @@ function render(){
  view.t='';const body=C.cached(D,()=>VIEWS[view.v](view.p));app.className='in';
  app.innerHTML='<header>'+(root?'':'<button type="button" data-act="back" aria-label="Retour">'+ic('back')+'</button>')+'<h1>'+h(view.t||TITLES[view.v])+'</h1>'+(view.v==='find'?'':'<button type="button" data-act="nav" data-v="find" aria-label="Rechercher">'+ic('find')+'</button>')+(Store.server?'<button type="button" class="sy '+(Store.state.err?'e':P.n||P.denied?'w':'')+'" data-act="nav" data-v="sync"><i></i>'+(Store.state.err?'Hors ligne':P.n?P.n+' à envoyer':P.denied?P.denied+' refusée'+(P.denied>1?'s':''):'À jour')+'</button>':'')+'<button type="button" class="av" data-act="me" aria-label="Mon compte">'+h(me.name.split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase())+'</button></header><main class="'+(FORMS.indexOf(view.v)>=0?'form':'')+'">'+body+'</main><nav aria-label="Menu"><div class="brand">'+h(brand())+'<small>'+h(cfg().company||'Maintenance industrielle')+'</small></div>'+NAV.filter(inNav).map(x=>b(x,x[3])).join('')+BIG.filter(x=>allowed(x)&&!NAV.some(n=>n[0]===x[0]&&inNav(n))).map(x=>b(x,'big')).join('')+'</nav>';
  m().scrollTop=y;after();tick();if(!form)dropDraft()}
-const redraw=()=>{const y=m()?m().scrollTop:0;render();if(m())m().scrollTop=y};
+/* Une signature commencée est gardée quand l'écran se redessine. */
+const redraw=()=>{const y=m()?m().scrollTop:0,c=document.querySelector('canvas.sign'),s=c&&c.used?c.toDataURL():'';render();if(m())m().scrollTop=y;const n=s&&document.querySelector('canvas.sign');if(n){n.used=true;const i=new Image();i.onload=()=>n.getContext('2d').drawImage(i,0,0,n.width,n.height);i.src=s}};
 function after(){document.querySelectorAll('img[data-ph]').forEach(async i=>{const u=await Store.photo(i.dataset.ph);if(u)i.src=u;else i.alt='Photo indisponible'});const c=document.querySelector('canvas.sign');if(c)signPad(c)}
 function tick(){document.querySelectorAll('[data-t0]').forEach(x=>{const s=Math.max(0,Math.floor((Date.now()-x.dataset.t0)/1000)),d=Math.floor(s/86400);x.textContent=(d?d+' j ':'')+(s>=3600?Math.floor(s/3600)%24+':':'')+p2(Math.floor(s/60)%60)+':'+p2(s%60)})}
 setInterval(tick,1000);

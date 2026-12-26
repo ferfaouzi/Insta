@@ -2,8 +2,8 @@
 /* Réactions aux boutons et aux formulaires, session, démarrage. Règles métier : core.js. Stockage : store.js. */
 let tries=0,lockT=0;
 const saveSession=u=>Store.setMeta('session',JSON.stringify({id:u.id,until:Date.now()+(cfg().sessionHours||12)*36e5,h:C.sha256(u.pw?u.pw.hash:'')}));
-async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync()}
-async function logout(){const id=me&&me.id;Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
+async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
+async function logout(){const id=me&&me.id;NOTIF.stop();Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
 async function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=C.rnd(12).map(x=>A[x%32]).join(''),o=C.makePw(c);o.uid=me.id;await Store.setMeta('recover',JSON.stringify(o));recAvail=true;setTimeout(()=>openDlg('<h2>Notez votre code de secours</h2><p class="mt">Il permet de retrouver l’accès si vous oubliez le mot de passe. Il ne sera plus affiché.</p><p class="mt" style="text-align:center;font-size:24px;font-weight:700" id="rcode">'+c.replace(/(.{4})(?=.)/g,'$1-')+'</p><button type="button" class="b p w mt" data-act="dlgx">Je l’ai noté</button>'),50)}
 const allActs=()=>{const A=[];cfg().actions.concat(cfg().hints,form&&form.actions||[]).forEach(a=>{if(!A.some(b=>b.fr===a.fr))A.push(a)});return A};
 const addPhoto=async(k,u)=>{const id=await Store.photoAdd(u);form[k]=view.v==='fequip'||view.v==='fpart'?[id]:(form[k]||[]).concat([id]);redraw()};
@@ -15,7 +15,7 @@ const AVI=()=>Object.keys(C.AVAIL).map(a=>({id:a,t:C.AVAIL[a]}));
 const ON={
  /* navigation */
  back(){onBack()},
- async nav(d){if(!await leave())return;const p={};if(d.av)p.av=d.av;if(d.low)p.low=1;if(d.k)p.k=d.k;go(d.v,p);if(d.v==='home')hist=[]},
+ async nav(d){if(!await leave())return;const p={};if(d.av)p.av=d.av;if(d.low)p.low=1;if(d.k)p.k=d.k;if(d.tab)p.tab=d.tab;go(d.v,p);if(d.v==='home')hist=[]},
  me(){openDlg('<h2>'+h(me.name)+'</h2><p class="mute">'+C.ROLES[me.role]+'</p><div class="g2 mt">'+btn('dlgnav','Réglages','','set',{v:'settings'})+btn('dlgnav','Aide','','help',{v:'help'})+btn('logout','Se déconnecter','d','out')+btn('dlgx','Fermer','t')+'</div>')},
  dlgnav(d){closeDlg();return ON.nav(d)},dlgx(){closeDlg()},
  async logout(){if(!$('dlg').hidden)closeDlg();if(me.mustChange||await leave())await logout()},
@@ -63,8 +63,8 @@ const ON={
  async fav(d){const v=await pick({title:'Disponibilité de la machine',items:AVI()});if(v&&await act('availF',[d.id,v],'Disponibilité enregistrée'))redraw()},
  async eav(d){const v=await pick({title:'Disponibilité de la machine',items:AVI()});if(!v)return;const w=await ask(C.AVAIL[v],'Enregistrer',{input:'Motif'});if(w&&await act('avail',[d.id,v,w],'Disponibilité enregistrée'))redraw()},
  async test(d){const v=await pick({title:'Résultat du test de fonctionnement',items:[{id:'ok',t:'Réussi, machine disponible'},{id:'lim',t:'Réussi, disponible avec limitations'},{id:'ko',t:'Échoué, à reprendre'}]});if(!v)return;let n='';if(v!=='ok'){n=await ask(v==='ko'?'Qu’est-ce qui ne marche pas ?':'Quelles sont les limitations ?','Enregistrer',{input:'Explication'});if(!n)return}if(await act('test',[d.id,v!=='ko',n,v==='ko'?'':v],v==='ko'?'Test échoué, la panne reste ouverte':'Test réussi'))redraw()},
- async valid(d){if(await ask('Valider la réparation et clôturer la panne ?','Valider')&&await act('validate',[d.id,true,''],'Panne terminée'))redraw()},
- async reject(d){const n=await ask('Refuser la réparation ?','Refuser',{input:'Motif',danger:true,sub:'La machine repasse en « Non disponible » et la panne reste ouverte.'});if(n&&await act('validate',[d.id,false,n],'Réparation refusée'))redraw()},
+ async valid(d){if(await ask('Clôturer ce bon de travail ?','Clôturer',{sub:'Toutes les signatures demandées sont présentes.'})&&await act('validate',[d.id,true,''],'BT clôturé, panne terminée'))redraw()},
+ async reject(d){const n=await ask('Reprendre les travaux ?','Reprendre',{input:'Motif',danger:true,sub:'La machine repasse en « Non disponible ». Une nouvelle clôture technique sera à signer. Les signatures déjà faites restent dans l’historique.'});if(n&&await act('validate',[d.id,false,n],'Travaux repris'))redraw()},
  async ask(d){const v=await pick({title:'Quelle pièce ?',items:C.live(D.p).map(p=>({id:p.id,t:p.ref+' · '+p.name,s:'Libre : '+(C.stock(D,p.id).known?C.stock(D,p.id).qty-C.reserved(D,p.id):'à compter')}))});if(!v)return;const q=await ask('Combien ?','Demander',{input:'Quantité',num:true});if(!q)return;const miss=C.stock(D,v).qty-C.reserved(D,v)<+q;if(await act('reserve',[v,q,d.id,miss],miss?'Pièce demandée, la panne attend la pièce':'Pièce réservée'))redraw()},
  async undo(d){if(await ask('Annuler le chrono de cette machine ?','Oui, annuler',{danger:true})&&await act('undoTimer',[d.id],'Chrono annulé'))redraw()},
  async farch(d){const on=!D.f[d.id].archivedAt;if(await act('archive',[d.id,on],on?'Panne archivée':'Panne sortie des archives'))redraw()},
@@ -115,12 +115,12 @@ const SUB={
   if(!await Store.putLocal([['u',u]],u.id))return toast('Non enregistré ! Libérez de l’espace sur l’appareil',true);recov=false;await enter(u);await act('auditOnly',['Mot de passe récupéré',u.login,'']);await newCode()},
  async fail(){
   grab();const f=form;if(!f.downSince)return toast('Indiquez depuis quand la machine est arrêtée',true);
-  if(!f.edit){const r=await act('declare',[Object.assign({},f,{dev:Store.code})]);if(r)openFail(r,'Panne '+r.no+' déclarée');return}
+  if(!f.edit){const r=await act('declare',[Object.assign({},f,{dev:Store.code})]);if(r&&view.p.bt){form=null;hist=[{v:'bts',p:{},y:0}];view={v:'fbt',p:{id:r.id,k:'decl'}};render();m().scrollTop=0;toast('BT '+r.no+' créé : signez la déclaration')}else if(r)openFail(r,'Panne '+r.no+' déclarée');return}
   const o=D.f[f.id],p={};['cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','prio','type','cats','photos'].forEach(k=>{p[k]=f[k]===undefined?'':f[k]});p.type=f.type||null;p.hints=f.hints||[];if(f.equipId)p.equipId=f.equipId;if(f.downSince!==o.downSince)p.downSince=f.downSince;
   if(f.minOverride!==''||typeof o.minOverride==='number')p.minOverride=f.minOverride===''?null:Number(f.minOverride);if(await act('update',[f.id,p],'Panne enregistrée'))back()},
  async quick(){
   grab();const f=form;if(!f.tested)return toast('Faites le test, puis cochez « Test de fonctionnement réussi »',true);
-  const x={type:f.type,actions:f.actions,minutes:f.minutes,note:f.note,cause:f.cause,parts:f.parts,avail:f.availEnd,dev:Store.code,equipId:f.equipId,downSince:f.downSince},r=await act(f.past?'past':'finish',f.past?[x]:[f.fid,x]);if(r)openFail(r,r.status==='done'?'Enregistré, panne terminée':'Enregistré, à valider par un responsable')},
+  const x={type:f.type,actions:f.actions,minutes:f.minutes,note:f.note,cause:f.cause,parts:f.parts,avail:f.availEnd,dev:Store.code,equipId:f.equipId,downSince:f.downSince},r=await act(f.past?'past':'finish',f.past?[x]:[f.fid,x]);if(r)openFail(r,'Enregistré. Il reste à signer la clôture du BT')},
  async iv(){
   grab();const i=form,c=document.querySelector('canvas.sign');try{if(c&&c.used)i.signature=await Store.photoAdd(flat(c))}catch(e){return toast(e.message,true)}
   i.extCost=String(i.extCost||'').replace(',','.');if(i.extCost&&!(+i.extCost>=0))return toast('Coût externe incorrect',true);if(await act('intervention',[i.fid,i],'Intervention enregistrée'))back()},
@@ -131,13 +131,13 @@ const SUB={
  ai(f){const t=f.text.value.trim();if(!t&&!view.p.equipId)return toast('Choisissez une machine ou décrivez le problème',true);view.p.text=t;view.p.type='';view.p.res=1;redraw()},
  async listadd(f){const k=f.dataset.k,v=f.fr.value.trim(),L=C.clone(cfg()[k]||[]);if(!v)return toast('Écrivez d’abord le nom',true);if(L.some(x=>C.low(x.fr||x)===C.low(v)))return toast('Déjà dans la liste',true);L.push(f.de?{fr:v,de:f.de.value.trim()}:v);const o={};o[k]=L;if(await act('settings',[o],'Ajouté'))redraw()},
  async settings(f){
-  const n=k=>Number(String(f[k].value).replace(',','.')),o={brand:f.brand.value.trim()||'PANNES INDUSTRY 2027',company:f.company.value.trim(),currency:f.currency.value.trim()||'TND',laborRate:n('laborRate'),nextNo:n('nextNo'),openHours:n('openHours'),repeatN:n('repeatN'),repeatDays:n('repeatDays'),sessionHours:n('sessionHours'),requireValidation:f.requireValidation.checked};
-  if(!(o.laborRate>=0))return toast('Coût horaire incorrect',true);if(!(o.openHours>=1&&o.openHours<=24))return toast('Heures de production : entre 1 et 24',true);if(!(o.repeatN>=2&&o.repeatDays>=1&&o.sessionHours>=1&&o.nextNo>=1&&o.nextNo===Math.floor(o.nextNo)))return toast('Une valeur est incorrecte',true);
+  const n=k=>Number(String(f[k].value).replace(',','.')),o={brand:f.brand.value.trim()||'PANNES INDUSTRY 2027',company:f.company.value.trim(),currency:f.currency.value.trim()||'TND',laborRate:n('laborRate'),nextNo:n('nextNo'),openHours:n('openHours'),repeatN:n('repeatN'),repeatDays:n('repeatDays'),sessionHours:n('sessionHours'),btCode:f.btCode.value.trim().toUpperCase()||'MNT-FR'};
+  if(!/^[A-Z0-9][A-Z0-9-]{1,14}$/.test(o.btCode))return toast('Préfixe des formulaires : lettres, chiffres et tirets seulement',true);if(!(o.laborRate>=0))return toast('Coût horaire incorrect',true);if(!(o.openHours>=1&&o.openHours<=24))return toast('Heures de production : entre 1 et 24',true);if(!(o.repeatN>=2&&o.repeatDays>=1&&o.sessionHours>=1&&o.nextNo>=1&&o.nextNo===Math.floor(o.nextNo)))return toast('Une valeur est incorrecte',true);
   if(C.live(D.f).some(x=>C.numOf(x.no)>=o.nextNo))return toast('Ce numéro est déjà dépassé par une panne existante',true);if(await act('settings',[o],'Réglages enregistrés'))redraw()},
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on);Object.assign(SUB,PREV.sub,RCA.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -149,7 +149,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
-const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca'];     // jamais les comptes ni les mots de passe
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt'];     // jamais les comptes ni les mots de passe
 function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}
