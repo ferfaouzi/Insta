@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.3.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.4.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -94,7 +94,7 @@ const opt=' <span class="opt">(facultatif)</span>';
 const field=(l,html,id)=>'<div class="fd"><label class="f" for="'+id+'">'+l+'</label>'+html+'</div>';
 const tin=(l,n,v,a)=>field(l,'<input id="i_'+n+'" name="'+n+'" value="'+h(v)+'" maxlength="200" '+(a||'')+'>','i_'+n);
 const tar=(l,n,v,r)=>field(l,'<textarea id="i_'+n+'" name="'+n+'" rows="'+(r||2)+'" maxlength="2000">'+h(v)+'</textarea>','i_'+n);
-const sel=(l,n,v,L,all)=>field(l,'<select name="'+n+'" id="i_'+n+'">'+(all!=null?'<option value="">'+all+'</option>':'')+L.map(x=>'<option value="'+h(x)+'"'+(String(v)===String(x)?' selected':'')+'>'+h(x)+'</option>').join('')+'</select>','i_'+n);
+const sel=(l,n,v,L,all)=>field(l,'<select name="'+n+'" id="i_'+n+'">'+(all!=null?'<option value="">'+all+'</option>':'')+(v&&L.indexOf(v)<0?[v].concat(L):L).map(x=>'<option value="'+h(x)+'"'+(String(v)===String(x)?' selected':'')+'>'+h(x)+'</option>').join('')+'</select>','i_'+n);
 const pkb=(l,a,v,ph,k)=>'<div class="fd"><span class="lb">'+l+'</span><button type="button" class="pk" data-act="'+a+'"'+(k?' data-k="'+k+'"':'')+'><span class="'+(v?'':'ph')+'">'+h(v||ph)+'</span>'+ic('right')+'</button></div>';
 const seg=(k,v,L,c)=>'<div class="seg '+(c||'')+'" role="radiogroup">'+L.map(x=>'<button type="button" role="radio" data-act="seg" data-k="'+k+'" data-val="'+h(x[0])+'" aria-checked="'+(v===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
 const prioSeg=v=>seg('prio',v,['A','B','C'].map(p=>[p,plate(p)+h(C.PRIO[p])]),'v3');

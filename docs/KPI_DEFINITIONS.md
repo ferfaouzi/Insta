@@ -5,7 +5,9 @@ Formules de `core.js`, fonction `stats`. Un indicateur sans données affiche « 
 | Indicateur | Formule | Unité | Remarque |
 |---|---|---|---|
 | Temps d'arrêt | Somme des périodes « Non disponible » d'une panne, limitée à la période | min | S'arrête quand le test est réussi |
-| MTTR affiché | Arrêt total des pannes terminées ÷ nombre de pannes terminées avec arrêt | min | **C'est une durée moyenne d'arrêt**, attente comprise, pas un temps de réparation. À séparer en phase 3 |
+| MTTR | Temps de réparation des pannes terminées ÷ nombre de ces pannes | min | Temps couvert par les interventions ; deux techniciens ensemble ne comptent qu'une fois. Une clôture rapide donne seulement l'arrêt : elle est exclue, et l'écran dit sur combien de pannes le chiffre est mesuré |
+| Arrêt moyen par panne | Arrêt total des pannes terminées ÷ nombre de pannes terminées avec arrêt | min | Attente comprise. Affiché sous le nom de MTTR jusqu'à la 2.3 |
+| Attente avant réparation | Début de l'arrêt → début de la première intervention, moyenne | min | Sur les mêmes pannes que le MTTR |
 | MTBF | (temps calendaire × machines − arrêts) × heures de production ÷ 24 ÷ nombre de pannes | min | Suppose toutes les machines utilisées aux heures réglées ; les heures réelles demandent un compteur |
 | Disponibilité | 1 − arrêts ÷ (temps calendaire × machines) | % | Temps calendaire, pas temps de production |
 | Coût | Heures × taux + pièces × prix + coût externe | monnaie réglée | Taux et prix du jour de l'intervention |

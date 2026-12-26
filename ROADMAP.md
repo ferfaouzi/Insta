@@ -17,10 +17,12 @@
 | 2 | Anglais, arabe et écriture de droite à gauche | NON COMMENCÉ |
 | 2 | Mise en production de la 2.2 | FAIT ET TESTÉ (26 décembre 2026, ouverte sur un vrai téléphone Android) |
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
-| 3 | Mise en production de la 2.3 | NÉCESSITE MON AUTORISATION |
+| 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |
 | 3 | Préventif au compteur (heures, cycles) ou selon l'état de la machine | NON COMMENCÉ |
 | 3 | Rappels par notification | NON COMMENCÉ |
-| 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel avec aperçu | NON COMMENCÉ |
+| 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel et CSV des machines avec aperçu (2.4) | FAIT ET TESTÉ |
+| 3 | Mise en production de la 2.4 | NÉCESSITE MON AUTORISATION |
+| 3 | Import Excel des pièces de rechange | NON COMMENCÉ |
 | 4 | Analyse des causes, statuts et champs personnalisés, documents, notifications | NON COMMENCÉ |
 | 5 | Plusieurs entreprises et sites isolés | NON COMMENCÉ |
 | 6 | Hors ligne, file d'envoi, conflits | FAIT ET TESTÉ (déjà présent en 2.1) |

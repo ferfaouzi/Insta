@@ -77,3 +77,9 @@ Chef d'équipe et chef de ligne déclarent. Maintenancier, technicien méthode, 
 ## 11. PC
 
 Ouvrir la page Web de l'application avec le même compte que sur le téléphone.
+
+## 12. Étiquettes QR et liste de machines
+
+**Étiquettes** : « Machines », filtrez si besoin, puis « Étiquettes QR ». Choisissez la taille et créez le PDF. Imprimez à 100 %, sans « ajuster à la page ». Pour une seule machine, le bouton est sur sa fiche.
+
+**Import** : « Machines », « Importer ». Le fichier Excel (.xlsx) ou CSV a une ligne par machine et les titres en haut ; un modèle est fourni. L'application montre ce qui sera ajouté, complété ou refusé, avec la raison. Rien n'est enregistré avant « Enregistrer ». Vous pouvez recommencer avec le même fichier sans créer de doublon.
