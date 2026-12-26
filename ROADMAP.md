@@ -19,7 +19,7 @@
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |
 | 3 | Préventif au compteur : relevés, estimation, compteur remplacé (2.6) | FAIT ET TESTÉ |
-| 3 | Mise en production de la 2.6 | NÉCESSITE MON AUTORISATION |
+| 3 | Mise en production de la 2.6 | FAIT ET TESTÉ (26 décembre 2026) |
 | 3 | Préventif selon l'état de la machine | NON COMMENCÉ |
 | 3 | Notifications : pannes urgentes, travail confié (2.7) | FAIT ET TESTÉ avec un service simulé ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.7 | NÉCESSITE MON AUTORISATION |
@@ -28,7 +28,7 @@
 | 3 | Mise en production de la 2.4 | FAIT ET TESTÉ (26 décembre 2026) |
 | 3 | Import Excel et CSV des pièces de rechange, inventaire compris (2.5) | FAIT ET TESTÉ |
 | 4 | Analyse des causes : 5 pourquoi, actions suivies, efficacité mesurée (2.5) | FAIT ET TESTÉ |
-| 4 | Mise en production de la 2.5 | NÉCESSITE MON AUTORISATION |
+| 4 | Mise en production de la 2.5 | FAIT ET TESTÉ (26 décembre 2026, avec la 2.6) |
 | 4 | Statuts et champs personnalisés, documents | NON COMMENCÉ |
 | 5 | Plusieurs entreprises et sites isolés | NON COMMENCÉ |
 | 6 | Hors ligne, file d'envoi, conflits | FAIT ET TESTÉ (déjà présent en 2.1) |
