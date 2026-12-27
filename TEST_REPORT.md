@@ -1,22 +1,22 @@
-# Rapport de tests, version 2.8.0
+# Rapport de tests, version 2.9.0
 
-Exécuté le 26 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
+Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 87 / 87 |
-| Parcours complet d'une panne | 54 / 54 |
+| Règles et serveur (`npm test`) | 90 / 90 |
+| Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 81 / 81 |
 | Synchronisation et conflits | 25 / 25 |
 | Caméra et QR (caméra simulée) | 7 / 7 |
-| Application reliée au serveur | 68 / 68 |
+| Application reliée au serveur | 63 / 63 |
 | Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 48 / 48 |
 | Maintenance préventive 2.3 : plan, calendrier, hors ligne, défaut, droits, coûts, exports, passage de 2.2 à 2.3 | 52 / 52 |
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 39 / 39 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
 | 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
-| 2.8 : carnet de BT, cinq rôles, hors ligne, refus, reprise, PDF et pagination | 63 / 63 |
+| 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, PDF | 58 / 58 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
@@ -28,9 +28,9 @@ Aussi vérifié : contrastes AA sur 32 pages, puis sur les 5 écrans des compteu
 - Carnet de BT : signature au doigt sur un vrai téléphone, impression sur papier.
 - Notifications par le vrai service de Google, sur un vrai téléphone.
 - Étiquettes sur une vraie imprimante, puis scannées avec une vraie caméra.
-- 2.4 à 2.8 sur un vrai téléphone (la 2.2 a été ouverte sur un téléphone Android), vraie caméra, tablette.
+- 2.4 à 2.9 sur un vrai téléphone (la 2.2 a été ouverte sur un téléphone Android), vraie caméra, tablette.
 - Firefox, Edge, Safari et iPhone.
 - Lecteur d'écran.
 - Workflow « Publier ».
-- APK 2.2 à 2.8 : pas encore construit.
+- APK 2.2 à 2.9 : pas encore construit.
 - Charge avec beaucoup d'utilisateurs en même temps.

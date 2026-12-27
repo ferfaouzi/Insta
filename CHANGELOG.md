@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 2.9.0
+
+- Bon de travail simplifié : un agent l'ouvre, un autre le clôture directement, en un seul écran, quel que soit le métier. Sans cette clôture, il reste ouvert. Celui qui a ouvert ne peut pas clôturer, administrateur compris ; le serveur le vérifie.
+- Équipe A, B, C ou Centrale demandée à l'ouverture et à la clôture. La dernière équipe choisie est proposée.
+- Une seule feuille par BT, une page en PDF : ouverture, clôture, visas. Les fiches détaillées (qualité, méthode, motif d'attente) restent disponibles, facultatives, et ne bloquent plus la clôture.
+- Changements de droits : maintenancier, méthode, ingénieur, chef de service et magasinier peuvent aussi ouvrir un BT ; chef d'équipe, chef de ligne, contrôleur qualité et magasinier peuvent clôturer celui d'un autre.
+- Validations production, qualité et méthode de la 2.8 retirées. Une clôture sans intervention détaillée n'entre pas dans le temps moyen de réparation, car sa durée est inconnue.
+- Un appareil resté en 2.8 peut ouvrir et intervenir ; il doit se mettre à jour pour clôturer en une fois.
+- Base de données : aucune modification de structure.
+
 ## 2.8.0
 
 - Carnet de bons de travail : chaque panne a un BT avec six fiches (déclaration, qualité, intervention, méthode, reste ouvert, clôture), présentées comme des formulaires papier : code documentaire, tableaux, cases à cocher, visas, dates, pagination.
