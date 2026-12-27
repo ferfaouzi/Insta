@@ -3,6 +3,9 @@
 const BTDATE='27/12/2026',BTK=['decl','qual','','meth','open','close'];
 const btCode=n=>(cfg().btCode||'MNT-FR')+(n?'-0'+n:'')+'/00';
 const btTeam=t=>t?t==='Centrale'?'Équipe centrale':'Équipe '+t:'';
+/* Trois copies du même BT, avec le même numéro : [couleur, à qui, teinte du PDF]. */
+const BTC={r:['Copie rose','agent qui déclare',[255,214,226]],j:['Copie jaune','agent qui clôture',[255,240,150]],w:['Copie blanche','originale',null]};
+const btCopy=f=>{const c=C.btClose(D,f);return f.declarantId===me.id?'r':c&&c.byId===me.id?'j':'w'};
 const teamSeg=(k,v)=>seg(k,v,C.TEAMS.map(t=>[t,t]),'v4');
 const btOpened=f=>[f.declarant,btTeam(f.team)].filter(Boolean).join(' · ');
 /* État d'une fiche : ok = signée, wait = attendue, no = refusée ou en attente, '' = non utilisée. */
@@ -50,18 +53,18 @@ function btSheet(f,n){
 /* ---- fiche à l'écran ---- */
 const box=c=>'<span class="bx" aria-hidden="true">'+(c?'X':'')+'</span>';
 const cks=v=>v.ck.map(c=>'<span class="ckk">'+box(c[1])+h(c[0])+(c[1]?'<span class="vh"> : oui</span>':'')+'</span>').join('');
-function paper(f,p,i,N){
+function paper(f,p,i,N,k){
  const cell=v=>v&&v.ck?cks(v):v?h(v):'<span class="dot"></span>';
- return '<article class="ppr" aria-label="'+h(p.title)+'"><table class="hdr"><tr><td rowspan="2">'+h(cfg().company||brand())+'</td><td>Formulaire</td><td>'+h(btCode(p.n))+'</td></tr><tr><td><b>BON DE TRAVAIL</b><br>'+h(p.title)+'</td><td>Date : '+BTDATE+'<br>Feuille : '+i+' sur '+N+'</td></tr></table>'+(p.sub?'<p class="sup">'+h(p.sub.replace(' · ',''))+'</p>':'')+
+ return '<article class="ppr'+(k?' cp-'+k:'')+'" aria-label="'+h(p.title)+'">'+(k?'<p class="cp"><b>'+BTC[k][0]+'</b> : '+BTC[k][1]+'</p>':'')+'<table class="hdr"><tr><td rowspan="2">'+h(cfg().company||brand())+'</td><td>Formulaire</td><td>'+h(btCode(p.n))+'</td></tr><tr><td><b>BON DE TRAVAIL</b><br><b>N° '+h(f.no)+'</b><br>'+h(p.title)+'</td><td>Date : '+BTDATE+'<br>Feuille : '+i+' sur '+N+'</td></tr></table>'+(p.sub?'<p class="sup">'+h(p.sub.replace(' · ',''))+'</p>':'')+
  p.b.map(b=>b.h?'<h3>'+h(b.h)+'</h3>':b.r?'<table class="rw">'+b.r.map(r=>'<tr><th scope="row">'+h(r[0])+'</th><td>'+cell(r[1])+'</td></tr>').join('')+'</table>':'x' in b?'<div class="tx">'+(b.x?h(b.x):'<span class="dot"></span><span class="dot"></span>')+'</div>':b.t?'<div class="scx"><table class="gr"><tr>'+b.t.head.map(x=>'<th scope="col">'+h(x)+'</th>').join('')+'</tr>'+b.t.rows.concat(Array.from({length:Math.max(0,b.t.min-b.t.rows.length)},()=>b.t.head.map(()=>''))).map(r=>'<tr>'+r.map(c=>'<td>'+(h(c)||'&nbsp;')+'</td>').join('')+'</tr>').join('')+'</table></div>':'p' in b?(b.p&&b.p.length?'<div class="tx"><b>Photos : '+h(b.l)+'</b>'+thumbs(b.p)+'</div>':''):b.s?'<div class="vs">'+b.s.map(v=>'<div><b>'+h(v.t)+'</b>'+(v.name?(v.sig?'<img data-ph="'+h(v.sig)+'" alt="Signature de '+h(v.name)+'">':'')+'<span>'+h(v.name)+(v.matr?' ('+h(v.matr)+')':'')+'</span><span>'+dt(v.at)+'</span>':'<span class="nos">'+h(v.no)+'</span>')+'</div>').join('')+'</div>':b.n?'<p class="nt">'+h(b.n)+'</p>':'').join('')+'</article>'}
 
 /* ---- fiche en PDF, A4, en-tête et pagination sur chaque page ---- */
 class Sheet extends Export.Pdf{
  constructor(){super({bare:true});this.pages=[];this.hd=null}
- page(){super.page();if(!this.hd)return;const h=this.hd,x=this.m,W=this.w-2*x,a=118,c=118,y=30,H=62;this.box(x,y,W,H,1.2,[70,70,150]);this.box(x+2,y+2,W-4,H-4,.5,[70,70,150]);this.ln(x+a,y,x+a,y+H);this.ln(x+W-c,y,x+W-c,y+H);this.ln(x+a,y+24,x+W,y+24);
+ page(){super.page();if(!this.hd)return;const h=this.hd,k=h.copy&&BTC[h.copy];this.c.set=this.set;if(k){if(k[2])this.rect(0,0,this.w,this.h,k[2]);this.txt(k[0].toUpperCase()+' : '+k[1],this.m,22,10,1)}const x=this.m,W=this.w-2*x,a=118,c=118,y=30,H=62;this.box(x,y,W,H,1.2,[70,70,150]);this.box(x+2,y+2,W-4,H-4,.5,[70,70,150]);this.ln(x+a,y,x+a,y+H);this.ln(x+W-c,y,x+W-c,y+H);this.ln(x+a,y+24,x+W,y+24);
   Export.wrap(h.co,a-14,10,1).slice(0,4).forEach((l,i)=>this.txt(l,x+8,y+20+i*12,10,1));const mid=(s,y1,z,b)=>this.txt(s,x+a+(W-a-c-Export.width(s,z,b))/2,y1,z,b);mid('Formulaire',y+17,11,1);mid('BON DE TRAVAIL N° '+h.no,y+41,13,1);mid(h.title,y+55,9.5,0);
   this.txt(h.code,x+W-c+8,y+16,9,1);this.txt('Date : '+BTDATE,x+W-c+8,y+38,8.5);this.c.at=[x+W-c+8,y+53];this.y=y+H+12}
- open(h){this.hd=h;this.page()}
+ open(h){this.hd=h;this.set=h.copy;this.page()}
  ln(a,b,c,d){this.c.push('.3 .3 .55 RG .8 w '+a.toFixed(1)+' '+(this.h-b).toFixed(1)+' m '+c.toFixed(1)+' '+(this.h-d).toFixed(1)+' l S')}
  box(x,y,w,h,t,c){this.c.push((c||[40,40,40]).map(v=>(v/255).toFixed(2)).join(' ')+' RG '+(t||.7)+' w '+x.toFixed(1)+' '+(this.h-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re S')}
  dots(x,y,w){this.c.push('q .45 G .6 w [1 2] 0 d '+x.toFixed(1)+' '+(this.h-y).toFixed(1)+' m '+(x+w).toFixed(1)+' '+(this.h-y).toFixed(1)+' l S Q')}
@@ -76,14 +79,18 @@ class Sheet extends Export.Pdf{
    if(v.name){const g=v.sig&&(await phFor([v.sig]))[0];if(g){const k=Math.min((w-12)/g.w,38/g.h);this.img(g.url,g.w,g.h,x+6,y+17,g.w*k,g.h*k)}else this.txt(v.sig?'Image pas sur cet appareil':'',x+5,y+34,7.5,0,[110,110,110]);this.txt(Export.wrap(v.name+(v.matr?' ('+v.matr+')':''),w-8,8)[0],x+5,y+76,8,1);this.txt(dt(v.at),x+5,y+87,8)}
    else this.txt(v.no,x+5,y+48,8.5,0,[110,110,110]);x+=w}this.y+=h}
  async draw(p){for(let i=0;i<p.b.length;i++){const b=p.b[i];if(b.h)this.bar(b.h,b.h==='VISA'?130:34);else if(b.r)this.rows(b.r);else if('x' in b)this.text(b.x);else if(b.t)this.grid(b.t);else if('p' in b){if(b.p&&b.p.length){this.y+=8;this.photos(await phFor(b.p,b.l))}}else if(b.s)await this.visas(b.s);else if(b.n){this.y+=8;Export.wrap(b.n,this.w-2*this.m,8.5).forEach(l=>{this.room(12);this.txt(l,this.m,this.y+9,8.5,0,[80,80,80]);this.y+=12})}}}
- done(foot){this.pages.forEach((c,i)=>{this.c=c;if(c.at)this.txt('Page : '+(i+1)+' sur '+this.pages.length,c.at[0],c.at[1],8.5)});return this.out(foot)}
+ /* Chaque copie a sa propre pagination. */
+ done(foot){this.pages.forEach(c=>{const L=this.pages.filter(q=>q.set===c.set);this.c=c;if(c.at)this.txt('Page : '+(L.indexOf(c)+1)+' sur '+L.length,c.at[0],c.at[1],8.5)});return this.out(foot)}
 }
-async function pdfBt(f,n){const p=new Sheet();for(const k of n===undefined?[0,1,2,3,4,5,6]:[n])for(const s of btSheet(f,k)){if(n===undefined&&k&&(s.none||(k===1&&!C.btOf(D,f.id,'decl').length)))continue;p.open({co:cfg().company||brand(),no:f.no,title:(k?'Fiche '+k+' : ':'')+s.title+(s.sub||''),code:btCode(k)});await p.draw(s)}
- out('BT-'+f.no+(n===undefined?'-complet':n?'-fiche-'+n:'')+'.pdf',PDF,p.done(FOOT()))}
+async function pdfBt(f,n,copy){const p=new Sheet();
+ if(n===0){for(const k of copy?[copy]:['r','j','w'])for(const s of btSheet(f,0)){p.open({co:cfg().company||brand(),no:f.no,title:s.title,code:btCode(0),copy:k});await p.draw(s)}return out('BT-'+f.no+(copy?'-'+{r:'rose',j:'jaune',w:'blanche'}[copy]:'')+'.pdf',PDF,p.done(FOOT()))}
+ for(const k of n===undefined?[0,1,2,3,4,5,6]:[n])for(const s of btSheet(f,k)){if(n===undefined&&k&&(s.none||(k===1&&!C.btOf(D,f.id,'decl').length)))continue;p.open({co:cfg().company||brand(),no:f.no,title:(k?'Fiche '+k+' : ':'')+s.title+(s.sub||''),code:btCode(k)});await p.draw(s)}
+ out('BT-'+f.no+(n===undefined?'-complet':'-fiche-'+n)+'.pdf',PDF,p.done(FOOT()))}
 
 /* ---- écrans ---- */
 const BTF={open:f=>C.isOpen(f)&&!C.btHold(D,f),hold:f=>C.isOpen(f)&&!!C.btHold(D,f),done:f=>!C.isOpen(f)};
-const btList=p=>{const q=C.norm(p.text),t=p.tab||'open';return C.live(D.f).filter(f=>BTF[t](f)&&(!q||C.norm([f.no,f.equipName,f.shortName,f.plant,f.desc,f.declarant,btTeam(f.team),(C.btClose(D,f)||{}).by,f.type&&f.type.fr,(D.e[f.equipId]||{}).code].join(' ')).indexOf(q)>=0)).sort((a,b)=>t==='hold'?(C.btHold(D,a).on<C.btHold(D,b).on?-1:1):b.downSince-a.downSince)};
+const btTab=p=>p.cp==='j'?'done':p.tab||'open';
+const btList=p=>{const q=C.norm(p.text),t=btTab(p);return C.live(D.f).filter(f=>BTF[t](f)&&(!p.cp||(p.cp==='r'?f.declarantId===me.id:(C.btClose(D,f)||{}).byId===me.id))&&(!p.team||f.team===p.team||(C.btClose(D,f)||{}).team===p.team)&&(!q||C.norm([f.no,f.equipName,f.shortName,f.plant,f.desc,f.declarant,btTeam(f.team),(C.btClose(D,f)||{}).by,f.type&&f.type.fr,(D.e[f.equipId]||{}).code].join(' ')).indexOf(q)>=0)).sort((a,b)=>t==='hold'?(C.btHold(D,a).on<C.btHold(D,b).on?-1:1):b.downSince-a.downSince)};
 /* Bouton de clôture, ou raison pour laquelle cette personne ne peut pas clôturer. */
 const btEnd=f=>C.mayClose(me,f)?btn('fcl','Clôturer le BT','g w big1','',{id:f.id}):C.isOpen(f)&&can('close')?'<p class="al i" style="margin:0">Vous avez ouvert ce BT. Un autre agent doit le clôturer.</p>':'';
 /* Fiches facultatives. */
@@ -93,18 +100,19 @@ const btAccess=f=>{const b=[],id=k=>({id:f.id,k});if(!C.isOpen(f))return b;
  if(can('quality'))b.push(btn('fbt','Déclaration qualité','','warn',id('qual')));if(can('method'))b.push(btn('fbt','Suivi méthode','','edit',id('meth')));return b};
 Object.assign(VIEWS,{
 bts(p){
- const L=btList(p),t=p.tab||'open';
- return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'decl'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'">'+
+ const L=btList(p),t=btTab(p),s=(k,all,O)=>'<select data-p="'+k+'" aria-label="'+all+'"><option value="">'+all+'</option>'+O.map(o=>'<option value="'+o[0]+'"'+(p[k]===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+ return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'decl'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'"><div class="g2 mt">'+s('cp','Blanches : tous les BT',[['r','Roses : ouverts par moi'],['j','Jaunes : clôturés par moi']])+s('team','Toutes les équipes',C.TEAMS.map(x=>[x,btTeam(x)]))+'</div>'+
  (can('quality')?'<div class="mt">'+btn('fbt','Déclaration qualité','s t','warn',{k:'qual'})+'</div>':'')+'<p class="b7 mt">'+pl(L.length,'bon de travail','bons de travail')+'</p>'+
  (L.slice(0,shown).map(btCard).join('')||gone({open:'Aucun BT ouvert.',hold:'Aucun BT en attente d’une pièce, d’une aide ou d’une décision.',done:'Aucun BT clôturé.'}[t]))+(L.length>shown?btn('more','Afficher plus','w mt t'):'')},
 bt(p){
  const f=D.f[p.id];if(!f||f._del)return gone('Ce bon de travail n’existe plus.');view.t='BT '+f.no;
- const n=+p.n||0,A=btAccess(f),H=C.isOpen(f)&&C.btHold(D,f),id={id:f.id},S=btSheet(f,n);
+ const n=+p.n||0,A=btAccess(f),H=C.isOpen(f)&&C.btHold(D,f),id={id:f.id},S=btSheet(f,n),k=n?'':p.k||btCopy(f);
  return '<div class="card"><h2>'+h(eqOf(f))+'</h2><p>'+h(typeOf(f))+'</p><div class="wrap mt" style="align-items:center">'+btStat(f)+lamp(C.curAvail(f))+'</div></div>'+
  (H?'<p class="al i mt"><b>Reste ouvert : '+h(H.why)+'</b><br>'+h(H.left)+'<br>Suivi par '+h(H.who)+', reprise prévue le '+dd(H.on)+'</p>':'')+
  (C.isOpen(f)?'<div class="mt">'+btEnd(f)+'</div>':'')+
- '<div class="wrap mt">'+btn('btpdf',n?'PDF de cette fiche':'PDF du BT','s t','pdf',{id:f.id,n})+btn('fail','Ouvrir la panne','s t','',id)+(n?btn('btn6','Fiche simple','s t','',{n:0}):'')+'</div>'+
- S.map((x,i)=>paper(f,x,i+1,S.length)).join('')+
+ '<div class="wrap mt">'+btn('btpdf',n?'PDF de cette fiche':'PDF des 3 copies','s t','pdf',{id:f.id,n})+(n?'':btn('btpdf','PDF de cette copie','s t','',{id:f.id,n,k}))+btn('fail','Ouvrir la panne','s t','',id)+(n?btn('btn6','Fiche simple','s t','',{n:0}):'')+'</div>'+
+ (k?'<div class="seg v3 mt" role="radiogroup" aria-label="Copie">'+['r','j','w'].map(x=>'<button type="button" role="radio" class="cp-'+x+'" data-act="btcp" data-k="'+x+'" aria-checked="'+(k===x)+'">'+{r:'Rose',j:'Jaune',w:'Blanche'}[x]+'</button>').join('')+'</div>':'')+
+ S.map((x,i)=>paper(f,x,i+1,S.length,k)).join('')+
  '<details class="card mt"'+(n?' open':'')+'><summary>Fiches détaillées (facultatives)</summary><p class="mute sm">Elles ne bloquent pas la clôture.</p>'+(A.length?'<div class="g3 mt">'+A.join('')+'</div>':'')+
  '<div class="btt mt" role="group" aria-label="Fiches du bon de travail">'+C.BTN.map((t,i)=>{const s=btState(f,i+1);return '<button type="button" class="chip" data-act="btn6" data-n="'+(i+1)+'" aria-pressed="'+(n===i+1)+'"><b>'+(i+1)+' <i class="'+s+'">'+BTS[s][0]+'</i></b>'+t+'<span class="vh">, '+BTS[s][1]+'</span></button>'}).join('')+'</div><div class="mt">'+btn('btpdf','PDF complet','s t','pdf',id)+'</div></details>'+
  '<details class="card mt"><summary>Historique du BT</summary><div class="tl mt">'+(f.log||[]).slice().sort((a,b)=>b.at-a.at).map(l=>'<p><b>'+h(l.what)+'</b>'+(l.note?' : '+h(l.note):'')+'<small>'+dt(l.at)+' · '+h(l.by)+'</small></p>').join('')+'</div></details>'},
@@ -137,7 +145,7 @@ async function btSign(op,args){const c=document.querySelector('canvas.sign');
  try{return args(await Store.photoAdd(flat(c)))}catch(e){toast(e.message,true);return null}}
 const btDone=(id,n)=>{form=null;const b=hist[hist.length-1];if(b&&b.v==='bt'&&b.p.id===id)hist.pop();view={v:'bt',p:{id,n}};render();m().scrollTop=0};
 const BTUI={on:{
- bttab(d){view.p.tab=d.v;shown=40;redraw()},bt(d){go('bt',{id:d.id,n:d.n})},btn6(d){view.p.n=+d.n;redraw()},btpdf(d){return pdfBt(D.f[d.id],d.n===undefined?undefined:+d.n)},fcl(d){go('fcl',{id:d.id})},
+ btcp(d){view.p.k=d.k;redraw()},bttab(d){view.p.tab=d.v;if(view.p.cp==='j'&&d.v!=='done')view.p.cp='';shown=40;redraw()},bt(d){go('bt',{id:d.id,n:d.n})},btn6(d){view.p.n=+d.n;redraw()},btpdf(d){return pdfBt(D.f[d.id],d.n===undefined?undefined:+d.n,d.k)},fcl(d){go('fcl',{id:d.id})},
  fbt(d){go('fbt',{id:d.id,k:d.k})},
  btc(d){keep();if(d.m){const L=form[d.f],i=L.indexOf(d.v);i<0?L.push(d.v):L.splice(i,1)}else form[d.f]=form[d.f]===d.v?'':d.v;redraw()}
 },sub:{

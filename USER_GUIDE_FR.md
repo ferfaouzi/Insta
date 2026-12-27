@@ -114,6 +114,6 @@ Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
 Sans clôture par un autre agent, le BT reste ouvert. Celui qui a ouvert ne peut pas clôturer. Un BT ne se supprime pas.
 
-« PDF du BT » donne une page à imprimer. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
+Chaque BT a trois copies avec le même numéro : **rose** pour celui qui déclare, **jaune** pour celui qui clôture, **blanche** pour l'originale. « PDF des 3 copies » donne trois pages à imprimer, « PDF de cette copie » une seule. Dans le carnet, les deux listes filtrent par copie (la vôtre) et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
 
 L'administrateur règle l'entreprise et le préfixe des formulaires dans « Réglages », et les matricules dans « Utilisateurs ».

@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 2.9.1
+
+- Trois copies de chaque BT, avec le même numéro : rose pour celui qui déclare, jaune pour celui qui clôture, blanche pour l'originale. Chacun voit d'abord la sienne. PDF des trois copies, ou d'une seule.
+- Filtre du carnet : BT que j'ai ouverts, BT que j'ai clôturés, équipe.
+- Base de données : aucune modification de structure.
+
 ## 2.9.0
 
 - Bon de travail simplifié : un agent l'ouvre, un autre le clôture directement, en un seul écran, quel que soit le métier. Sans cette clôture, il reste ouvert. Celui qui a ouvert ne peut pas clôturer, administrateur compris ; le serveur le vérifie.
