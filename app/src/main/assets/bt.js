@@ -7,6 +7,10 @@ const btTeam=t=>t?t==='Centrale'?'Équipe centrale':'Équipe '+t:'';
 const BTC={r:['Copie rose','agent qui déclare',[255,214,226]],j:['Copie jaune','agent qui clôture',[255,240,150]],w:['Copie blanche','originale',null]};
 const btCopy=f=>{const c=C.btClose(D,f);return f.declarantId===me.id?'r':c&&c.byId===me.id?'j':'w'};
 const teamSeg=(k,v)=>seg(k,v,C.TEAMS.map(t=>[t,t]),'v4');
+const siteSeg=v=>seg('site',v,C.SITES.map(t=>[t,t]),'v3');
+/* Site, ligne et zone proposés quand la machine change. */
+const place=(f,e)=>{if(e&&f.at4!==e.id){f.at4=e.id;f.site=C.siteOf(D,e)||f.site||'';f.line=e.line||f.line||''}};
+const placeFields=f=>'<span class="lb">Site</span>'+siteSeg(f.site||'')+'<div class="g2">'+tin('Ligne'+opt,'line',f.line||'')+tin('Zone'+opt,'zone',f.zone||'')+'</div>'+tin('Réf. câble'+opt,'cable',f.cable||'');
 const btOpened=f=>[f.declarant,btTeam(f.team)].filter(Boolean).join(' · ');
 /* État d'une fiche : ok = signée, wait = attendue, no = refusée ou en attente, '' = non utilisée. */
 function btState(f,n){const L=k=>C.btOf(D,f.id,k).length;
@@ -16,7 +20,7 @@ function btState(f,n){const L=k=>C.btOf(D,f.id,k).length;
  return f.status==='done'?'ok':C.isOpen(f)?'wait':''}
 const BTS={ok:['✓','remplie'],wait:['…','attendue'],no:['!','à traiter'],'':['–','non utilisée']};
 const btStat=f=>f.status==='done'?'<span class="st done">Clôturé</span>':f.status==='cancelled'?'<span class="st cancelled">Annulé</span>':C.btHold(D,f)?'<span class="st parts">Reste ouvert</span>':C.toCheck(f)?'<span class="st check">À clôturer</span>':'<span class="st progress">Ouvert</span>';
-const btCard=f=>{const H=C.isOpen(f)&&C.btHold(D,f),c=C.btClose(D,f);return '<button type="button" class="it" data-act="bt" data-id="'+h(f.id)+'"><span class="bd"><span class="t">BT '+h(f.no)+' · '+h(eqOf(f))+'</span><span>'+h(typeOf(f))+'</span><span class="m">Ouvert : '+h(btOpened(f))+', '+dt(f.downSince)+'</span>'+(c?'<span class="m">Clôturé : '+h(c.by+' · '+btTeam(c.team))+', '+dt(c.at)+'</span>':'')+(H?'<span class="m">'+h(H.why)+' · reprise le '+dd(H.on)+' · '+h(H.who)+'</span>':'')+'<span class="f">'+btStat(f)+(H&&H.on<today()?'<span class="st new">Reprise en retard</span>':'')+'</span></span></button>'};
+const btCard=f=>{const H=C.isOpen(f)&&C.btHold(D,f),c=C.btClose(D,f);return '<button type="button" class="it" data-act="bt" data-id="'+h(f.id)+'"><span class="bd"><span class="t">BT '+h(f.no)+' · '+h(eqOf(f))+'</span><span>'+h(typeOf(f))+'</span>'+(f.site?'<span class="m">'+h([f.site,f.line&&'ligne '+f.line,f.zone&&'zone '+f.zone].filter(Boolean).join(' · '))+'</span>':'')+'<span class="m">Ouvert : '+h(btOpened(f))+', '+dt(f.downSince)+'</span>'+(c?'<span class="m">Clôturé : '+h(c.by+' · '+btTeam(c.team))+', '+dt(c.at)+'</span>':'')+(H?'<span class="m">'+h(H.why)+' · reprise le '+dd(H.on)+' · '+h(H.who)+'</span>':'')+'<span class="f">'+btStat(f)+(H&&H.on<today()?'<span class="st new">Reprise en retard</span>':'')+'</span></span></button>'};
 
 /* ---- contenu d'une fiche : le même modèle sert à l'écran et au PDF ----
    {h titre} {r lignes [libellé, valeur ou cases]} {x texte} {t tableau} {p photos} {s visas} {n remarque} */
@@ -27,8 +31,9 @@ function btSheet(f,n){
  const e=D.e[f.equipId]||{},L=k=>C.btOf(D,f.id,k),pages=[],id=[['BT N°',f.no],['Engin / Équipement',eqOf(f)],['Code',e.code||'']];
  /* la fiche simple : ce qu'a vu celui qui ouvre, ce qu'a fait celui qui clôture */
  if(!n){const c=f.status==='done'?C.btClose(D,f):null,d=L('decl').pop(),av=((f.availLog||[])[0]||{}).state,I=C.ivOf(D,f.id),P=[].concat.apply([],I.map(i=>i.parts||[])),T=t=>({ck:C.TEAMS.map(x=>[x,x===t])});
-  pages.push({b:[{r:id.concat([['Lieu',f.plant]])},{h:'1. OUVERTURE DU BT'},{r:[['Ouvert par',f.declarant],['Équipe',T(f.team)],['Date et heure',dt(f.downSince)],['Machine',{ck:[['Arrêtée',av==='no'],['En marche limitée',av==='lim'],['En fonctionnement',av==='ok']]}],['Priorité',f.prio+' = '+C.PRIO[f.prio]],['Panne',[f.type&&f.type.fr,f.desc].filter(Boolean).join('\n')]]},{p:f.photos,l:'Panne'},
-  {h:'2. CLÔTURE DU BT'},{r:[['Clôturé par',c&&c.by],['Équipe',T(c&&c.team)],['Date et heure',c?dt(c.at):''],['Temps d’arrêt',c?dur(c.down):''],['Machine',{ck:[['Disponible',!!c&&c.avail==='ok'],['Avec limitations',!!c&&c.avail==='lim']]}],['Travaux réalisés',c&&c.report]].concat(P.length?[['Pièces utilisées',P.map(x=>x.qty+' × '+x.ref+' '+x.name).join('\n')]]:[])},
+  pages.push({b:[{r:[['BT N°',f.no],['Lieu',{ck:C.SITES.map(x=>[x,x===f.site])}],['Machine',eqOf(f)],['Code machine',e.code||''],['Ligne',f.line],['Zone',f.zone],['Réf. câble',f.cable]]},{h:'1. OUVERTURE DU BT'},{r:[['Ouvert par',f.declarant],['Équipe',T(f.team)],['Date et heure de début',dt(f.downSince)],['Machine',{ck:[['Arrêtée',av==='no'],['En marche limitée',av==='lim'],['En fonctionnement',av==='ok']]}],['Priorité',f.prio+' = '+C.PRIO[f.prio]],['Panne',[f.type&&f.type.fr,f.desc].filter(Boolean).join('\n')]]},{p:f.photos,l:'Panne'},
+  {h:'2. INTERVENTIONS'},{t:{head:['Début','Fin','Intervenant','Temps','Travaux réalisés'],w:[17,17,20,11,35],rows:I.map(i=>[dt(i.start),i.end?dt(i.end):'En cours',i.tech+(i.team?'\n'+btTeam(i.team):''),C.ivMin(i)?dur(C.ivMin(i)):'',[actTxt(i),/^Pièce changée/.test(i.obs||'')?i.obs:''].filter(Boolean).join('\n')]),min:2}},
+  {h:'3. CLÔTURE DU BT'},{r:[['Clôturé par',c&&c.by],['Équipe',T(c&&c.team)],['Date et heure de fin',c?dt(c.endAt):''],['Temps d’arrêt',c?dur(c.down):''],['Machine',{ck:[['Disponible',!!c&&c.avail==='ok'],['Avec limitations',!!c&&c.avail==='lim']]}],['Travaux réalisés',c&&c.report],['Pièce changée (réf.)',c&&c.part]].concat(P.length?[['Pièces utilisées',P.map(x=>x.qty+' × '+x.ref+' '+x.name).join('\n')]]:[])},
   {h:'VISA'},{s:[visa('Ouvert par',d||{by:f.declarant,at:f.createdAt}),visa('Clôturé par',c,C.isOpen(f)?'BT ouvert':f.status==='cancelled'?'BT annulé':'')]},
   C.isOpen(f)?{n:'Le BT reste ouvert jusqu’à sa clôture par un autre agent.'}:f.status==='done'&&!c?{n:'Panne terminée le '+dt(f.closedAt)+', avant la mise en service du carnet : pas de signature.'}:null]})}
  if(n===1){const S=L('decl');(S.length?S.slice().reverse():[null]).forEach(b=>{const x=b||{},av=b?b.avail:((f.availLog||[])[0]||{}).state,pr=b?b.prio:f.prio;pages.push({sub:b?old(b,S):'',b:[
@@ -90,9 +95,9 @@ async function pdfBt(f,n,copy){const p=new Sheet();
 /* ---- écrans ---- */
 const BTF={open:f=>C.isOpen(f)&&!C.btHold(D,f),hold:f=>C.isOpen(f)&&!!C.btHold(D,f),done:f=>!C.isOpen(f)};
 const btTab=p=>p.cp==='j'?'done':p.tab||'open';
-const btList=p=>{const q=C.norm(p.text),t=btTab(p);return C.live(D.f).filter(f=>BTF[t](f)&&(!p.cp||(p.cp==='r'?f.declarantId===me.id:(C.btClose(D,f)||{}).byId===me.id))&&(!p.team||f.team===p.team||(C.btClose(D,f)||{}).team===p.team)&&(!q||C.norm([f.no,f.equipName,f.shortName,f.plant,f.desc,f.declarant,btTeam(f.team),(C.btClose(D,f)||{}).by,f.type&&f.type.fr,(D.e[f.equipId]||{}).code].join(' ')).indexOf(q)>=0)).sort((a,b)=>t==='hold'?(C.btHold(D,a).on<C.btHold(D,b).on?-1:1):b.downSince-a.downSince)};
+const btList=p=>{const q=C.norm(p.text),t=btTab(p);return C.live(D.f).filter(f=>BTF[t](f)&&(!p.cp||(p.cp==='r'?f.declarantId===me.id:(C.btClose(D,f)||{}).byId===me.id))&&(!p.site||f.site===p.site)&&(!p.team||f.team===p.team||(C.btClose(D,f)||{}).team===p.team)&&(!q||C.norm([f.no,f.equipName,f.shortName,f.plant,f.desc,f.declarant,btTeam(f.team),f.site,f.line,f.zone,f.cable,(C.btClose(D,f)||{}).by,(C.btClose(D,f)||{}).part,f.type&&f.type.fr,(D.e[f.equipId]||{}).code].join(' ')).indexOf(q)>=0)).sort((a,b)=>t==='hold'?(C.btHold(D,a).on<C.btHold(D,b).on?-1:1):b.downSince-a.downSince)};
 /* Bouton de clôture, ou raison pour laquelle cette personne ne peut pas clôturer. */
-const btEnd=f=>C.mayClose(me,f)?btn('fcl','Clôturer le BT','g w big1','',{id:f.id}):C.isOpen(f)&&can('close')?'<p class="al i" style="margin:0">Vous avez ouvert ce BT. Un autre agent doit le clôturer.</p>':'';
+const btEnd=f=>C.mayClose(me,f)?btn('fcl','Clôturer le BT','g w big1','',{id:f.id}):C.isOpen(f)&&can('close')?'<p class="al i" style="margin:0">Vous avez ouvert ce BT. Un autre agent doit le clôturer.</p>'+(can('work')?btn('fcl','Noter mon intervention','w mt','edit',{id:f.id}):''):'';
 /* Fiches facultatives. */
 const btAccess=f=>{const b=[],id=k=>({id:f.id,k});if(!C.isOpen(f))return b;
  if(can('create')&&!C.btOf(D,f.id,'decl').length)b.push(btn('fbt','Signer la déclaration','','edit',id('decl')));
@@ -101,7 +106,7 @@ const btAccess=f=>{const b=[],id=k=>({id:f.id,k});if(!C.isOpen(f))return b;
 Object.assign(VIEWS,{
 bts(p){
  const L=btList(p),t=btTab(p),s=(k,all,O)=>'<select data-p="'+k+'" aria-label="'+all+'"><option value="">'+all+'</option>'+O.map(o=>'<option value="'+o[0]+'"'+(p[k]===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
- return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'decl'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'"><div class="g2 mt">'+s('cp','Blanches : tous les BT',[['r','Roses : ouverts par moi'],['j','Jaunes : clôturés par moi']])+s('team','Toutes les équipes',C.TEAMS.map(x=>[x,btTeam(x)]))+'</div>'+
+ return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'decl'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'"><div class="g3 mt">'+s('cp','Blanches : tous les BT',[['r','Roses : ouverts par moi'],['j','Jaunes : clôturés par moi']])+s('site','Tous les sites',C.SITES.map(x=>[x,x]))+s('team','Toutes les équipes',C.TEAMS.map(x=>[x,btTeam(x)]))+'</div>'+
  (can('quality')?'<div class="mt">'+btn('fbt','Déclaration qualité','s t','warn',{k:'qual'})+'</div>':'')+'<p class="b7 mt">'+pl(L.length,'bon de travail','bons de travail')+'</p>'+
  (L.slice(0,shown).map(btCard).join('')||gone({open:'Aucun BT ouvert.',hold:'Aucun BT en attente d’une pièce, d’une aide ou d’une décision.',done:'Aucun BT clôturé.'}[t]))+(L.length>shown?btn('more','Afficher plus','w mt t'):'')},
 bt(p){
@@ -118,15 +123,16 @@ bt(p){
  '<details class="card mt"><summary>Historique du BT</summary><div class="tl mt">'+(f.log||[]).slice().sort((a,b)=>b.at-a.at).map(l=>'<p><b>'+h(l.what)+'</b>'+(l.note?' : '+h(l.note):'')+'<small>'+dt(l.at)+' · '+h(l.by)+'</small></p>').join('')+'</div></details>'},
 /* Clôture : un seul écran. */
 fcl(p){
- const f=D.f[p.id];if(!f||f._del||!C.isOpen(f))return gone('Ce BT est déjà clôturé.');view.t='Clôturer';if(!C.mayClose(me,f))return can('close')?btEnd(f):no();
- if(!form)form={actions:[],report:'',avail:'ok',team:C.teamOf(D,me),minutes:Math.round(C.downtime(f))};
+ const f=D.f[p.id];if(!f||f._del||!C.isOpen(f))return gone('Ce BT est déjà clôturé.'); const end=C.mayClose(me,f);view.t=end?'Clôturer':'Mon intervention';if(!end&&!can('work'))return can('close')?btEnd(f):no();const I=C.ivOf(D,f.id),mine=I.find(i=>!i.end&&i.tech===me.name);
+ if(!form)form={actions:[],report:'',avail:'ok',team:C.teamOf(D,me),start:mine?mine.start:0,end:Date.now(),part:'',site:''};
  const x=form,use={};C.live(D.i).forEach(i=>(i.actions||[]).forEach(a=>{use[a.fr]=(use[a.fr]||0)+1}));const L=(cfg().actions||[]).slice().sort((a,b)=>(use[b.fr]||0)-(use[a.fr]||0)).slice(0,8);x.actions.forEach(a=>{if(!L.some(b=>b.fr===a.fr))L.push(a)});
  const st=(n,t)=>'<legend class="stp"><i class="on">'+n+'</i>'+t+'</legend>';
- return '<form data-sub="fcl"><div class="card"><h2>BT '+h(f.no)+' · '+h(eqOf(f))+'</h2><p>'+h(typeOf(f))+'</p><p class="mute sm">Ouvert par '+h(btOpened(f))+', '+dt(f.downSince)+'</p></div>'+
- '<fieldset class="card mt">'+st(1,'Qu’avez-vous fait ?')+'<div class="wrap">'+L.map(a=>'<button type="button" class="chip" data-act="qa" data-k="'+h(a.fr)+'" aria-pressed="'+x.actions.some(b=>b.fr===a.fr)+'">'+h(a.fr)+'</button>').join('')+'<button type="button" class="chip" data-act="pkac">Autre…</button></div>'+tar('Quelques mots'+opt,'report',x.report,2)+'</fieldset>'+
- '<fieldset class="card mt">'+st(2,'La machine maintenant')+seg('avail',x.avail,[['ok','Elle marche'],['lim','Elle marche avec limites']],'v2')+(f.endAt?'':tin('Minutes d’arrêt','minutes',x.minutes,'type="number" inputmode="numeric" min="0"'))+'</fieldset>'+
- '<fieldset class="card mt">'+st(3,'Votre équipe')+teamSeg('team',x.team)+'</fieldset>'+
- '<fieldset class="card mt">'+st(4,'Signature : '+h(me.name))+'<canvas class="sign" aria-label="Zone de signature"></canvas>'+btn('sigc','Effacer','s t mt')+'</fieldset><div class="stick"><button class="b g w big1">Clôturer le BT</button></div></form>'},
+ return '<form data-sub="fcl"><div class="card"><h2>BT '+h(f.no)+' · '+h(eqOf(f))+'</h2><p>'+h(typeOf(f))+'</p><p class="mute sm">Ouvert par '+h(btOpened(f))+', '+dt(f.downSince)+'</p>'+(I.length?'<h3 class="mt">Déjà fait</h3>'+I.map(i=>'<p class="sm"><b>'+h(i.tech+(i.team?', '+btTeam(i.team).toLowerCase():''))+'</b> : '+dt(i.start)+', '+(i.end?'fin '+dt(i.end):'en cours')+(actTxt(i)?'<br>'+h(actTxt(i)):'')+'</p>').join(''):'')+'</div>'+
+ '<fieldset class="card mt">'+st(1,'Qu’avez-vous fait ?')+'<div class="wrap">'+L.map(a=>'<button type="button" class="chip" data-act="qa" data-k="'+h(a.fr)+'" aria-pressed="'+x.actions.some(b=>b.fr===a.fr)+'">'+h(a.fr)+'</button>').join('')+'<button type="button" class="chip" data-act="pkac">Autre…</button></div>'+tar('Quelques mots'+opt,'report',x.report,2)+tin('Pièce changée : référence <span class="opt">(si une pièce est changée)</span>','part',x.part)+'</fieldset>'+
+ '<fieldset class="card mt">'+st(2,'Votre intervention')+tin('Début'+(I.length&&!mine&&end?' <span class="opt">(si vous avez travaillé)</span>':''),'start',x.start?isoT(x.start):'','type="datetime-local"')+tin('Fin','end',isoT(x.end),'type="datetime-local"')+'</fieldset>'+
+ (end?'<fieldset class="card mt">'+st(3,'La machine maintenant')+seg('avail',x.avail,[['ok','Elle marche'],['lim','Elle marche avec limites']],'v2')+(f.site?'':'<div class="fd"><span class="lb">Site</span>'+siteSeg(x.site)+'</div>')+'</fieldset>':'')+
+ '<fieldset class="card mt">'+st(end?4:3,'Votre équipe')+teamSeg('team',x.team)+'</fieldset>'+
+ (end?'<fieldset class="card mt">'+st(5,'Signature : '+h(me.name))+'<canvas class="sign" aria-label="Zone de signature"></canvas>'+btn('sigc','Effacer','s t mt')+'</fieldset>':'')+'<p class="mute sm mt">Travail pas fini ? Laissez le BT au poste suivant : il reste ouvert.</p>'+btn('relay','Laisser au poste suivant','w mt')+(end?'<div class="stick"><button class="b g w big1">Clôturer le BT</button></div>':'')+'</form>'},
 fbt(p){
  const M=C.BT[p.k];if(!M||p.k==='close'||!can(M.perm))return no();const f=p.id&&D.f[p.id];if(p.id&&(!f||f._del||!C.isOpen(f)))return gone('Ce BT est clôturé ou n’existe plus.');view.t=M.t;
  if(!form){const e=f?D.e[f.equipId]||{}:{};form={matr:me.matr||''};(M.f||[]).forEach(d=>{if(d[0]!=='matr')form[d[0]]=d[2]==='m'||d[2]==='p'?[]:d[2]==='k'?false:''});if(f&&(p.k==='decl'||p.k==='qual')){form.line=e.line||'';form.post=f.pos||''}
@@ -146,9 +152,10 @@ async function btSign(op,args){const c=document.querySelector('canvas.sign');
 const btDone=(id,n)=>{form=null;const b=hist[hist.length-1];if(b&&b.v==='bt'&&b.p.id===id)hist.pop();view={v:'bt',p:{id,n}};render();m().scrollTop=0};
 const BTUI={on:{
  btcp(d){view.p.k=d.k;redraw()},bttab(d){view.p.tab=d.v;if(view.p.cp==='j'&&d.v!=='done')view.p.cp='';shown=40;redraw()},bt(d){go('bt',{id:d.id,n:d.n})},btn6(d){view.p.n=+d.n;redraw()},btpdf(d){return pdfBt(D.f[d.id],d.n===undefined?undefined:+d.n,d.k)},fcl(d){go('fcl',{id:d.id})},
+async relay(){grab();const id=view.p.id;if(await act('relay',[id,Object.assign({},form)],'Intervention enregistrée, le BT reste ouvert'))btDone(id,0)},
  fbt(d){go('fbt',{id:d.id,k:d.k})},
  btc(d){keep();if(d.m){const L=form[d.f],i=L.indexOf(d.v);i<0?L.push(d.v):L.splice(i,1)}else form[d.f]=form[d.f]===d.v?'':d.v;redraw()}
 },sub:{
 async fbt(){grab();const p=view.p,x=Object.assign({},form,{dev:Store.code}),op=p.id?'bt':'btQual',a=await btSign(op,s=>{const y=Object.assign({},x,{sig:s});return p.id?[p.id,p.k,y]:[y]});if(!a)return;
  const r=await act(op,a,'Fiche signée et enregistrée');if(r)btDone(p.id||r.id,C.BT[p.k].n)},
-async fcl(){grab();const id=view.p.id,x=Object.assign({},form),a=await btSign('close',s=>[id,Object.assign({},x,{sig:s})]);if(a&&await act('close',a,'BT clôturé'))btDone(id,0)}}};
+async fcl(){if(!C.mayClose(me,D.f[view.p.id]))return BTUI.on.relay();grab();const id=view.p.id,x=Object.assign({},form),a=await btSign('close',s=>[id,Object.assign({},x,{sig:s})]);if(a&&await act('close',a,'BT clôturé'))btDone(id,0)}}};

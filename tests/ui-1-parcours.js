@@ -1,10 +1,10 @@
 'use strict';
 /* Parcours complet d'une panne, chrono, pièces, équipements, redémarrage. */
-const {pw,ok,open,login,act,pick,nav,toast,sign,team,end}=require('./ui-lib.js'),fs=require('fs');
+const {pw,ok,open,login,act,pick,nav,toast,sign,team,site,end}=require('./ui-lib.js'),fs=require('fs');
 (async()=>{const b=await pw.chromium.launch(),p=await open(b);
  await p.fill('#i_login','admin');await p.fill('#i_pass','faux');await p.click('form button');await p.waitForSelector('.al[role=alert]');ok(true,'mauvais mot de passe refusé');await login(p);ok(/^\w{4}-\w{4}-\w{4}$/.test(p.code),'code de secours affiché');
  await nav(p,'ffail');await p.click('main form .stick button');ok(await toast(p,/priorité/),'formulaire vide refusé');
- await act(p,'pkeq');await pick(p,'Poste 1');await act(p,'seg','[data-val="A"]');await act(p,'seg','[data-k="avail"][data-val="no"]');await act(p,'pkty');await pick(p,'Défaut électrique');await p.fill('#i_desc','Le capteur ne détecte plus');await team(p,'A');
+ await act(p,'pkeq');await pick(p,'Poste 1');await act(p,'seg','[data-val="A"]');await act(p,'seg','[data-k="avail"][data-val="no"]');await act(p,'pkty');await pick(p,'Défaut électrique');await p.fill('#i_desc','Le capteur ne détecte plus');await site(p,1);await team(p,'A');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CAB+GTG8HSALfKY52fTcuYAAAAAElFTkSuQmCC','base64');fs.writeFileSync('/tmp/insta-t.png',png);
  let [fc]=await Promise.all([p.waitForEvent('filechooser'),act(p,'phfile')]);await fc.setFiles('/tmp/insta-t.png');await p.waitForSelector('main img[data-ph]');ok(await p.inputValue('#i_desc')==='Le capteur ne détecte plus','la photo n’efface pas la saisie');
  fs.writeFileSync('/tmp/insta-t.txt','rien');[fc]=await Promise.all([p.waitForEvent('filechooser'),act(p,'phfile')]);await fc.setFiles('/tmp/insta-t.txt');ok(await toast(p,/illisible/),'fichier non image refusé');
@@ -20,7 +20,7 @@ const {pw,ok,open,login,act,pick,nav,toast,sign,team,end}=require('./ui-lib.js')
  await p.click('main form .stick button');ok(await toast(p,/Intervention enregistrée/),'intervention enregistrée');ok(await p.locator('img[alt=Signature]').count()===1,'signature enregistrée');ok(await p.evaluate(()=>C.live(D.m).some(m=>m.type==='use'&&m.qty===-2)),'pièces sorties du stock');
  await act(p,'test');await pick(p,'Échoué');await p.fill('#dq','vibre');await p.click('#dlg [data-d=y]');ok(await toast(p,/Test échoué/),'test échoué');
  await act(p,'test');await p.locator('#dlg [data-id=ok]').click();ok(await toast(p,/Test réussi/),'test réussi');ok((await st()).e==='ok','machine de nouveau disponible');
- ok(!await p.locator('main [data-act=fcl]').count()&&/Un autre agent doit le clôturer/.test(await p.textContent('main')),'celui qui a ouvert ne peut pas clôturer');
+ ok(!/Clôturer le BT/.test(await p.textContent('main'))&&/Un autre agent doit le clôturer/.test(await p.textContent('main')),'celui qui a ouvert ne peut pas clôturer');
  await p.evaluate(async()=>{const u=await act('user',[{name:'Second Agent',login:'second.un',role:'chef',active:true},'Provis2027']);window._a=me;me=D.u[u.id];await act('password',[null,'Perso2027x']);redraw()});
  await act(p,'fcl');await p.click('main form .stick button');ok(await toast(p,/ce qui a été fait/),'travail obligatoire');await p.locator('[data-act=qa]').first().click();await p.click('main form .stick button');ok(await toast(p,/équipe/),'équipe obligatoire');await team(p,'B');await p.click('main form .stick button');ok(await toast(p,/Signez dans le cadre/),'signature obligatoire');await sign(p);await p.click('main form .stick button');ok(await toast(p,/BT clôturé/),'clôturé par un autre agent');ok((await st()).s==='done','état « Terminée »');await p.evaluate(()=>{me=window._a});await act(p,'fail');
  await act(p,'fde');{const t=await p.evaluate(()=>window._copied);ok(/elektr/i.test(t),'texte allemand copié : '+t)};

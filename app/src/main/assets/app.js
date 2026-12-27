@@ -30,7 +30,7 @@ const ON={
  /* champs de formulaire */
  seg(d){if(d.k==='theme'){setTheme(d.val);return redraw()}keep();form[d.k]=d.val;redraw()},
  cat(d){keep();const i=form.cats.indexOf(d.k);i<0?form.cats.push(d.k):form.cats.splice(i,1);if(form.cats.length>1)form.cats=form.cats.filter(c=>c!=='unk');redraw()},
- async pkeq(){const id=await pick({title:'Quelle machine ?',items:eqItems()});if(!id)return;keep();const e=D.e[id];form.equipId=id;if(view.v==='ffail'){form.cost=e.cost;form.plant=e.plant||form.plant}redraw()},
+ async pkeq(){const id=await pick({title:'Quelle machine ?',items:eqItems(),add:view.v==='decl'||(view.v==='ffail'&&!form.edit)?'Machine pas dans la liste :':'',last:true});if(!id)return;keep();if(id.add){form.equipId='';form.equipName=id.add;return redraw()}const e=D.e[id];form.equipId=id;form.equipName='';if(view.v==='ffail'){form.cost=e.cost;form.plant=e.plant||form.plant}redraw()},
  async pkaie(){const id=await pick({title:'Quelle machine ?',items:[{id:'',t:'Aucune machine'}].concat(eqItems())});if(id===null)return;view.p.text=$('i_text').value;view.p.equipId=id;view.p.res=0;redraw()},
  async pkty(){const v=await pick({title:'Type de panne',items:cfg().faults.map(x=>({id:x.fr,t:x.fr})),add:'Utiliser'});if(v===null)return;keep();form.type=v.add?{fr:v.add,de:''}:C.clone(cfg().faults.find(x=>x.fr===v));redraw()},
  async pkpe(d){const L=Array.from(new Set([me.name].concat(techs(),C.live(D.u).filter(u=>u.active!==false).map(u=>u.name)))),v=await pick({title:{declarant:'Déclarant',responsible:'Responsable de maintenance',tech:'Technicien'}[d.k],items:L.map(x=>({id:x,t:x})),add:'Utiliser'});if(v===null)return;keep();form[d.k]=v.add||v;redraw()},
@@ -48,9 +48,9 @@ const ON={
  phdel(d){keep();form[d.f]=form[d.f].filter(x=>x!==d.id);redraw()},
  async photo(d){const u=await Store.photo(d.id);if(!u)return toast('Photo indisponible hors ligne',true);openDlg('<img src="'+h(u)+'" alt="Photo">'+btn('dlgx','Fermer','w mt'),'full')},
  /* signalement rapide */
- dm(d){keep();form.equipId=d.id;redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
+ dm(d){keep();form.equipId=d.id;form.equipName='';redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
  fdecl(d){go('decl',{equipId:d.id})},
- async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,team:f.team,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,tid:f.tid,dirty:true};render();m().scrollTop=0},
+ async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,equipName:f.equipName,site:f.site,line:f.line,zone:f.zone,cable:f.cable,at4:f.at4,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,team:f.team,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,tid:f.tid,dirty:true};render();m().scrollTop=0},
  async chrono(){const id=form.equipId;if(!id)return toast('Choisissez d’abord la machine',true);await startTimer(id)},
  resume(){const x=draft;draftOn=true;view=x.view;form=x.form;form.dirty=true;hist=[{v:'home',p:{},y:0}];render()},async nodraft(){if(await ask('Effacer cette saisie ?','Effacer',{danger:true})){draftOn=true;dropDraft();redraw()}},
  async update(){if(form&&form.dirty)return toast('Terminez d’abord la saisie en cours',true);if(newSW)newSW.postMessage('skip')},
@@ -94,8 +94,8 @@ const ON={
 
 const SUB={
  async decl(){
-  grab();const f=form;if(!f.equipId)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);if(!f.team)return toast('Choisissez votre équipe',true);
-  const r=await act('declare',[{equipId:f.equipId,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,team:f.team,downSince:f.at,tid:f.tid,dev:Store.code}]);if(r)openFail(r,'BT '+r.no+' ouvert, panne envoyée')},
+  grab();const f=form;if(!f.equipId&&!f.equipName)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);if(!f.site)return toast('Choisissez le site',true);if(!f.at)return toast('Indiquez la date et l’heure de début',true);if(!f.team)return toast('Choisissez votre équipe',true);
+  const r=await act('declare',[{equipId:f.equipId,equipName:f.equipName,site:f.site,line:f.line,zone:f.zone,cable:f.cable,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,team:f.team,downSince:f.at,tid:f.tid,dev:Store.code}]);if(r)openFail(r,'BT '+r.no+' ouvert, panne envoyée')},
  async login(f){
   const login=f.login.value.trim(),pass=f.pass.value;if(Date.now()<lockT)return toast('Trop d’essais. Attendez '+Math.ceil((lockT-Date.now())/1000)+' secondes',true);if(!login||!pass)return toast('Entrez l’identifiant et le mot de passe',true);
   const b=f.querySelector('button');b.disabled=true;b.textContent='Vérification…';await new Promise(r=>setTimeout(r,30));
@@ -113,9 +113,9 @@ const SUB={
   const r=C.pwRule(f.n1.value,'');if(r)return toast(r,true);const u=C.clone(D.u[rec.uid]);if(!u||u._del)return toast('Ce compte n’existe plus',true);u.pw=C.makePw(f.n1.value);u.mustChange=false;u.active=true;
   if(!await Store.putLocal([['u',u]],u.id))return toast('Non enregistré ! Libérez de l’espace sur l’appareil',true);recov=false;await enter(u);await act('auditOnly',['Mot de passe récupéré',u.login,'']);await newCode()},
  async fail(){
-  grab();const f=form;if(!f.downSince)return toast('Indiquez depuis quand la machine est arrêtée',true);if(!f.edit&&f.prio&&!f.team)return toast('Choisissez votre équipe',true);
+  grab();const f=form;if(!f.downSince)return toast('Indiquez depuis quand la machine est arrêtée',true);if(!f.edit&&f.prio&&!f.site)return toast('Choisissez le site',true);if(!f.edit&&f.prio&&!f.team)return toast('Choisissez votre équipe',true);
   if(!f.edit){const r=await act('declare',[Object.assign({},f,{dev:Store.code})]);if(r)openFail(r,'Panne '+r.no+' déclarée');return}
-  const o=D.f[f.id],p={};['team','cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','prio','type','cats','photos'].forEach(k=>{p[k]=f[k]===undefined?'':f[k]});p.type=f.type||null;p.hints=f.hints||[];if(f.equipId)p.equipId=f.equipId;if(f.downSince!==o.downSince)p.downSince=f.downSince;
+  const o=D.f[f.id],p={};['team','site','line','zone','cable','cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','prio','type','cats','photos'].forEach(k=>{p[k]=f[k]===undefined?'':f[k]});p.type=f.type||null;p.hints=f.hints||[];if(f.equipId)p.equipId=f.equipId;if(f.downSince!==o.downSince)p.downSince=f.downSince;
   if(f.minOverride!==''||typeof o.minOverride==='number')p.minOverride=f.minOverride===''?null:Number(f.minOverride);if(await act('update',[f.id,p],'Panne enregistrée'))back()},
  async quick(){
   grab();const f=form;if(!f.tested)return toast('Faites le test, puis cochez « Test de fonctionnement réussi »',true);

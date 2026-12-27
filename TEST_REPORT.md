@@ -1,10 +1,10 @@
-# Rapport de tests, version 2.9.1
+# Rapport de tests, version 2.9.2
 
 Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 90 / 90 |
+| Règles et serveur (`npm test`) | 93 / 93 |
 | Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 81 / 81 |
 | Synchronisation et conflits | 25 / 25 |
@@ -16,7 +16,7 @@ Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 39 / 39 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
 | 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
-| 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, trois copies, PDF, filtres | 68 / 68 |
+| 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, trois copies, PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.

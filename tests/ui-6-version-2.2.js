@@ -17,7 +17,7 @@ async function pages(api){let commit='a'.repeat(40);const mk=async stop=>{const 
  /* signalement rapide : trois touches après l'ouverture */
  const c=T.chef;await c.evaluate(async()=>{const E=eqItems();for(const i of [3,4]){const r=await act('declare',[{equipId:E[i].id,quick:true,prio:'A',avail:'no',dev:Store.code}]);await act('undoTimer',[r.id])}});await nav(c,'home');
  ok(await c.evaluate(()=>!!document.querySelector('.tile.r')&&/Mes demandes/.test(document.querySelector('main').textContent)&&!/Disponibilité, 30 jours/.test(document.querySelector('main').textContent)),'accueil du chef : signaler et mes demandes, pas de tableau de bord');
- await c.click('nav .plus');await c.locator('[data-act=dm]').first().click();await c.locator('[data-act=dt]').first().click();await act(c,'seg','[data-k=team][data-val=A]');await c.click('main form .stick button');ok(await toast(c,/envoyée/),'panne signalée : machine, symptôme, envoyer');
+ await c.click('nav .plus');await c.locator('[data-act=dm]').first().click();await c.locator('[data-act=dt]').first().click();await act(c,'seg','[data-k=site][data-val="Site 1"]');await act(c,'seg','[data-k=team][data-val=A]');await c.click('main form .stick button');ok(await toast(c,/envoyée/),'panne signalée : machine, symptôme, envoyer');
  const f=await c.evaluate(()=>D.f[view.p.id]);ok(f.prio==='A'&&f.type&&f.availLog[0].state==='no'&&f.declarant==='Agent chef'&&f.status==='new','numéro, heure, priorité, déclarant remplis seuls');
  await nav(c,'decl');await c.evaluate(i=>ON.dm({id:i}),f.equipId);ok(await c.locator('main .al',{hasText:'Déjà signalée'}).count()===1,'avertit si la machine est déjà signalée');await c.evaluate(()=>{form=null;ON.nav({v:'home'})});await c.waitForTimeout(100);
  await nav(c,'decl');await c.click('main form .stick button');ok(await toast(c,/Choisissez la machine/),'sans machine : refusé avec un message clair');await c.evaluate(()=>ON.dm({id:eqItems()[9].id}));await c.click('main form .stick button');ok(await toast(c,/Touchez ce que vous voyez/),'sans symptôme ni texte : refusé');
@@ -25,7 +25,7 @@ async function pages(api){let commit='a'.repeat(40);const mk=async stop=>{const 
 
  /* brouillon : la page est fermée au milieu */
  await c.fill('#i_desc','bruit anormal côté moteur');await c.waitForTimeout(900);await c.reload();await c.waitForFunction(()=>window._ready);await act(c,'resume');ok(await c.inputValue('#i_desc')==='bruit anormal côté moteur'&&await c.isChecked('[name=safe]'),'saisie retrouvée après fermeture');
- await c.click('main form .stick button');ok(await toast(c,/envoyée/),'et envoyée');await nav(c,'home');ok(!await c.locator('[data-act=resume]').count(),'le brouillon disparaît ensuite');await c.reload();await c.waitForFunction(()=>window._ready);ok(!await c.locator('[data-act=resume]').count(),'et ne revient pas');
+ await act(c,'seg','[data-k=site][data-val="Site 1"]');await c.click('main form .stick button');ok(await toast(c,/envoyée/),'et envoyée');await nav(c,'home');ok(!await c.locator('[data-act=resume]').count(),'le brouillon disparaît ensuite');await c.reload();await c.waitForFunction(()=>window._ready);ok(!await c.locator('[data-act=resume]').count(),'et ne revient pas');
  await a.evaluate(()=>ON.nav({v:'fuser'}));await a.fill('#i_pass','Motdepasse99');await a.waitForTimeout(800);ok(!/Motdepasse99/.test(await a.evaluate(()=>Store.meta('draft'))||''),'jamais de brouillon pour les comptes et mots de passe');await a.evaluate(()=>{form=null;ON.nav({v:'home'})});
  await sy(c);
 

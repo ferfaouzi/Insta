@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.9.1',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.9.2',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -38,7 +38,8 @@ const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
  openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
  const L=$('dlg').querySelector('.ls'),val=()=>$('ps')?$('ps').value.trim():'';
  const draw=()=>{const q=C.norm(val()),w=q.split(/\s+/),R=items.filter(x=>{const s=C.norm(x.t+' '+(x.s||''));return w.every(y=>s.indexOf(y)>=0)});
-  L.innerHTML=(o.add&&val()&&!items.some(x=>C.norm(x.t)===q)?'<button type="button" data-new>'+h(o.add)+' « '+h(val())+' »</button>':'')+R.slice(0,200).map(x=>'<button type="button" data-id="'+h(x.id)+'" aria-pressed="'+sel.has(x.id)+'">'+h(x.t)+(x.s?'<small>'+h(x.s)+'</small>':'')+'</button>').join('')||'<p class="empty">Aucun résultat</p>'};
+  const N=o.add&&val()&&!items.some(x=>C.norm(x.t)===q)?'<button type="button" data-new>'+h(o.add)+' « '+h(val())+' »</button>':'';
+  L.innerHTML=(o.last?'':N)+R.slice(0,200).map(x=>'<button type="button" data-id="'+h(x.id)+'" aria-pressed="'+sel.has(x.id)+'">'+h(x.t)+(x.s?'<small>'+h(x.s)+'</small>':'')+'</button>').join('')+(o.last?N:'')||'<p class="empty">Aucun résultat</p>'};
  if($('ps'))$('ps').oninput=draw;draw();
  const end=v=>{dlgBack=null;closeDlg();ok(v)};
  $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)return closeDlg();if('ok' in b.dataset)return end(Array.from(sel));

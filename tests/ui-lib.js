@@ -13,6 +13,7 @@ const toast=async(p,re)=>{try{await p.waitForFunction(s=>{const t=document.query
 const sign=async p=>{const c=p.locator('canvas.sign');await c.scrollIntoViewIfNeeded();const q=await c.boundingBox();await p.mouse.move(q.x+20,q.y+30);await p.mouse.down();for(const [x,y] of [[60,90],[100,25],[140,95],[190,40]])await p.mouse.move(q.x+x,q.y+y);await p.mouse.up()};
 /* Choisit l'équipe ; clôture le BT affiché (écran « Clôturer le BT »). */
 const team=(p,t)=>act(p,'seg','[data-k=team][data-val='+t+']');
-const shut=async(p,t,report)=>{await act(p,'fcl');await p.fill('#i_report',report||'réglé');await team(p,t);await sign(p);await p.click('main form .stick button')};
+const site=(p,n)=>act(p,'seg','[data-k=site][data-val="Site '+n+'"]');
+const shut=async(p,t,report)=>{await act(p,'fcl');if(!await p.inputValue('#i_start'))await p.fill('#i_start',await p.evaluate(()=>isoT(D.f[view.p.id].downSince)));if(await p.locator('[data-k=site]').count())await site(p,1);await p.fill('#i_report',report||'réglé');await team(p,t);await sign(p);await p.click('main form .stick button')};
 const end=(p)=>{p.forEach(x=>ok(!x.errs.length,'aucune erreur JavaScript'+(x.errs.length?' : '+x.errs.join(' | '):'')));console.log(n-bad+'/'+n+' réussis');process.exitCode=bad?1:0};
-module.exports={pw,ok,open,login,act,pick,nav,toast,sign,team,shut,end,PAGE};
+module.exports={pw,ok,open,login,act,pick,nav,toast,sign,team,site,shut,end,PAGE};

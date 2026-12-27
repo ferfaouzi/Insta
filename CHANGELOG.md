@@ -1,5 +1,14 @@
 # Journal des changements
 
+## 2.9.2
+
+- Ouverture d'un BT : site 1, 2 ou 3 (obligatoire), ligne, zone, référence du câble, date et heure de début. Le site et la ligne connus de la machine sont proposés.
+- Clôture : début et fin de l'intervention, référence de la pièce changée. Le temps d'arrêt va du début de la panne à la fin de l'intervention ; la référence saisie ici ne sort pas la pièce du stock.
+- Travail sur plusieurs postes : « Laisser au poste suivant » enregistre l'intervention (début, fin, équipe, travail) sans clôturer. Le poste suivant voit ce qui est déjà fait ; la feuille et le PDF listent toutes les interventions.
+- Une machine absente de la liste peut être écrite à la main sur le BT. Elle n'est pas ajoutée à la liste des machines.
+- Ces champs sont sur la feuille, dans le PDF, la recherche et l'export Excel. Filtre du carnet par site.
+- Base de données : aucune modification de structure.
+
 ## 2.9.1
 
 - Trois copies de chaque BT, avec le même numéro : rose pour celui qui déclare, jaune pour celui qui clôture, blanche pour l'originale. Chacun voit d'abord la sienne. PDF des trois copies, ou d'une seule.
