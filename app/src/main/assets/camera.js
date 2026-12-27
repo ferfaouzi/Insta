@@ -43,4 +43,4 @@ async function onCode(code){
   const id=await pick({title:'Code inconnu : à quelle machine le relier ?',items:eqItems()});if(!id||!await act('link',[id,code],'Code associé'))return;
   if(can('create')&&await ask('Code associé. Signaler une panne sur cette machine ?','Signaler'))await onCode(code);return}
  const f=C.live(D.f).filter(x=>x.equipId===e.id&&C.isOpen(x)&&!x.endAt&&!x.sample).sort((a,b)=>b.downSince-a.downSince)[0];
- if(f)return go(f.quick&&C.mayClose(me,f)?'fcl':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Votre compte est en consultation seulement',true);go('decl',{equipId:e.id})}
+ if(f)return go(f.quick&&C.mayClose(me,f)?'fcl':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Votre compte est en consultation seulement',true);go('sheet',{equipId:e.id})}

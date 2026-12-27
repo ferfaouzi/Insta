@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.9.2',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.10.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -54,12 +54,12 @@ async function act(name,args,msg){if(busy)return null;busy=true;
 /* ---- navigation ---- */
 const TITLES={home:'Accueil',decl:'Ouvrir un BT',find:'Recherche',fails:'Pannes',fail:'Panne',ffail:'Déclaration détaillée',quick:'Fin de la panne',iv:'Intervention',equips:'Équipements',equip:'Équipement',fequip:'Fiche équipement',parts:'Pièces de rechange',part:'Pièce',fpart:'Fiche pièce',stats:'Statistiques',ai:'Assistant',more:'Plus',users:'Utilisateurs',fuser:'Compte',settings:'Réglages',lists:'Listes',audit:'Journal des opérations',backup:'Sauvegarde',sync:'Synchronisation',conf:'Conflits à trancher',help:'Aide',pw:'Mot de passe',prev:'Préventif',plan:'Plan préventif',fplan:'Plan préventif',dorun:'Faire le contrôle',run:'Préventif réalisé'};
 const FORMS=['decl','ffail','quick','iv','fequip','fpart','fuser','pw','fplan','dorun'];
-const NAV=[['home','Accueil','home'],['fails','Pannes','list'],['decl','Signaler','plus','plus'],['prev','Préventif','cal'],['equips','Machines','mach'],['more','Plus','more','more']];
+const NAV=[['home','Accueil','home'],['fails','Pannes','list'],['sheet','Signaler','plus','plus'],['prev','Préventif','cal'],['equips','Machines','mach'],['more','Plus','more','more']];
 const BIG=[['prev','Préventif','cal','stats'],['parts','Pièces','part'],['stats','Statistiques','stat','stats'],['ai','Assistant','ai','ai'],['users','Utilisateurs','users','users'],['audit','Journal','log','audit'],['lists','Listes','lists','lists'],['sync','Synchronisation','sync'],['backup','Sauvegarde','save','backup'],['settings','Réglages','set'],['help','Aide','help']];
 const allowed=x=>!x[3]||can(x[3]);
 /* Dans la barre du bas, le préventif prend la place de « Signaler » pour ceux qui réparent : ils signalent depuis l'accueil. */
 const fixer=()=>can('work')&&!can('users');
-const inNav=x=>x[0]==='decl'?can('create')&&!fixer():x[0]==='prev'?fixer():true;
+const inNav=x=>x[0]==='sheet'?can('create')&&!fixer():x[0]==='prev'?fixer():true;
 const TAB={plan:'prev',fplan:'prev',dorun:'prev',run:'prev',fail:'fails',quick:'fails',iv:'fails',equip:'equips',fequip:'equips',part:'parts',fpart:'parts',fuser:'users',conf:'sync',pw:'settings'};
 function go(v,p){if(FORMS.indexOf(view.v)<0)hist.push({v:view.v,p:view.p,y:m()?m().scrollTop:0});if(hist.length>40)hist.shift();if(v!==view.v)shown=40;view={v,p:p||{}};form=null;render();if(m())m().scrollTop=0}
 function back(){form=null;const x=hist.pop();view=x||{v:'home',p:{}};render();if(m()&&x)m().scrollTop=x.y}

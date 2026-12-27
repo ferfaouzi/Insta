@@ -135,3 +135,15 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .ppr .sup{color:#a3180c;font-weight:700;margin:0 0 8px}.ppr .nt{margin:10px 0 0;font-size:12.5px;color:#333}
 .seg.v2,.seg.v4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px}.seg.v4{grid-template-columns:3fr 3fr 3fr 5fr}.seg.v2 button,.seg.v4 button{margin:0;justify-content:center;text-align:center;padding-left:4px;padding-right:4px}
 .ppr.cp-r,.seg button.cp-r{background:#ffd6e2;color:#111}.ppr.cp-j,.seg button.cp-j{background:#fff096;color:#111}.seg button.cp-w{background:#fff;color:#111}.seg button[class^=cp-][aria-checked=true]{box-shadow:0 0 0 3px var(--ink)}.ppr .cp{margin:0 0 8px}
+/* Feuille à remplir : au repos elle ressemble au papier, la case touchée ouvre son contrôle. */
+.shb{margin:14px 0 0;align-items:center}.shb p{margin:0}.shw .ppr{margin-top:8px}
+.ppr .tp{padding:0;height:44px;background:rgba(255,255,255,.55);background-clip:padding-box}.ppr .cel{display:block;width:100%;min-height:43px;height:100%;padding:5px 6px;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:pre-line;overflow-wrap:anywhere;cursor:pointer}
+.ppr .cel .dot{margin-top:4px}.ppr .cel .ph{color:#45505e;font-style:italic;font-size:12.5px}
+.ppr button.ckk{margin:0;min-height:43px;padding:4px 10px 4px 6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.ppr .cel:focus-visible,.ppr button.ckk:focus-visible{outline:2px solid #16285f;outline-offset:-2px}.ppr .cel:active,.ppr button.ckk:active{background:rgba(22,40,95,.14)}
+@media(hover:hover){.ppr .cel:hover,.ppr button.ckk:hover{background:rgba(22,40,95,.08)}}
+.ppr .bad{box-shadow:inset 0 0 0 2px #b3180c}.ppr .vs .tp{height:auto;padding:4px 0 0}.ppr .vs .tp>b{padding:0 6px}.ppr .vs .tp .cel{min-height:88px}.ppr .vs .cel>*{display:block}
+.ppr .gr{min-width:0}@media(max-width:480px){.shw:not(.a4) .gr th{font-size:10.5px;padding:3px 2px}.shw:not(.a4) .gr td{font-size:11.5px}}.ppr .gr td,.ppr .gr th{padding:3px 4px;font-size:12px}.ppr .gr .tp{padding:0}.ppr .gr .cel{padding:3px 4px}.ppr .adv{border:1px solid #444;border-top:0;padding:6px;margin:0}.ppr .adv small{display:block;margin-top:4px;color:#333}
+.shw.a4{width:760px}.shw.a4 .ppr{max-width:none;width:760px}.shw.a4 .tp{height:26px}.shw.a4 .cel,.shw.a4 button.ckk{min-height:25px;padding-top:2px;padding-bottom:2px}
+#dlg .chs{max-height:34vh;overflow-y:auto}#dlg canvas.sign{flex:none}
+.ppr .rw,.ppr .gr{border:1px solid #444}.ppr .gr td{white-space:pre-line}.ppr .vs .tp .cel{height:auto}@media(max-width:480px){.shw:not(.a4) .gr th{font-size:10px;letter-spacing:-.3px;padding:3px 1px 3px 2px}}

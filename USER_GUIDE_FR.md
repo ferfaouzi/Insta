@@ -109,11 +109,13 @@ Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vou
 
 Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
-1. **Ouvrir** : « Signaler une panne » ou « Ouvrir un BT ». La machine, ce que vous voyez, le site (obligatoire), la ligne, la zone, la référence du câble, l'heure de début, votre équipe (A, B, C ou Centrale), puis « Ouvrir le BT ».
+**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les lignes, les zones et les câbles dans « Listes ».
+
+1. **Ouvrir** : « Signaler » ou « Ouvrir un BT ». La machine, ce que vous voyez, le site (obligatoire), la ligne, la zone, la référence du câble, l'heure de début, votre équipe (A, B, C ou Centrale), votre signature, puis « Ouvrir le BT ».
 2. **Clôturer** : un autre agent ouvre le BT et touche « Clôturer le BT ». Ce qu'il a fait, la référence de la pièce changée, le début et la fin de son intervention, l'état de la machine, son équipe, sa signature. Le métier ne compte pas.
 
 Sans clôture par un autre agent, le BT reste ouvert. Celui qui a ouvert ne peut pas clôturer. Un BT ne se supprime pas.
 
-Chaque BT a trois copies avec le même numéro : **rose** pour celui qui déclare, **jaune** pour celui qui clôture, **blanche** pour l'originale. Si le travail n'est pas fini à la fin du poste, touchez « Laisser au poste suivant » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF des 3 copies » donne trois pages à imprimer, « PDF de cette copie » une seule. Dans le carnet, les deux listes filtrent par copie (la vôtre) et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
+Chaque BT a trois copies avec le même numéro : **rose** pour celui qui déclare, **jaune** pour celui qui clôture, **blanche** pour l'originale. Si le travail n'est pas fini à la fin du poste, touchez « Ajouter une intervention » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF des 3 copies » donne trois pages à imprimer, « PDF de cette copie » une seule. Dans le carnet, les deux listes filtrent par copie (la vôtre) et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
 
 L'administrateur règle l'entreprise et le préfixe des formulaires dans « Réglages », et les matricules dans « Utilisateurs ».

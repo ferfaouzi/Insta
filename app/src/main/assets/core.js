@@ -35,7 +35,7 @@ const BT={
  open:{n:5,t:'BT laissé ouvert',perm:'work',sign:'Rédacteur',log:'BT laissé ouvert',f:[['why','Motif de non-clôture','c',1,['Pièce manquante','Assistance externe','Réglage ou essai long','Production non disponible','Décision méthode ou qualité','Autre']],['part','Pièce manquante','t'],['help','Assistance nécessaire','t'],['left','Action restante','a',1],['who','Responsable du suivi','w',1],['on','Date prévue de reprise','d',1],['next','Prochaine intervention','a',1]]},
  back:{n:5,t:'Reprise du BT',perm:'work',sign:'Repris par',log:'Reprise du BT',f:[['note','Ce qui est réglé','a',1]]},
  close:{n:6,t:'Clôture du BT',perm:'close',sign:'Clôturé par',log:'BT clôturé'}};
-const TEAMS=['A','B','C','Centrale'],SITES=['Site 1','Site 2','Site 3'],PLACE=['site','line','zone','cable'];
+const TEAMS=['A','B','C','Centrale'],SITES=['Site 1','Site 2','Site 3'],LISTS=['faults','actions','hints','groups','people','plants','families','lines','zones','cables'],PLACE=['site','line','zone','cable'];
 const BTN=['Déclaration','Déclaration qualité','Intervention maintenance','Suivi méthode','Reste ouvert','Clôture'];
 const BTST={'Pièce manquante':'parts','Assistance externe':'supplier','Réglage ou essai long':'adjust'};
 const can=(u,p)=>!!u&&u.active!==false&&!u.mustChange&&!!PERMS[u.role]&&(PERMS[u.role][0]==='*'||PERMS[u.role].indexOf(p)>=0);
@@ -261,7 +261,10 @@ const ops={
   if(!x.quick){need(x.declarant,'Indiquez le déclarant');if(!x.type&&!S(x.desc))fail('Choisissez le type de panne ou décrivez-la')}
   if(x.team&&TEAMS.indexOf(x.team)<0)fail('Choisissez votre équipe');const since=x.downSince||T.now;if(since>T.now+MIN)fail('Cette heure n’est pas encore passée');
   const f=T.add('f',{id:x.id||uid(),no:nextNo(T.D,x.dev),createdAt:T.now,downSince:since,declarant:S(x.declarant)||T.user.name,declarantId:T.user.id,team:x.team||'',site:x.site||'',line:S(x.line).slice(0,80),zone:S(x.zone).slice(0,80),cable:S(x.cable).slice(0,80),equipId:e?e.id:'',equipName:e?e.name:own,shortName:e&&e.shortName||'',cost:S(x.cost)||e&&e.cost||'',plant:S(x.plant)||e&&e.plant||'',pos:S(x.pos),type:x.type||null,cats:x.cats&&x.cats.length?x.cats:['unk'],desc:S(x.desc),prio:x.prio,availLog:[{id:uid(),at:since,state:x.avail}],status:'new',agent:'',responsible:S(x.responsible),target:S(x.target),meter:S(x.meter),photos:x.photos||[],comments:S(x.comment)?[{id:uid(),at:T.now,by:T.user.name,text:S(x.comment)}]:[],log:[],ai:[],quick:!!x.quick});if(x.tid)f.tid=x.tid;
-  T.log(f,'Déclaration');if(x.agent){T.need('assign');f.agent=S(x.agent);T.log(f,'Attribution',f.agent)}if(e)equipState(T,e.id,x.avail,'Panne '+f.no);T.audit('Panne déclarée',f.no,f.equipName);return f},
+  T.log(f,'Déclaration');if(x.agent){T.need('assign');f.agent=S(x.agent);T.log(f,'Attribution',f.agent)}if(e)equipState(T,e.id,x.avail,'Panne '+f.no);T.audit('Panne déclarée',f.no,f.equipName);
+  /* signé sur la feuille : la déclaration signée est gardée telle quelle */
+  if(x.sig){const me=T.user;T.add('b',{id:uid(),fid:f.id,k:'decl',at:T.now,by:me.name,byId:me.id,role:me.role,sig:x.sig,no:f.no,eq:eqName(f),plant:f.plant,matr:S(me.matr),workshop:'',line:f.line,post:f.pos,product:f.cable,desc:f.desc||(f.type?f.type.fr:''),prio:f.prio,avail:x.avail,since,name:f.declarant,type:f.type?f.type.fr:'',photos:f.photos.slice()});T.log(f,BT.decl.log)}
+  return f},
  update(T,id,p){if(!ownNew(T.user,T.get('f',id)))T.need('edit');const f=T.edit('f',id);if(!isOpen(f)&&!can(T.user,'validate'))fail('Cette panne est clôturée');const ch=[];
   if(p.equipId&&p.equipId!==f.equipId){const e=T.get('e',p.equipId);if(!e||e._del)fail('Choisissez l’équipement');const old=f.equipId;f.equipId=e.id;f.equipName=e.name;f.shortName=e.shortName||'';ch.push('équipement');if(isOpen(f)&&!f.endAt){if(old)equipState(T,old,'ok','Panne '+f.no);equipState(T,e.id,curAvail(f)||'ok','Panne '+f.no)}}
   PLACE.concat(['cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','noteRole']).forEach(k=>{if(k in p&&S(p[k])!==S(f[k])){f[k]=S(p[k]);ch.push(k)}});
@@ -305,12 +308,12 @@ const ops={
   const i=work(T,f,x,period(T,f,x),ownOpen(T,ivOf(T.D,fid)));if(w){const e=T.edit('f',fid);received(T,e);if(!e.agent)e.agent=me.name;if(e.status==='new')e.status='progress';T.log(e,'Relais au poste suivant','équipe '+x.team+' : '+report)}T.audit('Relais au poste suivant',f.no,report);return i},
  /* Clôture directe, en une fois, par un autre agent que celui qui a ouvert. x : actions, report, start et end (son intervention ; la fin termine l'arrêt), avail, part (référence changée), team, sig, site s'il manque. */
  close(T,fid,x){T.need('close');const f=T.edit('f',fid),me=T.user,w=can(me,'work');if(!isOpen(f))fail('Ce BT est clôturé ou annulé');if(!mayClose(me,f))fail('Vous avez ouvert ce BT : un autre agent doit le clôturer');
-  const report=said(x);if(x.avail!=='ok'&&x.avail!=='lim')fail('Indiquez l’état de la machine');if(!f.site){if(SITES.indexOf(x.site)<0)fail('Choisissez le site');f.site=x.site}if(TEAMS.indexOf(x.team)<0)fail('Choisissez votre équipe');need(x.sig,'Signez pour clôturer');const I=ivOf(T.D,fid),part=S(x.part).slice(0,200);
+  const report=S(x.summary).slice(0,2000)||said(x);if(x.avail!=='ok'&&x.avail!=='lim')fail('Indiquez l’état de la machine');if(!f.site){if(SITES.indexOf(x.site)<0)fail('Choisissez le site');f.site=x.site}if(TEAMS.indexOf(x.team)<0)fail('Choisissez votre équipe');need(x.sig,'Signez pour clôturer');const I=ivOf(T.D,fid),part=S(x.part).slice(0,200);
   if(x.start!==undefined&&!+x.start&&!I.length)fail('Indiquez le début de l’intervention');
   const P=period(T,f,x),own=ownOpen(T,I);if(!f.endAt){if(I.some(i=>i!==own&&i.start>=P.e+MIN))fail('La fin est avant une intervention déjà saisie');f.endAt=P.e;(f.availLog||[]).forEach(a=>{if(a.at>f.endAt)a.at=f.endAt})}
   I.filter(i=>!i.end&&i!==own).forEach(i=>{T.edit('i',i.id).end=Math.max(i.start,f.endAt)});
   /* Sans début saisi ni autre intervention, la ligne créée n'a pas de durée : le temps de réparation reste inconnu et n'entre pas dans le MTTR. */
-  if(own||P.s||!I.length){const i=work(T,f,x,P,own);if(!own)I.push(i)}
+  if(own||P.s||!I.length){const i=work(T,f,I.length||S(x.report)||(x.actions||[]).length?x:Object.assign({},x,{report}),P,own);if(!own)I.push(i)}
   if(w){received(T,f);if(!f.agent)f.agent=me.name}
   setF(f,x.avail,f.endAt);f.test={ok:true,by:me.name,at:T.now,note:''};f.validation={ok:true,by:me.name,at:T.now,note:''};f.status='done';f.closedAt=T.now;
   live(T.D.r).filter(r=>r.fid===fid&&r.state==='open').forEach(r=>{T.edit('r',r.id).state='cancelled'});if(f.equipId)equipState(T,f.equipId,x.avail,'Panne '+f.no);
@@ -378,7 +381,7 @@ const ops={
   const u=old?T.edit('u',x.id):T.add('u',{id:uid()});u.name=S(x.name);u.login=low(x.login);u.role=x.role;if(x.matr!==undefined)u.matr=S(x.matr).slice(0,30);u.active=x.active!==false;if(pass){u.pw=makePw(pass);u.mustChange=true}T.audit(old?'Utilisateur modifié':'Utilisateur ajouté',u.login,ROLES[u.role]);return u},
  delUser(T,id){T.need('users');const u=T.get('u',id);if(!u||u._del)fail('Cette fiche n’existe plus');if(id===T.user.id)fail('Vous ne pouvez pas supprimer votre propre compte');T.add('u',{id,name:u.name,login:u.login,_del:true});T.audit('Utilisateur supprimé',u.login,ROLES[u.role]||'')},
  password(T,old,nw){const u=T.edit('u',T.user.id);if(old!==null&&!checkPw(old,u.pw))fail('Mot de passe actuel incorrect');const r=pwRule(nw,u.login);if(r)fail(r);if(checkPw(nw,u.pw))fail('Choisissez un mot de passe différent');u.pw=makePw(nw);u.mustChange=false;T.audit('Mot de passe changé',u.login);return u},
- settings(T,p){const lists=['faults','actions','hints','groups','people','plants','families'];Object.keys(p).forEach(k=>{if(lists.indexOf(k)<0)T.need('settings');else T.need('lists')});const s=T.edit('s','main');Object.assign(s,clone(p));T.audit('Réglages',Object.keys(p).join(', '));return s},
+ settings(T,p){const lists=LISTS;Object.keys(p).forEach(k=>{if(lists.indexOf(k)<0)T.need('settings');else T.need('lists')});const s=T.edit('s','main');Object.assign(s,clone(p));T.audit('Réglages',Object.keys(p).join(', '));return s},
  resolve(T,cid,takeMine){T.need('validate');const c=T.edit('c',cid);if(takeMine){const o=T.get(c.kind,c.ref);if(o&&!o._del){const d=T.edit(c.kind,c.ref);c.fields.forEach(x=>{d[x.k]=clone(x.mine)})}}c.solved=T.now;c.by=T.user.name;T.audit('Conflit traité',c.label,takeMine?'valeur du téléphone':'valeur du serveur')},
  /* maintenance préventive */
  plan(T,x){T.need('plan');need(x.name,'Indiquez ce qu’il faut faire');const e=x.equipId?T.get('e',x.equipId):null;if(!e||e._del)fail('Choisissez l’équipement');
@@ -467,7 +470,7 @@ function keepCosts(user,kind,old,d,main,part,recent){
  return d}
 /* Qui prévenir après un changement accepté par le serveur. me = concerne la personne (reçu même en mode « seulement l'important »). */
 function notices(k,old,doc,users,who,now){now=now||Date.now();const o=[],to=(us,me,msg)=>us.forEach(u=>{if(u.id===who)return;const p=o.find(x=>x.uid===u.id);if(!p)o.push({uid:u.id,me,msg});else if(me&&!p.me){p.me=true;p.msg=msg}}),cut=s=>S(s).slice(0,140),named=n=>n?users.filter(u=>u.name===n):[],where=d=>[eqName(d),d.plant].filter(Boolean).join(' · ');
- if(k==='f'){if(doc.v1||(doc.createdAt||0)<now-7*DAY&&!old)return o;const id=['fail',doc.id],tag='f-'+doc.id,wk=users.filter(u=>can(u,'work')),what=cut([where(doc),doc.type&&doc.type.fr||doc.desc].filter(Boolean).join('\n')),A=doc.prio==='A';
+ if(k==='f'){if(doc.v1||(doc.createdAt||0)<now-7*DAY&&!old)return o;const id=['bt',doc.id],tag='f-'+doc.id,wk=users.filter(u=>can(u,'work')),what=cut([where(doc),doc.type&&doc.type.fr||doc.desc].filter(Boolean).join('\n')),A=doc.prio==='A';
   if(doc.agent&&(!old||old.agent!==doc.agent)&&isOpen(doc))to(named(doc.agent),true,{title:'Panne '+doc.no+' : elle vous est confiée',body:what,tag,open:id,urgent:A});
   if(isOpen(doc)&&!doc.endAt&&((!old&&doc.createdAt>now-DAY/2)||(old&&A&&old.prio!=='A')))to(wk,A,{title:(A?'Panne urgente ':'Nouvelle panne ')+doc.no,body:what,tag,open:id,urgent:A});
   if(old&&toCheck(doc)&&!toCheck(old))to(users.filter(u=>can(u,'assign')),false,{title:'Panne '+doc.no+' : réparation faite, BT à clôturer',body:what,tag,open:id});
@@ -517,7 +520,7 @@ function mayWrite(user,kind,old,doc,D){
    if(!c('work')||!old||old._del||doc._del||!changed(old,doc).every(k=>k==='acts')||!Array.isArray(doc.acts)||doc.acts.length!==old.acts.length)return false;return old.acts.every((a,i)=>{const b=doc.acts[i];return same(a,b)||(a.who===user.name&&!a.done&&!!b&&changed(a,b).every(k=>k==='done')&&!!b.done&&b.done.by===user.name)});
   case 'e':if(c('equip'))return true;if(!old||doc._del)return false;return changed(old,doc).every(k=>(k==='qr'&&c('work'))||(k==='avail'&&!!AVAIL[doc.avail]&&(c('create')||c('work')))||(k==='availLog'&&(c('create')||c('work'))&&keeps(old.availLog,doc.availLog)));
   case 'p':return c('part');
-  case 's':if(doc._del||doc.id!=='main')return false;if(c('settings'))return true;if(!old)return false;return changed(old,doc).every(k=>c('lists')&&['faults','actions','hints','groups','people','plants','families'].indexOf(k)>=0);
+  case 's':if(doc._del||doc.id!=='main')return false;if(c('settings'))return true;if(!old)return false;return changed(old,doc).every(k=>c('lists')&&LISTS.indexOf(k)>=0);
   case 'u':if(adm)return !(doc._del&&doc.id===user.id);return !!old&&!doc._del&&selfOnly(user,old,doc);
   case 'c':return old?c('validate')&&!doc._del:!doc._del&&(adm||!doc.solved)}
  return false}

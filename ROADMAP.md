@@ -26,7 +26,11 @@
 | 3 | Carnet de bons de travail : six fiches signées, conditions de clôture, PDF (2.8) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone et sur une imprimante |
 | 3 | Mise en production de la 2.8 | FAIT ET TESTÉ (26 décembre 2026) |
 | 3 | BT simple entre deux agents, équipe A, B, C ou Centrale, trois copies (2.9) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
-| 3 | Mise en production de la 2.9 | NÉCESSITE MON AUTORISATION |
+| 3 | Feuille du BT remplie directement, listes lignes, zones et câbles (2.10) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
+| 3 | Mise en production de la 2.10 (avec la 2.9) | NÉCESSITE MON AUTORISATION |
+| 3 | Feuille : sites et priorités modifiables, sous-catégories de pannes, statuts en attente production ou transféré, import des lignes et des câbles | NON COMMENCÉ |
+| 3 | Concepteur de formulaire : libellé, obligatoire, rôle par case | NON COMMENCÉ |
+| 3 | Pièces de la feuille sorties du stock, PDF remplissable | NON COMMENCÉ |
 | 3 | Rappel quotidien du préventif en retard | NON COMMENCÉ |
 | 3 | MTTR en temps de réparation, étiquettes QR à imprimer, import Excel et CSV des machines avec aperçu (2.4) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.4 | FAIT ET TESTÉ (26 décembre 2026) |

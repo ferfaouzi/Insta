@@ -22,7 +22,7 @@ const FILE=!!process.env.FILE_MODE;
  /* hors ligne puis clôture */
  await t.context().setOffline(true);await t.evaluate(i=>go('fail',{id:i}),id);await shut(t,'A');ok(await toast(t,/BT clôturé/),'clôturé hors ligne par le maintenancier');ok(await t.evaluate(()=>Store.pending().n)>0,'gardée sur le téléphone');await t.context().setOffline(false);ok(await sy(t)===''&&await t.evaluate(()=>Store.pending().n+Store.pending().denied)===0,'envoyée au retour du réseau, rien de refusé');await sy(l);ok(await l.evaluate(i=>D.f[i].status,id)==='done','clôture visible chez le chef de ligne');
  /* scan d'une machine sans panne par un maintenancier */
- await t.evaluate(()=>onCode(C.live(D.e)[5].code));ok(await t.evaluate(()=>view.v)==='decl','maintenancier : ouvre un BT en scannant une machine');await t.evaluate(()=>{form=null;ON.nav({v:'home'})});
+ await t.evaluate(()=>onCode(C.live(D.e)[5].code));ok(await t.evaluate(()=>view.v)==='sheet','maintenancier : ouvre un BT en scannant une machine');await t.evaluate(()=>{form=null;ON.nav({v:'home'})});
  /* compte supprimé pendant qu'il est connecté */
  await a.evaluate(()=>act('delUser',[C.live(D.u).find(u=>u.role==='meth').id]));await sy(a);await T.meth.evaluate(()=>Store.sync());ok(await toast(T.meth,/désactivé/)&&await T.meth.evaluate(()=>!me),'compte supprimé : l’agent est déconnecté');await T.meth.fill('#i_login','meth.un');await T.meth.fill('#i_pass','Perso2027meth');await T.meth.click('form button');await T.meth.waitForSelector('.al[role=alert]');ok(await T.meth.evaluate(()=>!me),'et ne peut plus entrer');
  /* sauvegarde quotidienne chiffrée, restaurée dans l'application sur un serveur neuf */

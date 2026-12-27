@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 2.10.0
+
+- La feuille du BT se remplit directement. On touche une case : liste avec recherche, case à cocher, date et heure, texte avec choix habituels, signature. La valeur s'écrit sur la feuille.
+- Choisir une machine remplit le code, le site, la ligne et la zone quand sa fiche les contient.
+- Tableau des interventions : toucher « Début », « Fin », « Travaux », puis « Ajouter une intervention ». Les lignes déjà ajoutées sont verrouillées. Le temps est calculé.
+- L'agent qui ouvre signe sur la feuille. Modifier une case après la signature oblige à signer à nouveau.
+- Le temps d'arrêt inconnu s'affiche « Non renseigné », et « Sans arrêt » si la machine n'a jamais été arrêtée.
+- « Page entière » montre toute la feuille A4 sur l'écran.
+- Nouvelles listes pour l'administrateur : lignes, zones, références de câbles.
+- Une notification de panne ouvre la feuille du BT.
+- Nom des PDF : BT_numéro_date_Copie_Jaune.pdf.
+- L'ancien écran reste disponible : « Formulaire rapide ». Aucune modification de structure de la base.
+
 ## 2.9.2
 
 - Ouverture d'un BT : site 1, 2 ou 3 (obligatoire), ligne, zone, référence du câble, date et heure de début. Le site et la ligne connus de la machine sont proposés.

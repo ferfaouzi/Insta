@@ -4,7 +4,7 @@ const RAW = 'https://raw.githubusercontent.com/ferfaouzi/insta/__COMMIT__/';
 const API = '__API__', FN = '__FN__', TEST = FN !== '/functions/v1';
 const VERSION = '__COMMIT__'.slice(0, 12);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', png: 'image/png', webmanifest: 'application/manifest+json; charset=utf-8' };
-const APP = ['index.html', 'boot.js', 'bt.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'notif.js', 'prev.js', 'rca.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
+const APP = ['index.html', 'boot.js', 'bt.js', 'feuille.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'notif.js', 'prev.js', 'rca.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
 const WEB = ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const FIXED = {
   'config.js': 'window.CONFIG={server:"' + API + FN + '",region:"eu-west-1"' + (TEST ? ',test:true' : '') + '};',
