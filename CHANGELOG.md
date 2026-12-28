@@ -1,5 +1,43 @@
 # Journal des changements
 
+## 2.10.0
+
+- La feuille du BT se remplit directement. On touche une case : liste avec recherche, case à cocher, date et heure, texte avec choix habituels, signature. La valeur s'écrit sur la feuille.
+- Choisir une machine remplit le code, le site, la ligne et la zone quand sa fiche les contient.
+- Tableau des interventions : toucher « Début », « Fin », « Travaux », puis « Ajouter une intervention ». Les lignes déjà ajoutées sont verrouillées. Le temps est calculé.
+- L'agent qui ouvre signe sur la feuille. Modifier une case après la signature oblige à signer à nouveau.
+- Le temps d'arrêt inconnu s'affiche « Non renseigné », et « Sans arrêt » si la machine n'a jamais été arrêtée.
+- « Page entière » montre toute la feuille A4 sur l'écran.
+- Nouvelles listes pour l'administrateur : lignes, zones, références de câbles.
+- Une notification de panne ouvre la feuille du BT.
+- Nom des PDF : BT_numéro_date_Copie_Jaune.pdf.
+- L'ancien écran reste disponible : « Formulaire rapide ». Aucune modification de structure de la base.
+
+## 2.9.2
+
+- Ouverture d'un BT : site 1, 2 ou 3 (obligatoire), ligne, zone, référence du câble, date et heure de début. Le site et la ligne connus de la machine sont proposés.
+- Clôture : début et fin de l'intervention, référence de la pièce changée. Le temps d'arrêt va du début de la panne à la fin de l'intervention ; la référence saisie ici ne sort pas la pièce du stock.
+- Travail sur plusieurs postes : « Laisser au poste suivant » enregistre l'intervention (début, fin, équipe, travail) sans clôturer. Le poste suivant voit ce qui est déjà fait ; la feuille et le PDF listent toutes les interventions.
+- Une machine absente de la liste peut être écrite à la main sur le BT. Elle n'est pas ajoutée à la liste des machines.
+- Ces champs sont sur la feuille, dans le PDF, la recherche et l'export Excel. Filtre du carnet par site.
+- Base de données : aucune modification de structure.
+
+## 2.9.1
+
+- Trois copies de chaque BT, avec le même numéro : rose pour celui qui déclare, jaune pour celui qui clôture, blanche pour l'originale. Chacun voit d'abord la sienne. PDF des trois copies, ou d'une seule.
+- Filtre du carnet : BT que j'ai ouverts, BT que j'ai clôturés, équipe.
+- Base de données : aucune modification de structure.
+
+## 2.9.0
+
+- Bon de travail simplifié : un agent l'ouvre, un autre le clôture directement, en un seul écran, quel que soit le métier. Sans cette clôture, il reste ouvert. Celui qui a ouvert ne peut pas clôturer, administrateur compris ; le serveur le vérifie.
+- Équipe A, B, C ou Centrale demandée à l'ouverture et à la clôture. La dernière équipe choisie est proposée.
+- Une seule feuille par BT, une page en PDF : ouverture, clôture, visas. Les fiches détaillées (qualité, méthode, motif d'attente) restent disponibles, facultatives, et ne bloquent plus la clôture.
+- Changements de droits : maintenancier, méthode, ingénieur, chef de service et magasinier peuvent aussi ouvrir un BT ; chef d'équipe, chef de ligne, contrôleur qualité et magasinier peuvent clôturer celui d'un autre.
+- Validations production, qualité et méthode de la 2.8 retirées. Une clôture sans intervention détaillée n'entre pas dans le temps moyen de réparation, car sa durée est inconnue.
+- Un appareil resté en 2.8 peut ouvrir et intervenir ; il doit se mettre à jour pour clôturer en une fois.
+- Base de données : aucune modification de structure.
+
 ## 2.8.0
 
 - Carnet de bons de travail : chaque panne a un BT avec six fiches (déclaration, qualité, intervention, méthode, reste ouvert, clôture), présentées comme des formulaires papier : code documentaire, tableaux, cases à cocher, visas, dates, pagination.

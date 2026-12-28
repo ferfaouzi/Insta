@@ -115,7 +115,7 @@ const PREV={on:{
  async pon(d){const on=D.g[d.id].active===false;if(await act('planOn',[d.id,on],on?'Plan repris':'Plan suspendu'))redraw()},
  async pdelg(d){if(await ask('Supprimer ce plan ?','Supprimer',{danger:true,sub:'Les contrôles déjà faits restent dans l’historique.'})&&await act('delPlan',[d.id],'Plan supprimé'))back()},
  async rhand(d){const n=await ask('Quelle suite a été donnée ?','Enregistrer',{input:'Suite donnée'});if(n&&await act('runHandled',[d.id,n],'Suite enregistrée'))redraw()},
- rdecl(d){const t=D.t[d.id];go('decl',{equipId:t.equipId,tid:t.id,desc:'Trouvé pendant « '+t.name+' » : '+t.obs})},
+ rdecl(d){const t=D.t[d.id];go('sheet',{equipId:t.equipId,tid:t.id,desc:'Trouvé pendant « '+t.name+' » : '+t.obs})},
  async rdel(d){if(await ask('Supprimer cet enregistrement ?','Supprimer',{danger:true,sub:'Le contrôle redevient à faire et les pièces reviennent en stock.'})&&await act('delRun',[d.id],'Enregistrement supprimé'))back()},
  rpdf(d){return pdfRun(D.t[d.id])},pxl(){xlsPrev()}
 },sub:{

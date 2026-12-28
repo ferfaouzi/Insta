@@ -35,7 +35,7 @@ function openScan(){
     cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(v,(W-sw)/2,(H-sh)/2,sw,sh,0,0,cv.width,cv.height);r=readQR(cx.getImageData(0,0,cv.width,cv.height),mode===0)}
    const code=r&&r.trim().slice(0,500);if(code){closeScan();return onCode(code)}my.timer=setTimeout(look,80)};look()})}
 const machineOf=code=>{const E=C.live(D.e),k=C.low(code),one=L=>L.length===1?L[0]:null;return E.find(e=>(e.qr||[]).indexOf(code)>=0)||E.find(e=>C.low(e.code)===k)||one(E.filter(e=>C.low(e.shortName)===k))||one(E.filter(e=>C.low(e.name)===k))};
-async function startTimer(id){const f=await act('declare',[{equipId:id,quick:true,prio:'A',avail:'no',dev:Store.code}]);if(f){hist=[];form=null;view={v:'home',p:{}};render();toast('Chrono démarré : '+C.eqName(f))}}
+async function startTimer(id){const f=await act('declare',[{equipId:id,quick:true,prio:'A',avail:'no',team:C.teamOf(D,me),dev:Store.code}]);if(f){hist=[];form=null;view={v:'home',p:{}};render();toast('Chrono démarré : '+C.eqName(f))}}
 /* Code connu : démarre le chrono. Machine déjà arrêtée : ouvre la clôture. Code inconnu : propose de le relier. */
 async function onCode(code){
  const e=machineOf(code);
@@ -43,4 +43,4 @@ async function onCode(code){
   const id=await pick({title:'Code inconnu : à quelle machine le relier ?',items:eqItems()});if(!id||!await act('link',[id,code],'Code associé'))return;
   if(can('create')&&await ask('Code associé. Signaler une panne sur cette machine ?','Signaler'))await onCode(code);return}
  const f=C.live(D.f).filter(x=>x.equipId===e.id&&C.isOpen(x)&&!x.endAt&&!x.sample).sort((a,b)=>b.downSince-a.downSince)[0];
- if(f)return go(can('work')&&f.quick?'quick':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Un chef d’équipe ou un chef de ligne doit la déclarer.',true);go('decl',{equipId:e.id})}
+ if(f)return go(f.quick&&C.mayClose(me,f)?'fcl':'fail',{id:f.id});if(!can('create'))return toast('Aucune panne ouverte sur cette machine. Votre compte est en consultation seulement',true);go('sheet',{equipId:e.id})}

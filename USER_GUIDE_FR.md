@@ -33,10 +33,9 @@ Priorités : A = Urgent, B = Court terme, C = Normal / jour.
 4. Pièces : « Demander une pièce » réserve la pièce et peut mettre la panne en attente
 5. Fin de l'intervention
 6. Test de fonctionnement. S'il réussit, l'arrêt se termine à ce moment
-7. Validation par un maintenancier, un technicien méthode, un ingénieur ou un chef de service
-8. Clôture
+7. Clôture signée par un autre agent que celui qui a ouvert (voir 15). Elle suffit : les étapes 2 à 6 sont facultatives
 
-Si le test ou la validation échoue, la panne reste ouverte et l'arrêt continue de compter.
+Si le test échoue, la panne reste ouverte et l'arrêt continue de compter.
 
 Le **temps d'arrêt** compte seulement quand la machine est « Non disponible ».
 
@@ -73,7 +72,7 @@ Il propose des causes, des contrôles, des pièces et des mesures de prévention
 
 ## 9. Rôles
 
-Chef d'équipe et chef de ligne déclarent. Maintenancier, technicien méthode, ingénieur et chef de service interviennent et clôturent. Seul l'administrateur gère les comptes. La liste exacte des droits est dans **Plus > Utilisateurs**. Il doit toujours rester au moins un administrateur.
+Tous les métiers ouvrent un BT et clôturent celui d'un autre agent. Maintenancier, technicien méthode, ingénieur et chef de service saisissent les interventions. Seul l'administrateur gère les comptes. La liste exacte des droits est dans **Plus > Utilisateurs**. Il doit toujours rester au moins un administrateur.
 
 ## 10. Sauvegarde
 
@@ -108,15 +107,15 @@ Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vou
 
 ## 15. Carnet de bons de travail
 
-« Carnet BT » (menu « Plus ») montre les BT ouverts, à signer, restés ouverts et clôturés. Chaque panne a son BT, avec le même numéro.
+Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
-1. **Chef d'équipe** : « Nouveau BT », ou « Signaler », puis « Signer la déclaration ».
-2. **Contrôleur qualité** : « Déclaration qualité », sur un BT ouvert ou en créant un BT.
-3. **Maintenancier** : « Prendre en charge », « Ajouter une intervention », « Essai de fonctionnement ».
-4. **Méthode** : « Suivi méthode ».
-5. **Attente** : « Laisser le BT ouvert » avec le motif et la date, puis « Signer la reprise » quand c'est réglé.
-6. **Clôture** : le maintenancier signe la clôture technique. Le chef d'équipe valide ou refuse. La qualité et la méthode valident si c'est demandé, ou si elles ont rempli une fiche. Quand tout est signé, touchez « Clôturer le BT ».
+**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les lignes, les zones et les câbles dans « Listes ».
 
-En cas de refus : « Reprendre les travaux », nouvel essai, puis nouvelles signatures. Les anciennes restent dans l'historique.
+1. **Ouvrir** : « Signaler » ou « Ouvrir un BT ». La machine, ce que vous voyez, le site (obligatoire), la ligne, la zone, la référence du câble, l'heure de début, votre équipe (A, B, C ou Centrale), votre signature, puis « Ouvrir le BT ».
+2. **Clôturer** : un autre agent ouvre le BT et touche « Clôturer le BT ». Ce qu'il a fait, la référence de la pièce changée, le début et la fin de son intervention, l'état de la machine, son équipe, sa signature. Le métier ne compte pas.
 
-« PDF de cette fiche » ou « PDF du BT complet » prépare le document à imprimer. L'administrateur règle l'entreprise et le préfixe des codes de formulaire dans « Réglages », et les matricules dans « Utilisateurs ».
+Sans clôture par un autre agent, le BT reste ouvert. Celui qui a ouvert ne peut pas clôturer. Un BT ne se supprime pas.
+
+Chaque BT a trois copies avec le même numéro : **rose** pour celui qui déclare, **jaune** pour celui qui clôture, **blanche** pour l'originale. Si le travail n'est pas fini à la fin du poste, touchez « Ajouter une intervention » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF des 3 copies » donne trois pages à imprimer, « PDF de cette copie » une seule. Dans le carnet, les deux listes filtrent par copie (la vôtre) et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
+
+L'administrateur règle l'entreprise et le préfixe des formulaires dans « Réglages », et les matricules dans « Utilisateurs ».

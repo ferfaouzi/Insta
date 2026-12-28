@@ -30,7 +30,7 @@ const ON={
  /* champs de formulaire */
  seg(d){if(d.k==='theme'){setTheme(d.val);return redraw()}keep();form[d.k]=d.val;redraw()},
  cat(d){keep();const i=form.cats.indexOf(d.k);i<0?form.cats.push(d.k):form.cats.splice(i,1);if(form.cats.length>1)form.cats=form.cats.filter(c=>c!=='unk');redraw()},
- async pkeq(){const id=await pick({title:'Quelle machine ?',items:eqItems()});if(!id)return;keep();const e=D.e[id];form.equipId=id;if(view.v==='ffail'){form.cost=e.cost;form.plant=e.plant||form.plant}redraw()},
+ async pkeq(){const id=await pick({title:'Quelle machine ?',items:eqItems(),add:view.v==='decl'||(view.v==='ffail'&&!form.edit)?'Machine pas dans la liste :':'',last:true});if(!id)return;keep();if(id.add){form.equipId='';form.equipName=id.add;return redraw()}const e=D.e[id];form.equipId=id;form.equipName='';if(view.v==='ffail'){form.cost=e.cost;form.plant=e.plant||form.plant}redraw()},
  async pkaie(){const id=await pick({title:'Quelle machine ?',items:[{id:'',t:'Aucune machine'}].concat(eqItems())});if(id===null)return;view.p.text=$('i_text').value;view.p.equipId=id;view.p.res=0;redraw()},
  async pkty(){const v=await pick({title:'Type de panne',items:cfg().faults.map(x=>({id:x.fr,t:x.fr})),add:'Utiliser'});if(v===null)return;keep();form.type=v.add?{fr:v.add,de:''}:C.clone(cfg().faults.find(x=>x.fr===v));redraw()},
  async pkpe(d){const L=Array.from(new Set([me.name].concat(techs(),C.live(D.u).filter(u=>u.active!==false).map(u=>u.name)))),v=await pick({title:{declarant:'Déclarant',responsible:'Responsable de maintenance',tech:'Technicien'}[d.k],items:L.map(x=>({id:x,t:x})),add:'Utiliser'});if(v===null)return;keep();form[d.k]=v.add||v;redraw()},
@@ -48,9 +48,9 @@ const ON={
  phdel(d){keep();form[d.f]=form[d.f].filter(x=>x!==d.id);redraw()},
  async photo(d){const u=await Store.photo(d.id);if(!u)return toast('Photo indisponible hors ligne',true);openDlg('<img src="'+h(u)+'" alt="Photo">'+btn('dlgx','Fermer','w mt'),'full')},
  /* signalement rapide */
- dm(d){keep();form.equipId=d.id;redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
- fdecl(d){go('decl',{equipId:d.id})},
- async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,tid:f.tid,dirty:true};render();m().scrollTop=0},
+ dm(d){keep();form.equipId=d.id;form.equipName='';redraw()},dt(d){keep();form.type=form.type&&form.type.fr===d.k?null:C.clone(cfg().faults.find(x=>x.fr===d.k));redraw()},
+ fdecl(d){go('sheet',{equipId:d.id})},
+ async full(){keep();const f=form;view={v:'ffail',p:{}};form={equipId:f.equipId,equipName:f.equipName,site:f.site,line:f.line,zone:f.zone,cable:f.cable,at4:f.at4,plant:(D.e[f.equipId]||{}).plant||'',cost:(D.e[f.equipId]||{}).cost||'',prio:f.avail?PRIO_OF(f):'',avail:f.avail,team:f.team,cats:f.safe?['safe']:[],photos:f.photos,type:f.type,declarant:me.name,downSince:f.at,target:'',desc:f.desc,tid:f.tid,dirty:true};render();m().scrollTop=0},
  async chrono(){const id=form.equipId;if(!id)return toast('Choisissez d’abord la machine',true);await startTimer(id)},
  resume(){const x=draft;draftOn=true;view=x.view;form=x.form;form.dirty=true;hist=[{v:'home',p:{},y:0}];render()},async nodraft(){if(await ask('Effacer cette saisie ?','Effacer',{danger:true})){draftOn=true;dropDraft();redraw()}},
  async update(){if(form&&form.dirty)return toast('Terminez d’abord la saisie en cours',true);if(newSW)newSW.postMessage('skip')},
@@ -63,8 +63,7 @@ const ON={
  async fav(d){const v=await pick({title:'Disponibilité de la machine',items:AVI()});if(v&&await act('availF',[d.id,v],'Disponibilité enregistrée'))redraw()},
  async eav(d){const v=await pick({title:'Disponibilité de la machine',items:AVI()});if(!v)return;const w=await ask(C.AVAIL[v],'Enregistrer',{input:'Motif'});if(w&&await act('avail',[d.id,v,w],'Disponibilité enregistrée'))redraw()},
  async test(d){const v=await pick({title:'Résultat du test de fonctionnement',items:[{id:'ok',t:'Réussi, machine disponible'},{id:'lim',t:'Réussi, disponible avec limitations'},{id:'ko',t:'Échoué, à reprendre'}]});if(!v)return;let n='';if(v!=='ok'){n=await ask(v==='ko'?'Qu’est-ce qui ne marche pas ?':'Quelles sont les limitations ?','Enregistrer',{input:'Explication'});if(!n)return}if(await act('test',[d.id,v!=='ko',n,v==='ko'?'':v],v==='ko'?'Test échoué, la panne reste ouverte':'Test réussi'))redraw()},
- async valid(d){if(await ask('Clôturer ce bon de travail ?','Clôturer',{sub:'Toutes les signatures demandées sont présentes.'})&&await act('validate',[d.id,true,''],'BT clôturé, panne terminée'))redraw()},
- async reject(d){const n=await ask('Reprendre les travaux ?','Reprendre',{input:'Motif',danger:true,sub:'La machine repasse en « Non disponible ». Une nouvelle clôture technique sera à signer. Les signatures déjà faites restent dans l’historique.'});if(n&&await act('validate',[d.id,false,n],'Travaux repris'))redraw()},
+ async reject(d){const n=await ask('Reprendre les travaux ?','Reprendre',{input:'Motif',danger:true,sub:'La machine repasse en « Non disponible ». Le BT reste ouvert.'});if(n&&await act('reject',[d.id,n],'Travaux repris'))redraw()},
  async ask(d){const v=await pick({title:'Quelle pièce ?',items:C.live(D.p).map(p=>({id:p.id,t:p.ref+' · '+p.name,s:'Libre : '+(C.stock(D,p.id).known?C.stock(D,p.id).qty-C.reserved(D,p.id):'à compter')}))});if(!v)return;const q=await ask('Combien ?','Demander',{input:'Quantité',num:true});if(!q)return;const miss=C.stock(D,v).qty-C.reserved(D,v)<+q;if(await act('reserve',[v,q,d.id,miss],miss?'Pièce demandée, la panne attend la pièce':'Pièce réservée'))redraw()},
  async undo(d){if(await ask('Annuler le chrono de cette machine ?','Oui, annuler',{danger:true})&&await act('undoTimer',[d.id],'Chrono annulé'))redraw()},
  async farch(d){const on=!D.f[d.id].archivedAt;if(await act('archive',[d.id,on],on?'Panne archivée':'Panne sortie des archives'))redraw()},
@@ -95,8 +94,8 @@ const ON={
 
 const SUB={
  async decl(){
-  grab();const f=form;if(!f.equipId)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);
-  const r=await act('declare',[{equipId:f.equipId,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,downSince:f.at,tid:f.tid,dev:Store.code}]);if(r)openFail(r,'Panne '+r.no+' envoyée')},
+  grab();const f=form;if(!f.equipId&&!f.equipName)return toast('Choisissez la machine',true);if(!f.type&&!f.desc.trim())return toast('Touchez ce que vous voyez, ou décrivez-le',true);if(!f.site)return toast('Choisissez le site',true);if(!f.at)return toast('Indiquez la date et l’heure de début',true);if(!f.team)return toast('Choisissez votre équipe',true);
+  const r=await act('declare',[{equipId:f.equipId,equipName:f.equipName,site:f.site,line:f.line,zone:f.zone,cable:f.cable,type:f.type,desc:f.desc,prio:PRIO_OF(f),avail:f.avail,cats:f.safe?['safe']:[],photos:f.photos,declarant:me.name,team:f.team,downSince:f.at,tid:f.tid,dev:Store.code}]);if(r)openFail(r,'BT '+r.no+' ouvert, panne envoyée')},
  async login(f){
   const login=f.login.value.trim(),pass=f.pass.value;if(Date.now()<lockT)return toast('Trop d’essais. Attendez '+Math.ceil((lockT-Date.now())/1000)+' secondes',true);if(!login||!pass)return toast('Entrez l’identifiant et le mot de passe',true);
   const b=f.querySelector('button');b.disabled=true;b.textContent='Vérification…';await new Promise(r=>setTimeout(r,30));
@@ -114,13 +113,13 @@ const SUB={
   const r=C.pwRule(f.n1.value,'');if(r)return toast(r,true);const u=C.clone(D.u[rec.uid]);if(!u||u._del)return toast('Ce compte n’existe plus',true);u.pw=C.makePw(f.n1.value);u.mustChange=false;u.active=true;
   if(!await Store.putLocal([['u',u]],u.id))return toast('Non enregistré ! Libérez de l’espace sur l’appareil',true);recov=false;await enter(u);await act('auditOnly',['Mot de passe récupéré',u.login,'']);await newCode()},
  async fail(){
-  grab();const f=form;if(!f.downSince)return toast('Indiquez depuis quand la machine est arrêtée',true);
-  if(!f.edit){const r=await act('declare',[Object.assign({},f,{dev:Store.code})]);if(r&&view.p.bt){form=null;hist=[{v:'bts',p:{},y:0}];view={v:'fbt',p:{id:r.id,k:'decl'}};render();m().scrollTop=0;toast('BT '+r.no+' créé : signez la déclaration')}else if(r)openFail(r,'Panne '+r.no+' déclarée');return}
-  const o=D.f[f.id],p={};['cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','prio','type','cats','photos'].forEach(k=>{p[k]=f[k]===undefined?'':f[k]});p.type=f.type||null;p.hints=f.hints||[];if(f.equipId)p.equipId=f.equipId;if(f.downSince!==o.downSince)p.downSince=f.downSince;
+  grab();const f=form;if(!f.downSince)return toast('Indiquez depuis quand la machine est arrêtée',true);if(!f.edit&&f.prio&&!f.site)return toast('Choisissez le site',true);if(!f.edit&&f.prio&&!f.team)return toast('Choisissez votre équipe',true);
+  if(!f.edit){const r=await act('declare',[Object.assign({},f,{dev:Store.code})]);if(r)openFail(r,'Panne '+r.no+' déclarée');return}
+  const o=D.f[f.id],p={};['team','site','line','zone','cable','cost','plant','pos','desc','declarant','responsible','target','meter','supplier','prevention','group','prio','type','cats','photos'].forEach(k=>{p[k]=f[k]===undefined?'':f[k]});p.type=f.type||null;p.hints=f.hints||[];if(f.equipId)p.equipId=f.equipId;if(f.downSince!==o.downSince)p.downSince=f.downSince;
   if(f.minOverride!==''||typeof o.minOverride==='number')p.minOverride=f.minOverride===''?null:Number(f.minOverride);if(await act('update',[f.id,p],'Panne enregistrée'))back()},
  async quick(){
   grab();const f=form;if(!f.tested)return toast('Faites le test, puis cochez « Test de fonctionnement réussi »',true);
-  const x={type:f.type,actions:f.actions,minutes:f.minutes,note:f.note,cause:f.cause,parts:f.parts,avail:f.availEnd,dev:Store.code,equipId:f.equipId,downSince:f.downSince},r=await act(f.past?'past':'finish',f.past?[x]:[f.fid,x]);if(r)openFail(r,'Enregistré. Il reste à signer la clôture du BT')},
+  const x={type:f.type,actions:f.actions,minutes:f.minutes,note:f.note,cause:f.cause,parts:f.parts,avail:f.availEnd,dev:Store.code,equipId:f.equipId,downSince:f.downSince},r=await act(f.past?'past':'finish',f.past?[x]:[f.fid,x]);if(r)openFail(r,'Enregistré. Un autre agent doit clôturer le BT')},
  async iv(){
   grab();const i=form,c=document.querySelector('canvas.sign');try{if(c&&c.used)i.signature=await Store.photoAdd(flat(c))}catch(e){return toast(e.message,true)}
   i.extCost=String(i.extCost||'').replace(',','.');if(i.extCost&&!(+i.extCost>=0))return toast('Coût externe incorrect',true);if(await act('intervention',[i.fid,i],'Intervention enregistrée'))back()},
@@ -137,7 +136,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -149,7 +148,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
-const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt'];     // jamais les comptes ni les mots de passe
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt','fcl','sheet'];     // jamais les comptes ni les mots de passe
 function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}

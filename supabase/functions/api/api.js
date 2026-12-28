@@ -91,7 +91,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     /* Clôture d'un BT : les signatures enregistrées sont relues dans la base, jamais crues sur parole. */
     const end=x.k==='f'&&old&&old.doc.status!=='done'&&d.status==='done';
     if(end){await flush();D.b={};(await q`select data::text as data from ${T.docs} where kind='b' and data->>'fid'=${x.id}`).forEach(r=>{const b=JSON.parse(r.data);D.b[b.id]=b})}
-    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:end?'Clôture refusée : il manque une signature du BT':'Droits insuffisants'});continue}
+    if(!Core.mayWrite(me,x.k,old&&old.doc,d,D)){res.push({denied:end?'Clôture refusée : un autre agent que celui qui a ouvert le BT doit signer':'Droits insuffisants'});continue}
     if(x.k==='u'){await flush();const L=await users(q);
      if(old&&old.doc.role==='admin'&&!old.doc._del&&old.doc.active!==false&&(d._del||d.role!=='admin'||d.active===false)&&!L.some(r=>r.id!==x.id&&!r.doc._del&&r.doc.role==='admin'&&r.doc.active!==false)){res.push({denied:'Il faut garder au moins un administrateur'});continue}
      if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&Core.low(r.doc.login)===Core.low(d.login))){res.push({denied:'Identifiant déjà utilisé'});continue}

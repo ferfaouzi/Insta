@@ -6,35 +6,34 @@ Tous les droits sont vérifiés sur le serveur. Tests : `tests/server.test.js`.
 |---|---|---|---|---|---|---|
 | Comptes et accès | oui | – | – | – | – | – |
 | Réglages | oui | listes | – | – | – | – |
-| Signaler une panne | oui | – | – | – | oui | – |
+| Signaler une panne | oui | oui | oui | oui | oui | oui |
 | Attribuer | oui | oui | oui | se l'attribuer | – | – |
-| Intervenir, tester, clôturer | oui | oui | oui | oui | – | – |
+| Intervenir, tester | oui | oui | oui | oui | – | – |
 | Annuler une panne | oui | oui | oui | – | son chrono | – |
 | Gérer les plans préventifs | oui | oui | oui | – | – | – |
 | Faire un contrôle préventif | oui | oui | oui | oui | – | – |
 | Analyser les causes, donner le verdict | oui | oui | oui | – | – | – |
 | Marquer faite une action corrective | oui | oui | oui | les siennes | – | – |
-| Relever un compteur | oui | oui | oui | oui | oui | – |
+| Relever un compteur | oui | oui | oui | oui | oui | oui |
 | Effacer un relevé | oui | oui | oui | les siens | les siens | – |
 | Voir le préventif | oui | oui | oui | oui | oui | – |
 | Voir coûts et prix | oui | oui | oui | – | – | oui |
 | Machines | oui | oui | oui | code QR | – | – |
 | Mouvements de stock | oui | oui | pièces utilisées | pièces utilisées | – | oui |
-| BT : déclaration signée | oui | – | – | – | oui | – |
-| BT : laisser ouvert, reprise, clôture technique | oui | oui | oui | oui | – | – |
-| BT : validation production | oui | – | – | – | oui | – |
-| BT : fiche et validation méthode | oui | oui | oui | – | – | – |
+| BT : ouvrir ; clôturer celui d'un autre agent | oui | oui | oui | oui | oui | oui |
+| BT : motif d'attente, reprise (facultatif) | oui | oui | oui | oui | – | – |
+| BT : fiche méthode (facultatif) | oui | oui | oui | – | – | – |
 | BT : consulter, imprimer | oui | oui | oui | oui | oui | oui |
 | Voir le journal | oui | oui | – | – | – | – |
 
-Le contrôleur qualité (2.8) signale une panne, remplit la fiche qualité, valide pour la qualité et consulte le reste.
+Le contrôleur qualité (2.8) ouvre un BT, clôture celui d'un autre, remplit la fiche qualité et consulte le reste.
 
 | Menace | Protection | Test |
 |---|---|---|
 | Appel sans session, faux jeton, jeton d'une session fermée | Refus 401 | oui |
 | Se donner un autre rôle, changer le mot de passe d'un autre | Refus sur le serveur | oui |
 | Effacer l'historique, clôturer sans test | Refus sur le serveur | oui |
-| Clôturer un BT sans toutes les signatures, modifier ou supprimer une fiche signée ou un BT, signer au nom d'un autre | Refus sur le serveur, administrateur compris | oui |
+| Clôturer un BT qu'on a ouvert soi-même ou sans signer, modifier ou supprimer une fiche signée ou un BT, signer au nom d'un autre | Refus sur le serveur, administrateur compris | oui |
 | Modifier ou effacer un contrôle déjà enregistré, le signer au nom d'un autre | Refus sur le serveur ; seul l'administrateur peut supprimer | oui |
 | Marquer l'action d'un autre, changer sa date ou signer à sa place | Refus sur le serveur | oui |
 | Modifier un relevé de compteur ou le signer au nom d'un autre | Refus sur le serveur | oui |
