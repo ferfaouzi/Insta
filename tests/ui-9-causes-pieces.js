@@ -1,12 +1,12 @@
 'use strict';
 /* 2.5 : import des pièces et analyse des causes, avec le vrai serveur, plusieurs rôles et un appareil hors ligne. */
-const {pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
+const {full,pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),as=path.join(root,'app/src/main/assets'),txt=p=>p.textContent('main');
 const sy=async p=>{await p.evaluate(async()=>{for(let i=0;i<100&&Store.state.busy;i++)await new Promise(r=>setTimeout(r,30));await Store.sync()});return p.evaluate(()=>Store.state.err+'|'+Store.pending().n+'|'+Store.pending().denied)};
 (async()=>{const web=fs.mkdtempSync(path.join(os.tmpdir(),'web9-'));fs.cpSync(as,web,{recursive:true});const s=await start({web});execFileSync('sh',[path.join(root,'tools/online.sh'),web,s.url]);
- const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||360,height:740}});P.push(p);return p},wide=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||360,height:740}});await full(p);P.push(p);return p},wide=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  const a=await phone();await login(a,'admin','Depart2027');await sy(a);
- await a.evaluate(async()=>{for(const r of ['tech','meth','mag'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r,active:true},'Provis2027']);const e=eqItems()[4].id,ty=cfg().faults[0];for(const d of [20,12,3]){const f=await act('declare',[{equipId:e,type:ty,prio:'B',avail:'lim',declarant:'x',downSince:Date.now()-d*C.DAY}]);window.E1=e}});ok(await sy(a)==='|0|0','comptes et trois pannes identiques envoyés');
+ await a.evaluate(async()=>{for(const r of ['tech','meth','mag'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r==='mag'?'admin':r,active:true},'Provis2027']);const e=eqItems()[4].id,ty=cfg().faults[0];for(const d of [20,12,3]){const f=await act('declare',[{equipId:e,type:ty,prio:'B',avail:'lim',declarant:'x',downSince:Date.now()-d*C.DAY}]);window.E1=e}});ok(await sy(a)==='|0|0','comptes et trois pannes identiques envoyés');
  const T={};for(const r of ['tech','meth','mag']){T[r]=await phone(r==='mag'?360:320);await login(T[r],r+'.un','Provis2027','Perso2027'+r);await sy(T[r])}const {tech:t,meth:g,mag:m}=T;
 
  /* pièces */
@@ -18,7 +18,7 @@ s.append(['Joint torique','JT-100',25,5,1.75,'A3','Fournisseur A']);s.append(['R
  await act(m,'impgo');await m.click('#dlg [data-d=y]');ok(await toast(m,/2 pièces ajoutées, 1 complétée/),'pièces enregistrées');ok(await sy(m)==='|0|0','acceptées par le serveur');await sy(a);
  ok(await a.evaluate(()=>{const g=r=>C.live(D.p).find(p=>p.ref===r),q=r=>C.stock(D,g(r).id).qty;return g('6204').price===12.9&&g('JT-100').min===5&&g('JT-100').store==='A3'&&q('JT-100')===25&&q('REF-001')===9&&g('REF-001').name!=='Autre nom'}),'références, prix, minimum et stock exacts chez l’administrateur');
  await nav(m,'parts');const [d1]=await Promise.all([m.waitForEvent('download'),act(m,'pxls')]);const E=path.join(web,'e.xlsx');await d1.saveAs(E);const n=await m.evaluate(()=>C.live(D.p).length);await act(m,'nav','[data-v=imp]');const [c2]=await Promise.all([m.waitForEvent('filechooser'),act(m,'impfile')]);await c2.setFiles(E);await m.waitForSelector('[data-act=impgo]');await m.check('[data-imp=update]');await m.check('[data-imp=stock]');ok(await K(m)==='0,0,'+n+',0','export des pièces relu sans différence ('+await K(m)+')');
- await nav(g,'parts');await act(g,'nav','[data-v=imp]');await load(g);ok(!await g.locator('[data-imp=stock]').count()&&/magasinier fera l’inventaire/.test(await txt(g)),'technicien méthode : pas de quantités, et c’est expliqué');await g.evaluate(()=>{form=null});
+ for(const p of [g,t])ok(await p.evaluate(()=>{view={v:'imp',p:{k:'p'}};form=null;render();return !document.querySelector('[data-act=impfile]')}),'import des pièces fermé aux agents');
  ok(await t.evaluate(()=>{view={v:'imp',p:{k:'p'}};form=null;render();return !document.querySelector('[data-act=impfile]')}),'maintenancier : import fermé');
 
  /* analyse de cause */
@@ -36,5 +36,5 @@ s.append(['Joint torique','JT-100',25,5,1.75,'A3','Fournisseur A']);s.append(['R
  /* un appareil resté en 2.4 : rien ne casse, puis l'analyse apparaît après la mise à jour */
  const V24='412a90d1df1327a6013c6ec15ec9e3be8a065038',online=()=>execFileSync('sh',[path.join(root,'tools/online.sh'),web,s.url]);for(const f of fs.readdirSync(web))fs.rmSync(path.join(web,f),{recursive:true});execFileSync('sh',['-c','git archive "$1" app/src/main/assets | tar -x -C "$2" --strip-components=4','x',V24,web],{cwd:root});online();
  const o=await phone();ok(await o.evaluate(()=>VERSION)==='2.4.0','appareil en 2.4.0');await login(o,'tech.un','Perso2027tech');ok(await sy(o)==='|0|0'&&await o.evaluate(()=>C.live(D.f).length>0&&!D.n),'2.4 : synchronisation normale, analyses ignorées');
- fs.cpSync(as,web,{recursive:true});online();await o.reload();await o.waitForFunction(()=>window._ready);if(await o.locator('#i_login').count())await login(o,'tech.un','Perso2027tech');await sy(o);ok(await o.evaluate(()=>VERSION==='2.11.0'&&C.live(D.n).length===1),'l’analyse déjà créée arrive après la mise à jour');
+ fs.cpSync(as,web,{recursive:true});online();await o.reload();await o.waitForFunction(()=>window._ready);if(await o.locator('#i_login').count())await login(o,'tech.un','Perso2027tech');await sy(o);ok(await o.evaluate(()=>VERSION==='2.12.0'&&C.live(D.n).length===1),'l’analyse déjà créée arrive après la mise à jour');
  ok(!s.errors.length,'aucune erreur du serveur '+s.errors);end(P);await b.close();await s.stop();fs.rmSync(web,{recursive:true})})().catch(e=>{console.error(e);process.exit(1)});

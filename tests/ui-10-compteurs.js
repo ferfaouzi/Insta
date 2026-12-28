@@ -1,10 +1,10 @@
 'use strict';
 /* 2.6 : compteurs des machines et préventif au compteur, avec le vrai serveur, trois rôles et un appareil hors ligne. */
-const {pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
+const {full,pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),as=path.join(root,'app/src/main/assets'),txt=p=>p.textContent('main');
 const sy=async p=>{await p.evaluate(async()=>{for(let i=0;i<100&&Store.state.busy;i++)await new Promise(r=>setTimeout(r,30));await Store.sync()});return p.evaluate(()=>Store.state.err+'|'+Store.pending().n+'|'+Store.pending().denied)};
 (async()=>{const web=fs.mkdtempSync(path.join(os.tmpdir(),'web10-'));fs.cpSync(as,web,{recursive:true});const s=await start({web}),online=()=>execFileSync('sh',[path.join(root,'tools/online.sh'),web,s.url]);online();
- const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||320,height:740}});P.push(p);return p},wide=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||320,height:740}});await full(p);P.push(p);return p},wide=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  const a=await phone(360);await login(a,'admin','Depart2027');await sy(a);await a.evaluate(async()=>{for(const r of ['tech','chef'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r,active:true},'Provis2027'])});
  const read=async(p,v,o)=>{await act(p,'mread');await p.fill('#i_v',v);if(o&&o.at)await p.fill('#i_at',o.at);if(o&&o.reset)await p.check('#dlg [name=reset]');await p.click('#dlg .p')};
  const past=n=>a.evaluate(n=>isoT(Date.now()-n*C.DAY),n);
@@ -33,5 +33,5 @@ const sy=async p=>{await p.evaluate(async()=>{for(let i=0;i<100&&Store.state.bus
  /* un appareil resté en 2.5 */
  const old=process.env.OLD||'3154a9fcb22587e4f87b9a510b1fd44ca9835166';for(const f of fs.readdirSync(web))fs.rmSync(path.join(web,f),{recursive:true});execFileSync('sh',['-c','git archive "$1" app/src/main/assets | tar -x -C "$2" --strip-components=4','x',old,web],{cwd:root});online();
  const v=await phone(360);await login(v,'tech.un','Perso2027tech');ok(await v.evaluate(()=>VERSION)==='2.5.0'&&await sy(v)==='|0|0'&&await v.evaluate(()=>!D.h&&C.plans(D).length===1),'2.5 : synchronisation normale, le plan reste suivi par date');await nav(v,'prev');
- fs.cpSync(as,web,{recursive:true});online();await v.reload();await v.waitForFunction(()=>window._ready);if(await v.locator('#i_login').count())await login(v,'tech.un','Perso2027tech');await sy(v);ok(await v.evaluate(()=>VERSION==='2.11.0'&&C.live(D.h).length===5&&C.plans(D)[0].m.left===500),'après la mise à jour, relevés et calcul au complet');
+ fs.cpSync(as,web,{recursive:true});online();await v.reload();await v.waitForFunction(()=>window._ready);if(await v.locator('#i_login').count())await login(v,'tech.un','Perso2027tech');await sy(v);ok(await v.evaluate(()=>VERSION==='2.12.0'&&C.live(D.h).length===5&&C.plans(D)[0].m.left===500),'après la mise à jour, relevés et calcul au complet');
  ok(!s.errors.length,'aucune erreur du serveur '+s.errors);end(P);await b.close();await s.stop();fs.rmSync(web,{recursive:true})})().catch(e=>{console.error(e);process.exit(1)});

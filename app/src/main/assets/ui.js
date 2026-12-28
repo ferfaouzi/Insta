@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.11.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.12.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -35,7 +35,7 @@ const ask=(q,yes,o)=>new Promise(ok=>{o=o||{};
  $('dlg').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const v=b.dataset.d==='y'?(o.input?$('dq').value.trim():true):null;if(v===''){toast(o.input+' : à remplir',true);return}dlgBack=null;closeDlg();ok(v)}});
 /* Choix dans une liste avec recherche : équipement, pièce, type de panne, personne… */
 const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
- openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
+ openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add||o.search?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
  const L=$('dlg').querySelector('.ls'),val=()=>$('ps')?$('ps').value.trim():'';
  const draw=()=>{const q=C.norm(val()),w=q.split(/\s+/),R=items.filter(x=>{const s=C.norm(x.t+' '+(x.s||''));return w.every(y=>s.indexOf(y)>=0)});
   const N=o.add&&val()&&!items.some(x=>C.norm(x.t)===q)?'<button type="button" data-new>'+h(o.add)+' « '+h(val())+' »</button>':'';
@@ -46,7 +46,7 @@ const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
   if('new' in b.dataset){const v=val().slice(0,120);if(!o.multi)return end({add:v});items=[{id:'+'+v,t:v}].concat(items);sel.add('+'+v);$('ps').value='';return draw()}
   if(!o.multi)return end(b.dataset.id);sel.has(b.dataset.id)?sel.delete(b.dataset.id):sel.add(b.dataset.id);const y=L.scrollTop;draw();L.scrollTop=y}});
 /* Exécute une opération métier et l'enregistre. Rend null si elle est refusée. */
-async function act(name,args,msg){if(busy)return null;busy=true;
+async function act(name,args,msg){if(me&&me.sim){toast(SIMNO,true);return null}if(busy)return null;busy=true;
  try{const r=await Store.run(me,name,args);if(D.u[me.id]){me=D.u[me.id];Store.user=me}if(msg)toast(msg);return r||true}
  catch(e){toast(e instanceof C.Err?e.message:'Erreur inattendue : '+e.message,true);if(!(e instanceof C.Err))console.error(e);return null}
  finally{busy=false}}
@@ -55,7 +55,7 @@ async function act(name,args,msg){if(busy)return null;busy=true;
 const TITLES={home:'Accueil',decl:'Ouvrir un BT',find:'Recherche',fails:'Pannes',fail:'Panne',ffail:'Déclaration détaillée',quick:'Fin de la panne',iv:'Intervention',equips:'Équipements',equip:'Équipement',fequip:'Fiche équipement',parts:'Pièces de rechange',part:'Pièce',fpart:'Fiche pièce',stats:'Statistiques',ai:'Assistant',more:'Plus',users:'Utilisateurs',fuser:'Compte',settings:'Réglages',lists:'Listes',audit:'Journal des opérations',backup:'Sauvegarde',sync:'Synchronisation',conf:'Conflits à trancher',help:'Aide',pw:'Mot de passe',prev:'Préventif',plan:'Plan préventif',fplan:'Plan préventif',dorun:'Faire le contrôle',run:'Préventif réalisé'};
 const FORMS=['decl','ffail','quick','iv','fequip','fpart','fuser','pw','fplan','dorun'];
 const NAV=[['home','Accueil','home'],['fails','Pannes','list'],['sheet','Signaler','plus','plus'],['prev','Préventif','cal'],['equips','Machines','mach'],['more','Plus','more','more']];
-const BIG=[['prev','Préventif','cal','stats'],['parts','Pièces','part'],['stats','Statistiques','stat','stats'],['ai','Assistant','ai','ai'],['users','Utilisateurs','users','users'],['audit','Journal','log','audit'],['lists','Listes','lists','lists'],['sync','Synchronisation','sync'],['backup','Sauvegarde','save','backup'],['settings','Réglages','set'],['help','Aide','help']];
+const BIG=[['prev','Préventif','cal','stats'],['parts','Pièces','part'],['stats','Statistiques','stat','stats'],['ai','Assistant','ai','ai'],['users','Utilisateurs','users','users'],['audit','Journal','log','audit'],['lists','Données','lists','lists'],['sync','Synchronisation','sync'],['backup','Sauvegarde','save','backup'],['settings','Réglages','set'],['help','Aide','help']];
 const allowed=x=>!x[3]||can(x[3]);
 /* Dans la barre du bas, le préventif prend la place de « Signaler » pour ceux qui réparent : ils signalent depuis l'accueil. */
 const fixer=()=>can('work')&&!can('users');
@@ -65,11 +65,12 @@ function go(v,p){if(FORMS.indexOf(view.v)<0)hist.push({v:view.v,p:view.p,y:m()?m
 function back(){form=null;const x=hist.pop();view=x||{v:'home',p:{}};render();if(m()&&x)m().scrollTop=x.y}
 const leave=async()=>!(form&&form.dirty)||!!(await ask('Quitter sans enregistrer ?','Quitter',{danger:true}));
 window.onBack=()=>{if(!$('scan').hidden){closeScan();return true}if(!$('dlg').hidden){closeDlg();return true}if(!me)return false;
- if(form&&form.dirty){leave().then(y=>{if(y)back()});return true}if(hist.length||view.v!=='home'){back();return true}return false};
+ if(form&&form.dirty){leave().then(y=>{if(y)back()});return true}if(hist.length||(agentOn()?view.v!==agHome().v:view.v!=='home')){back();return true}return false};
 function render(){
  $('tip').hidden=true;const app=$('app');
  if(!me){app.className='';app.innerHTML=vLogin();return}
  if(me.mustChange){app.className='';app.innerHTML=vPw(true);return}
+ if(agentOn())return agRender();if(AGV.indexOf(view.v)>=0&&['sheet','bt','pw'].indexOf(view.v)<0)view={v:'home',p:{}};
  const cur=TAB[view.v]||view.v,root=['home','fails','equips','more'].indexOf(view.v)>=0,y=m()?m().scrollTop:0,P=Store.pending();
  const b=(x,c)=>'<button type="button" class="'+(c||'')+'" data-act="nav" data-v="'+x[0]+'" aria-current="'+(cur===x[0]||(x[0]==='more'&&!NAV.filter(inNav).some(n=>n[0]===cur)))+'">'+ic(x[2])+'<span>'+x[1]+'</span></button>';
  view.t='';const body=C.cached(D,()=>VIEWS[view.v](view.p));app.className='in';

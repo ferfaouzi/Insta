@@ -4,7 +4,7 @@ const RAW = 'https://raw.githubusercontent.com/ferfaouzi/insta/__COMMIT__/';
 const API = '__API__', FN = '__FN__', TEST = FN !== '/functions/v1';
 const VERSION = '__COMMIT__'.slice(0, 12);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', png: 'image/png', webmanifest: 'application/manifest+json; charset=utf-8' };
-const APP = ['index.html', 'boot.js', 'bt.js', 'feuille.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'notif.js', 'prev.js', 'rca.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
+const APP = ['index.html', 'boot.js', 'bt.js', 'feuille.js', 'agent.js', 'admin.js', 'app.js', 'camera.js', 'core.js', 'export.js', 'files.js', 'import.js', 'notif.js', 'prev.js', 'rca.js', 'store.js', 'style.css', 'ui.js', 'views.js', 'zxing.js', 'zxing-LICENSE.txt', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'fonts/LICENSE.txt'];
 const WEB = ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const FIXED = {
   'config.js': 'window.CONFIG={server:"' + API + FN + '",region:"eu-west-1"' + (TEST ? ',test:true' : '') + '};',
@@ -19,7 +19,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.registration.unregister();
   for (const c of L) c.navigate(c.url).catch(() => {});
 })()));`;
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' " + API + "; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' " + API + ' ' + API.replace('https', 'wss') + "; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
 const plain = (t, status) => new Response(t, { status, headers: { 'Content-Type': TYPES.txt, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 export default {
   async fetch(req) {
@@ -38,7 +38,7 @@ export default {
     const r = await fetch(RAW + (web ? 'web/' : 'app/src/main/assets/') + p, { cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 86400, '400-599': 0 } } });
     if (!r.ok) return plain('Page momentanément indisponible, réessayez.', 502);
     if (p !== 'index.html' && p !== 'sw.js') return new Response(r.body, { headers: h });
-    const t = await r.text(), n = p === 'sw.js' ? t.replace('__VERSION__', VERSION) : t.replace('connect-src *', "connect-src 'self' data: blob: " + API);
+    const t = await r.text(), n = p === 'sw.js' ? t.replace('__VERSION__', VERSION) : t.replace('connect-src *', "connect-src 'self' data: blob: " + API + ' ' + API.replace('https', 'wss'));
     if (n === t) return plain('Erreur de préparation', 500);
     return new Response(n, { headers: h });
   },

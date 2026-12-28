@@ -2,8 +2,8 @@
 /* Réactions aux boutons et aux formulaires, session, démarrage. Règles métier : core.js. Stockage : store.js. */
 let tries=0,lockT=0;
 const saveSession=u=>Store.setMeta('session',JSON.stringify({id:u.id,until:Date.now()+(cfg().sessionHours||12)*36e5,h:C.sha256(u.pw?u.pw.hash:'')}));
-async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
-async function logout(){const id=me&&me.id;NOTIF.stop();Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
+async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();if(agentOn()){view=agHome();if(draft&&draft.view.v==='sheet'&&(draft.view.p.id?D.f[draft.view.p.id]&&C.isOpen(D.f[draft.view.p.id]):can('create'))){view=draft.view;form=draft.form;form.dirty=true;draftOn=true;setTimeout(()=>toast('Votre saisie a été retrouvée'),300)}}render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
+async function logout(){const id=me&&me.id;if(me&&me.sim)return ON.simoff();NOTIF.stop();Store.undirect();Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
 async function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=C.rnd(12).map(x=>A[x%32]).join(''),o=C.makePw(c);o.uid=me.id;await Store.setMeta('recover',JSON.stringify(o));recAvail=true;setTimeout(()=>openDlg('<h2>Notez votre code de secours</h2><p class="mt">Il permet de retrouver l’accès si vous oubliez le mot de passe. Il ne sera plus affiché.</p><p class="mt" style="text-align:center;font-size:24px;font-weight:700" id="rcode">'+c.replace(/(.{4})(?=.)/g,'$1-')+'</p><button type="button" class="b p w mt" data-act="dlgx">Je l’ai noté</button>'),50)}
 const allActs=()=>{const A=[];cfg().actions.concat(cfg().hints,form&&form.actions||[]).forEach(a=>{if(!A.some(b=>b.fr===a.fr))A.push(a)});return A};
 const addPhoto=async(k,u)=>{const id=await Store.photoAdd(u);form[k]=view.v==='fequip'||view.v==='fpart'?[id]:(form[k]||[]).concat([id]);redraw()};
@@ -26,7 +26,7 @@ const ON={
  drill(d){const q=JSON.parse(d.q);if(view.v==='stats'){const s=statQ();['from','to','plant','equipId','tech'].forEach(k=>{if(s[k]&&!q[k])q[k]=s[k]});q.archive='all'}Q=q;go('fails')},
  fail(d){go('fail',{id:d.id})},equip(d){go('equip',{id:d.id})},part(d){go('part',{id:d.id})},fedit(d){go('ffail',{id:d.id})},fequip(d){go('fequip',{id:d.id})},fpart(d){go('fpart',{id:d.id})},fuser(d){go('fuser',{id:d.id})},quick(d){go('quick',{id:d.id})},past(){go('quick')},iv(d){go('iv',{fid:d.fid,id:d.id})},
  /* listes et filtres */
- qs(d){Q.status=d.val;shown=40;redraw()},ftog(){view.p.open=!view.p.open;redraw()},fclr(){Q={status:Q.status};redraw()},sort(d){sort=sort.k===d.k?{k:d.k,d:-sort.d}:{k:d.k,d:d.k==='date'||d.k==='dn'?-1:1};redraw()},days(d){SQ.days=+d.d;redraw()},plow(d){view.p.low=d.v;redraw()},lk(d){view.p.k=d.k;view.p.sub='';redraw()},subs(d){view.p.sub=d.k;redraw()},async subrm(d){const L=C.clone(cfg().faults),x=L.find(a=>a.fr===d.k);if(!x||!await ask('Retirer « '+x.sub[+d.i]+' » ?','Retirer',{danger:true}))return;x.sub.splice(+d.i,1);if(await act('settings',[{faults:L}],'Retiré'))redraw()},
+ qs(d){Q.status=d.val;shown=40;redraw()},ftog(){view.p.open=!view.p.open;redraw()},fclr(){Q={status:Q.status};redraw()},sort(d){sort=sort.k===d.k?{k:d.k,d:-sort.d}:{k:d.k,d:d.k==='date'||d.k==='dn'?-1:1};redraw()},days(d){SQ.days=+d.d;redraw()},plow(d){view.p.low=d.v;redraw()},lk(d){view.p.k=d.k;view.p.sub='';view.p.text='';redraw()},subs(d){view.p.sub=d.k;redraw()},async subrm(d){const L=C.clone(cfg().faults),x=L.find(a=>a.fr===d.k);if(!x||!await ask('Retirer « '+x.sub[+d.i]+' » ?','Retirer',{danger:true}))return;x.sub.splice(+d.i,1);if(await act('settings',[{faults:L}],'Retiré'))redraw()},
  /* champs de formulaire */
  seg(d){if(d.k==='theme'){setTheme(d.val);return redraw()}keep();form[d.k]=d.val;redraw()},
  cat(d){keep();const i=form.cats.indexOf(d.k);i<0?form.cats.push(d.k):form.cats.splice(i,1);if(form.cats.length>1)form.cats=form.cats.filter(c=>c!=='unk');redraw()},
@@ -78,7 +78,7 @@ const ON={
  async resv(d){const q=await ask('Combien de pièces réserver ?','Réserver',{input:'Quantité',num:true});if(q&&await act('reserve',[d.id,q,''],'Pièce réservée'))redraw()},
  async rel(d){if(await ask('Annuler cette réservation ?','Oui, annuler',{danger:true})&&await act('release',[d.id],'Réservation annulée'))redraw()},
  async mv(d){const T={in:['Entrée en stock','Quantité reçue'],out:['Sortie de stock','Quantité sortie'],count:['Inventaire','Quantité comptée']}[d.t],v=await new Promise(ok=>{openDlg('<form id="mvf"><h2>'+T[0]+'</h2>'+tin(T[1],'q','','type="number" min="0" inputmode="numeric" autofocus')+tin('Motif'+(d.t==='out'?'':opt),'w','')+'<div class="row">'+btn('dlgx','Retour')+'<button class="b p">Enregistrer</button></div></form>','',()=>ok(null));$('mvf').onsubmit=e=>{e.preventDefault();const r=[e.target.q.value,e.target.w.value];dlgBack=null;closeDlg();ok(r)}});if(v&&await act('move',[d.id,d.t,v[0],v[1]],'Stock mis à jour'))redraw()},
- async lrm(d){const L=C.clone(d.k==='sites'?C.sites(D):cfg()[d.k]),x=L[+d.i];if(!await ask('Retirer « '+(x.fr||x)+' » de la liste ?','Retirer',{danger:true}))return;L.splice(+d.i,1);const o={};o[d.k]=L;if(await act('settings',[o],'Retiré'))redraw()},
+ async lrm(d){const L=C.clone(C.listAll(D,d.k)),x=L[+d.i];if(L.length<2&&(d.k==='sites'||d.k==='teams'))return toast('Gardez au moins une valeur',true);if(!await ask('Supprimer « '+(x.fr||x)+' » de la liste ?','Supprimer',{danger:true,sub:'Les anciens BT gardent cette valeur. « Désactiver » permet de la remettre plus tard.'}))return;L.splice(+d.i,1);const o={};o[d.k]=L;if(await act('settings',[o],'Retiré'))redraw()},
  async nosample(){if(await ask('Supprimer les pannes d’exemple ?','Supprimer',{danger:true,sub:'Celles où vous avez déjà ajouté une intervention sont gardées.'})&&await act('dropSamples',[],'Pannes d’exemple supprimées'))redraw()},
  /* assistant */
  aion(){view.p.ai=1;redraw()},async sug(d){if(await act('suggestion',[d.id,{key:d.key,kind:d.kind,text:d.x},!!d.ok],d.ok?'Suggestion retenue':'Suggestion écartée'))redraw()},aiq(d){view.p={equipId:d.e,type:d.x,text:'',res:1};redraw();m().scrollTop=0},
@@ -125,12 +125,12 @@ const SUB={
   i.extCost=String(i.extCost||'').replace(',','.');if(i.extCost&&!(+i.extCost>=0))return toast('Coût externe incorrect',true);if(await act('intervention',[i.fid,i],'Intervention enregistrée'))back()},
  async equip(){grab();form.photo=(form.photos||[])[0]||'';if(await act('equip',[form],'Équipement enregistré'))back()},
  async part(){grab();form.photo=(form.photos||[])[0]||'';if(await act('part',[form],'Pièce enregistrée'))back()},
- async user(){grab();if(await act('user',[form,form.pass],'Compte enregistré'))back()},
+ async user(){grab();const x=Object.assign({},form),px={};C.RIGHTS.forEach(q=>{const v=x['x_'+q[0]];if(v==='1'||v==='0')px[q[0]]=v==='1';delete x['x_'+q[0]]});x.px=px;if(!x.login&&x.email)x.login=C.low(x.email).split('@')[0].replace(/[^a-z0-9._-]/g,'').slice(0,30);if(await act('user',[x,x.pass],'Compte enregistré'))back()},
  async comment(f){if(await act('comment',[f.dataset.id,f.text.value],'Commentaire ajouté'))redraw()},
  ai(f){const t=f.text.value.trim();if(!t&&!view.p.equipId)return toast('Choisissez une machine ou décrivez le problème',true);view.p.text=t;view.p.type='';view.p.res=1;redraw()},
  async prios(f){const p={},r={};['A','B','C','D'].forEach(k=>{p[k]={t:f['t'+k].value.trim(),c:f['c'+k].value};if(k==='D')p[k].on=f.onD.checked});['no','lim','ok'].forEach(k=>{r[k]=f['r_'+k].value});if(await act('settings',[{prios:p,prioRule:r}],'Enregistré'))redraw()},
  async subadd(f){const v=f.v.value.split('>').map(s=>s.trim()).filter(Boolean).slice(0,5).join(' > ').slice(0,200),L=C.clone(cfg().faults),i=L.findIndex(a=>(a.fr||a)===f.dataset.k);if(!v)return toast('Écrivez d’abord le nom',true);if(i<0)return;if(typeof L[i]==='string')L[i]={fr:L[i],de:''};const x=L[i];x.sub=x.sub||[];if(x.sub.some(a=>C.low(a)===C.low(v)))return toast('Déjà dans la liste',true);x.sub.push(v);if(await act('settings',[{faults:L}],'Ajouté'))redraw()},
- async listadd(f){const k=f.dataset.k,v=f.fr.value.trim(),L=C.clone(k==='sites'?C.sites(D):cfg()[k]||[]);if(!v)return toast('Écrivez d’abord le nom',true);if(L.some(x=>C.low(x.fr||x)===C.low(v)))return toast('Déjà dans la liste',true);L.push(f.de?{fr:v,de:f.de.value.trim()}:v);const o={};o[k]=L;if(await act('settings',[o],'Ajouté'))redraw()},
+ async listadd(f){const k=f.dataset.k,v=f.fr.value.trim(),L=C.clone(C.listAll(D,k));if(!v)return toast('Écrivez d’abord le nom',true);if(L.some(x=>C.low(x.fr||x)===C.low(v)))return toast('Déjà dans la liste',true);L.push(f.de?{fr:v,de:f.de.value.trim()}:v);const o={};o[k]=L;if(f.up&&f.up.value){o.up=Object.assign({},cfg().up);o.up[k]=Object.assign({},o.up[k]);o.up[k][v]=f.up.value}if(await act('settings',[o],'Ajouté'))redraw()},
  async settings(f){
   const n=k=>Number(String(f[k].value).replace(',','.')),o={brand:f.brand.value.trim()||'PANNES INDUSTRY 2027',company:f.company.value.trim(),currency:f.currency.value.trim()||'TND',laborRate:n('laborRate'),nextNo:n('nextNo'),openHours:n('openHours'),repeatN:n('repeatN'),repeatDays:n('repeatDays'),sessionHours:n('sessionHours'),btCode:f.btCode.value.trim().toUpperCase()||'MNT-FR'};
   if(!/^[A-Z0-9][A-Z0-9-]{1,14}$/.test(o.btCode))return toast('Préfixe des formulaires : lettres, chiffres et tirets seulement',true);if(!(o.laborRate>=0))return toast('Coût horaire incorrect',true);if(!(o.openHours>=1&&o.openHours<=24))return toast('Heures de production : entre 1 et 24',true);if(!(o.repeatN>=2&&o.repeatDays>=1&&o.sessionHours>=1&&o.nextNo>=1&&o.nextNo===Math.floor(o.nextNo)))return toast('Une valeur est incorrecte',true);
@@ -138,7 +138,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on,AGENT.on,ADMIN.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub,ADMIN.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -151,7 +151,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
 const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt','fcl','sheet'];     // jamais les comptes ni les mots de passe
-function saveDraft(){if(!form||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
+function saveDraft(){if(!form||me.sim||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}
 
@@ -179,11 +179,11 @@ Store.onGone=async()=>{if(!me)return;await logout();toast('Ce compte a été dé
 window.addEventListener('online',()=>Store.kick());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(scan&&scan.stream)closeScan()}else{checkSession();if(Store.server&&me)Store.sync()}});
 /* Des fiches sont arrivées du serveur : on ne redessine pas pendant une saisie. */
-Store.onChange=()=>{if(!me)return;const u=D.u[me.id];if(u&&!u._del){me=u;Store.user=u}if(form||!$('dlg').hidden||!$('scan').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;redraw()};
+Store.onChange=()=>{if(!me)return;const u=D.u[me.id];if(u&&!u._del){if(!me.sim)me=u;Store.user=u}if(agentOn()&&!me.sim){if(Store.pending().denied){denied().then(()=>{if(!form&&$('dlg').hidden)redraw()});return}if(agMoved())return;agRefresh()}if(form||!$('dlg').hidden||!$('scan').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;redraw()};
 Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0])+(L.length>1?' et '+(L.length-1)+' de plus':''),true)};
 (async()=>{
  try{
-  const n=await Store.init();theme=await Store.meta('theme')||'auto';paint();lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
+  const n=await Store.init();theme=await Store.meta('theme')||'auto';paint();{const z=await Store.meta('zoom');zm=/^[\d.]+$/.test(z)?Math.max(.3,Math.min(2.5,+z)):['lect','larg','page'].indexOf(z)>=0?z:''}lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
   if(CONFIG.test)document.body.classList.add('essai');
   if(!n&&!Store.server&&CONFIG.server){Store.server=CONFIG.server;await Store.setMeta('server',CONFIG.server);await Store.setMeta('cursor','0')}
   if(!N&&/^http/.test(location.protocol)&&!Store.server){try{const r=await Store.http('/api/health',{url:location.origin,timeout:5000});if(r.app==='insta'){Store.server=location.origin;await Store.setMeta('server',location.origin);await Store.setMeta('cursor','0')}}catch(e){}}
@@ -192,7 +192,7 @@ Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0
    const v1=N?N.loadV1():localStorage.getItem('db');
    if(v1)try{const r=C.importV1(D,JSON.parse(v1));if(!await Store.putLocal(r.puts,'u-admin'))throw new Error('disque plein');setTimeout(()=>toast('Données de Pannes 1.x reprises : '+pl(r.log,'panne')+(r.timers?', '+pl(r.timers,'chrono en cours','chronos en cours'):'')),400)}
    catch(e){console.error(e);setTimeout(()=>toast('Les données de Pannes 1.x n’ont pas pu être lues. Elles restent intactes sur le téléphone.',true),400)}}
-  let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=s&&D.u[s.id];window._ready=true;
+  let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=s&&D.u[s.id];window._ready=true;const gu=/id_token=|error=/.test(location.hash)?await GOOGLE.back():null;if(gu){await enter(gu);window.onNative();pwa();return}GOOGLE.check();
   if(u&&!u._del&&u.active!==false&&s.until>Date.now()&&u.pw&&s.h===C.sha256(u.pw.hash))await enter(u,true);else render();window.onNative();pwa()
  }catch(e){console.error(e);$('app').innerHTML='<div class="lgn"><h2>L’application ne peut pas lire ses données</h2><p class="mt">Rien n’a été modifié. Redémarrez l’appareil et vérifiez qu’il reste de l’espace. Détail : '+h(e.message)+'</p></div>'}
 })();

@@ -5,6 +5,8 @@ const ok=(c,t)=>{n++;if(!c)bad++;console.log((c?'ok   ':'ÉCHEC ')+t)};
 async function open(b,o={}){const c=await b.newContext({viewport:o.size||{width:393,height:851},acceptDownloads:true,colorScheme:o.dark?'dark':'light',hasTouch:!!o.touch});const p=await c.newPage();p.setDefaultTimeout(6000);p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_/.test(m.text()))p.errs.push(m.text())});
  if(o.init)await p.addInitScript(o.init,o.arg);await p.goto(o.url||PAGE);await p.waitForFunction(()=>window._ready);return p}
 async function login(p,l='admin',w='Insta2027!',nw='Atelier2027'){await p.fill('#i_login',l);await p.fill('#i_pass',w);await p.click('form button');await p.waitForFunction(()=>document.querySelector('#i_n1')||document.querySelector('nav'));if(await p.locator('#i_n1').count()){await p.fill('#i_n1',nw);await p.fill('#i_n2',nw);await p.click('form button');await p.waitForSelector('nav');await p.waitForTimeout(150);if(await p.locator('#rcode').count()){p.code=await p.textContent('#rcode');await p.click('#dlg button')}}}
+/* Montre l'interface complète aussi aux autres rôles : les écrans de l'administrateur restent ainsi vérifiés avec des droits différents. L'interface réelle des agents est dans ui-13 et ui-15. */
+const full=p=>p.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{window.agentOn=()=>false})).then(()=>p.evaluate(()=>{window.agentOn=()=>false}));
 const act=(p,a,x='')=>p.click('[data-act="'+a+'"]'+x+':visible');
 const pick=async(p,t)=>{if(await p.locator('#ps').count())await p.fill('#ps',t);await p.locator('#dlg .ls button',{hasText:t}).first().click()};
 const nav=(p,v)=>p.evaluate(x=>ON.nav({v:x}),v).then(()=>p.waitForTimeout(60));
@@ -16,4 +18,4 @@ const team=(p,t)=>act(p,'seg','[data-k=team][data-val='+t+']');
 const site=(p,n)=>act(p,'seg','[data-k=site][data-val="Site '+n+'"]');
 const shut=async(p,t,report)=>{await act(p,'fcl');if(!await p.inputValue('#i_start'))await p.fill('#i_start',await p.evaluate(()=>isoT(D.f[view.p.id].downSince)));if(await p.locator('[data-k=site]').count())await site(p,1);await p.fill('#i_report',report||'réglé');await team(p,t);await sign(p);await p.click('main form .stick button')};
 const end=(p)=>{p.forEach(x=>ok(!x.errs.length,'aucune erreur JavaScript'+(x.errs.length?' : '+x.errs.join(' | '):'')));console.log(n-bad+'/'+n+' réussis');process.exitCode=bad?1:0};
-module.exports={pw,ok,open,login,act,pick,nav,toast,sign,team,site,shut,end,PAGE};
+module.exports={full,pw,ok,open,login,act,pick,nav,toast,sign,team,site,shut,end,PAGE};
