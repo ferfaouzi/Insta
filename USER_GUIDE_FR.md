@@ -18,9 +18,9 @@ Chaque agent reçoit de l'administrateur un identifiant et un mot de passe provi
 
 Tout compte qui n'est pas administrateur voit seulement la feuille du bon de travail.
 
-- **Nouveau BT** : la copie rose. Touchez les cases, signez, puis « Déclarer la panne ».
+- **Nouveau BT** : la feuille vide, partie rose. Touchez les cases, signez, puis « Déclarer la panne ».
 - **Mes BT** : l'état de vos BT, le PDF, et « Annuler mon BT » tant que personne ne l'a pris en charge.
-- **À traiter** : les copies jaunes. « Prendre en charge », puis touchez les cases. « Enregistrer » garde la ligne en cours, « Reste ouvert » passe la suite à un autre agent, « Clôturer » termine.
+- **À traiter** : les BT à clôturer. « Prendre en charge », puis touchez les cases de la partie jaune. « Enregistrer » garde la ligne en cours, « Reste ouvert » passe la suite à un autre agent, « Clôturer » termine.
 - **Lecture, Largeur, Page, −, +** : taille de la feuille. Deux doigts pour agrandir.
 - En haut : « En direct », « Connecté », « Hors ligne » ou le nombre d'envois en attente.
 
@@ -132,6 +132,6 @@ Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
 Sans clôture par un autre agent, le BT reste ouvert. Celui qui a ouvert ne peut pas clôturer. Un BT ne se supprime pas.
 
-Chaque BT a trois copies avec le même numéro : **rose** pour celui qui déclare, **jaune** pour celui qui clôture, **blanche** pour l'originale. Si le travail n'est pas fini à la fin du poste, touchez « Ajouter une intervention » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF des 3 copies » donne trois pages à imprimer, « PDF de cette copie » une seule. Dans le carnet, les deux listes filtrent par copie (la vôtre) et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
+Chaque BT est une seule feuille : la partie **rose** pour celui qui déclare, la partie **jaune** pour celui qui intervient et clôture. Chacun signe dans sa partie. Si le travail n'est pas fini à la fin du poste, touchez « Ajouter une intervention » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF du BT » donne la feuille à imprimer. Dans le carnet, les listes filtrent par agent (ouverts ou clôturés par vous), par site et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
 
 L'administrateur règle l'entreprise et le préfixe des formulaires dans « Réglages », et les matricules dans « Utilisateurs ».

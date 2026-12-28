@@ -1,6 +1,6 @@
 'use strict';
 /* Espace agent : la feuille du bon de travail, et rien d'autre. Tout compte qui n'est pas administrateur arrive ici.
-   Déclarant : feuille rose vide. Intervenant : feuilles jaunes à traiter. Les droits sont dans core.js et vérifiés par le serveur. */
+   Une seule feuille par BT : la partie rose pour celui qui déclare, la partie jaune pour celui qui clôture. Les droits sont dans core.js et vérifiés par le serveur. */
 const SIMNO='Prévisualisation : rien n’est enregistré';
 function agentOn(){return !!me&&me.role!=='admin'}
 const AGV=['sheet','bt','todo','mes','moi','pw'];
@@ -11,7 +11,6 @@ const agGuard=()=>{if(AGV.indexOf(view.v)>=0&&!(view.v==='sheet'&&!view.p.id&&!c
 /* BT à traiter : les miens d'abord, puis la priorité, puis le plus ancien. */
 const todoList=()=>C.live(D.f).filter(f=>C.isOpen(f)&&!f.sample&&C.sees(me,f)&&(can('work')||C.mayClose(me,f))).sort((a,b)=>(b.agent===me.name)-(a.agent===me.name)||(a.prio<b.prio?-1:a.prio>b.prio?1:0)||a.downSince-b.downSince);
 const mineOf=f=>f.declarantId===me.id||f.agent===me.name||C.ivOf(D,f.id).some(i=>i.tech===me.name)||(C.btClose(D,f)||{}).byId===me.id;
-const agCopy=f=>f.declarantId===me.id?'r':'j';
 const agConn=()=>{const s=Store.state,P=Store.pending();return !Store.server?['','Cet appareil seul']:s.err?['e','Hors ligne']:P.n?['w',P.n+' à envoyer']:Store.direct.on?['','En direct']:['','Connecté']};
 const agBar=()=>{const n=works()?todoList().length:0,b=(v,t,i,on,x)=>'<button type="button" data-act="'+(v==='rafr'?'rafr':'nav')+'" data-v="'+v+'" aria-current="'+!!on+'"'+(x||'')+'>'+ic(i)+'<span>'+t+'</span></button>';
  return (can('create')?b('sheet','Nouveau BT','plus',view.v==='sheet'&&!view.p.id):'')+b('mes','Mes BT','list',view.v==='mes')+(works()?b('todo','À traiter'+(n?' ('+n+')':''),'edit',view.v==='todo'||(view.v==='sheet'&&!!view.p.id)):'')+b('rafr','Actualiser','sync')+b('moi','Profil','users',view.v==='moi'||view.v==='pw')};
@@ -25,25 +24,25 @@ function agRefresh(){const n=document.querySelector('#app.ag nav'),s=document.qu
 const agState=f=>{const t=C.times(D,f);return '<div class="ags">'+btStat(f)+plate(f.prio)+'<span>'+(f.status==='cancelled'&&f.cancel?'Le '+dt(f.cancel.at)+', par '+h(f.cancel.by)+'. Motif : '+h(f.cancel.why+(f.cancel.note?', '+f.cancel.note:'')):f.agent&&C.isOpen(f)?'Par '+h(f.agent)+(f.recv?', le '+dt(f.recv.at):''):f.left&&C.isOpen(f)?'Laissé par '+h(f.left.by)+', le '+dt(f.left.at):f.status==='done'?'Le '+dt(f.closedAt)+(t.work!==null?', '+dur(t.work)+' d’intervention':''):'Ouvert le '+dt(f.createdAt)+' par '+h(f.declarant))+'</span></div>'};
 const unsent=f=>Store.server&&(Store.M['f:'+f.id]||{}).rev===0&&!!(Store.M['f:'+f.id]||{}).dirty;
 const agNo=f=>unsent(f)?'<p class="al i">Numéro provisoire '+h(f.no)+'. Le serveur donne le numéro définitif dès que le réseau revient.</p>':'';
-const agPdf=(f,k)=>can('pdf')?btn('btpdf','Télécharger le BT','s t','pdf',{id:f.id,n:0,k}):'';
+const agPdf=f=>can('pdf')?btn('btpdf','Télécharger le BT','s t','pdf',{id:f.id,n:0}):'';
 /* Commandes au-dessus de la feuille en cours de saisie. */
 const agTop=f=>f?agState(f)+(can('work')&&C.isOpen(f)&&!f.agent?'<div class="mt">'+btn('prendre','Prendre en charge','p w','',{id:f.id})+'</div>':''):'';
-/* Commandes sous la feuille jaune. */
+/* Commandes sous la feuille. */
 function agWork(f){const w=can('work'),end=C.mayClose(me,f),other=w&&f.agent&&f.agent!==me.name;if(!w&&!end)return '<p class="al i mt">Un autre agent doit clôturer ce BT.</p>';
- return (other?'<p class="al i mt">Pris en charge par '+h(f.agent)+'. Vous pouvez ajouter votre intervention.</p>':'')+'<div class="g2 mt">'+(w?btn('enreg','Enregistrer','p','save'):'')+btn('reste','Reste ouvert','','timer')+'</div>'+(end?'<div class="stick"><button class="b g w big1">Clôturer</button></div>':'<p class="al i mt">Vous avez ouvert ce BT : un autre agent doit le clôturer.</p>')+'<div class="wrap mt">'+agPdf(f,'j')+'</div>'}
-const agList=(L,t)=>L.slice(0,shown).map(f=>'<button type="button" class="it cl-'+agCopy(f)+'" data-act="bt" data-id="'+h(f.id)+'">'+plate(f.prio)+'<span class="bd"><span class="t">BT '+h(f.no)+'</span><span class="dl">'+h(eqOf(f))+'</span><span class="dl">'+h(typeOf(f))+'</span><span class="m">'+h([f.site,f.line&&'ligne '+f.line,f.zone].filter(Boolean).join(' · '))+'</span><span class="m">'+dt(f.downSince)+' · '+h(f.declarant)+'</span><span class="f">'+btStat(f)+'</span></span></button>').join('')+(L.length>shown?btn('more','Afficher plus','w mt t'):'')||gone(t);
+ return (other?'<p class="al i mt">Pris en charge par '+h(f.agent)+'. Vous pouvez ajouter votre intervention.</p>':'')+'<div class="g2 mt">'+(w?btn('enreg','Enregistrer','p','save'):'')+btn('reste','Reste ouvert','','timer')+'</div>'+(end?'<div class="stick"><button class="b g w big1">Clôturer</button></div>':'<p class="al i mt">Vous avez ouvert ce BT : un autre agent doit le clôturer.</p>')+'<div class="wrap mt">'+agPdf(f)+'</div>'}
+const agList=(L,t)=>L.slice(0,shown).map(f=>'<button type="button" class="it" data-act="bt" data-id="'+h(f.id)+'">'+plate(f.prio)+'<span class="bd"><span class="t">BT '+h(f.no)+'</span><span class="dl">'+h(eqOf(f))+'</span><span class="dl">'+h(typeOf(f))+'</span><span class="m">'+h([f.site,f.line&&'ligne '+f.line,f.zone].filter(Boolean).join(' · '))+'</span><span class="m">'+dt(f.downSince)+' · '+h(f.declarant)+'</span><span class="f">'+btStat(f)+'</span></span></button>').join('')+(L.length>shown?btn('more','Afficher plus','w mt t'):'')||gone(t);
 /* Actions possibles sur son propre BT. */
 function agOwn(f){if(f.declarantId!==me.id||!C.isOpen(f)||!can('annul'))return '';const free=C.ownFree(me,f)&&!C.ivOf(D,f.id).length;
  return free?btn('annul','Annuler mon BT','s d','',{id:f.id}):f.ask?'<p class="al i mt">Annulation demandée le '+dt(f.ask.at)+'. Un responsable doit répondre.</p>':'<p class="al i mt">'+C.TAKEN+'</p>'+btn('askannul','Demander l’annulation','s t','',{id:f.id})}
 
 Object.assign(VIEWS,{
-/* Les feuilles jaunes à traiter, une par une. */
+/* Les BT à traiter, un par un. */
 todo(p){
- const L=todoList();view.t='BT à traiter';if(!L.length)return '<article class="ppr cp-j vide"><p class="cp"><b>Copie jaune</b> : agent qui clôture</p><h3>AUCUN BT À TRAITER</h3><p class="tx">Un nouveau BT apparaîtra ici dès qu’il sera déclaré.</p></article>'+NOTIF.offer();
+ const L=todoList();view.t='BT à traiter';if(!L.length)return '<article class="ppr vide"><h3>AUCUN BT À TRAITER</h3><p class="tx">Un nouveau BT apparaîtra ici dès qu’il sera déclaré.</p></article>'+NOTIF.offer();
  let i=L.findIndex(f=>f.id===p.id);if(i<0){i=0;p.id=L[0].id}const f=L[i],b=(d,t,l,off)=>'<button type="button" class="b s" data-act="tour" data-d="'+d+'" aria-label="'+l+'"'+(off?' disabled':'')+'>'+t+'</button>';
  const bar='<div class="pgr">'+b(-1,'‹','BT précédent',i===0)+'<button type="button" class="b s t" data-act="todol" aria-expanded="'+!!p.l+'">BT '+h(f.no)+' : '+(i+1)+' sur '+L.length+'</button>'+b(1,'›','BT suivant',i===L.length-1)+'</div>';
- if(p.l)return bar+'<div class="mt">'+L.map((x,n)=>'<button type="button" class="it cl-j" data-act="tour" data-i="'+n+'">'+plate(x.prio)+'<span class="bd"><span class="t">BT '+h(x.no)+' · '+h(eqOf(x))+'</span><span>'+h(typeOf(x))+'</span><span class="m">'+h([x.site,x.line&&'ligne '+x.line,x.zone].filter(Boolean).join(' · '))+'</span><span class="f">'+btStat(x)+'</span></span></button>').join('')+'</div>';
- return bar+agState(f)+(can('work')&&!f.agent?'<div class="mt">'+btn('prendre','Prendre en charge','p w big1','',{id:f.id})+'</div>':'')+shBar(1)+shPaper(f,shInit({id:f.id}),'j')+'<div class="wrap mt">'+btn('clo','Remplir ce BT','p','edit',{id:f.id})+agPdf(f,'j')+'</div>'+NOTIF.offer()},
+ if(p.l)return bar+'<div class="mt">'+L.map((x,n)=>'<button type="button" class="it" data-act="tour" data-i="'+n+'">'+plate(x.prio)+'<span class="bd"><span class="t">BT '+h(x.no)+' · '+h(eqOf(x))+'</span><span>'+h(typeOf(x))+'</span><span class="m">'+h([x.site,x.line&&'ligne '+x.line,x.zone].filter(Boolean).join(' · '))+'</span><span class="f">'+btStat(x)+'</span></span></button>').join('')+'</div>';
+ return bar+agState(f)+(can('work')&&!f.agent?'<div class="mt">'+btn('prendre','Prendre en charge','p w big1','',{id:f.id})+'</div>':'')+shBar(1)+shPaper(f,shInit({id:f.id}))+'<div class="wrap mt">'+btn('clo','Remplir ce BT','p','edit',{id:f.id})+agPdf(f)+'</div>'+NOTIF.offer()},
 mes(p){
  const t=p.t||'on',L=C.live(D.f).filter(f=>!f.sample&&mineOf(f)&&C.isOpen(f)===(t==='on')).sort((a,b)=>b.downSince-a.downSince);
  return '<div class="wrap">'+[['on','En cours'],['off','Terminés']].map(x=>'<button type="button" class="chip" data-act="mest" data-k="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><div class="mt">'+agList(L,t==='on'?'Vous n’avez aucun BT en cours.':'Vous n’avez aucun BT terminé.')+'</div>'},
@@ -52,8 +51,8 @@ moi(){
  '<section class="card"><h2>Affichage</h2>'+seg('theme',theme,[['auto','Auto'],['light','Clair'],['dark','Sombre']],'h')+'</section>'+(me.sim?'':NOTIF.card())+'<p class="mute sm mt">'+h(brand())+', version '+VERSION+(Store.state.last?'. Dernière synchronisation : '+dt(Store.state.last):'')+'</p>'}
 });
 /* La page d'un BT : simple pour l'agent, complète pour l'administrateur. */
-{const full=VIEWS.bt;VIEWS.bt=p=>{if(!agentOn())return full(p);const f=D.f[p.id];if(!f||f._del||!C.sees(me,f))return gone('Ce bon de travail n’est pas disponible.');view.t='BT '+f.no;const k=agCopy(f),I=shCan(f),go1=C.isOpen(f)&&k==='j'&&(can('work')||C.mayClose(me,f));
- return agNo(f)+agState(f)+(go1&&can('work')&&!f.agent?'<div class="mt">'+btn('prendre','Prendre en charge','p w','',{id:f.id})+'</div>':'')+shBar(C.isOpen(f)&&Object.keys(I).length)+shPaper(f,C.isOpen(f)?shInit({id:f.id}):{},k)+'<div class="wrap mt">'+(go1?btn('clo','Remplir ce BT','p','edit',{id:f.id}):'')+agPdf(f,k)+'</div>'+agOwn(f)+btTimes(f)+'<details class="card mt"><summary>Suivi du BT</summary><div class="tl mt">'+(f.log||[]).slice().sort((a,b)=>b.at-a.at).map(l=>'<p><b>'+h(l.what)+'</b>'+(l.note?' : '+h(l.note):'')+'<small>'+dt(l.at)+' · '+h(l.by)+'</small></p>').join('')+'</div></details>'}}
+{const full=VIEWS.bt;VIEWS.bt=p=>{if(!agentOn())return full(p);const f=D.f[p.id];if(!f||f._del||!C.sees(me,f))return gone('Ce bon de travail n’est pas disponible.');view.t='BT '+f.no;const I=shCan(f),go1=C.isOpen(f)&&f.declarantId!==me.id&&(can('work')||C.mayClose(me,f));
+ return agNo(f)+agState(f)+(go1&&can('work')&&!f.agent?'<div class="mt">'+btn('prendre','Prendre en charge','p w','',{id:f.id})+'</div>':'')+shBar(C.isOpen(f)&&Object.keys(I).length)+shPaper(f,C.isOpen(f)?shInit({id:f.id}):{})+'<div class="wrap mt">'+(go1?btn('clo','Remplir ce BT','p','edit',{id:f.id}):'')+agPdf(f)+'</div>'+agOwn(f)+btTimes(f)+'<details class="card mt"><summary>Suivi du BT</summary><div class="tl mt">'+(f.log||[]).slice().sort((a,b)=>b.at-a.at).map(l=>'<p><b>'+h(l.what)+'</b>'+(l.note?' : '+h(l.note):'')+'<small>'+dt(l.at)+' · '+h(l.by)+'</small></p>').join('')+'</div></details>'}}
 Object.assign(TITLES,{todo:'BT à traiter',mes:'Mes BT',moi:'Profil'});
 
 /* Attend la réponse du serveur : le numéro devient définitif, ou un refus est expliqué. Sans réseau, la saisie reste gardée. */

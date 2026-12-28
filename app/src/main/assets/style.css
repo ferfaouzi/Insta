@@ -134,7 +134,8 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .ppr .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid #444}.ppr .vs>div{border:1px solid #bbb;min-height:112px;padding:4px 6px}.ppr .vs>div>*{display:block}.ppr .vs b{color:#16285f}.ppr .vs img{max-width:100%;height:56px;object-fit:contain}.ppr .vs span{font-size:12px;overflow-wrap:anywhere}.ppr .vs em{font-style:normal;font-weight:700;color:#a3180c}.ppr .vs strong{color:#14643c}.ppr .nos{color:#555;margin-top:28px}
 .ppr .sup{color:#a3180c;font-weight:700;margin:0 0 8px}.ppr .nt{margin:10px 0 0;font-size:12.5px;color:#333}
 .seg.v2,.seg.v4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px}.seg.v4{grid-template-columns:3fr 3fr 3fr 5fr}.seg.v2 button,.seg.v4 button{margin:0;justify-content:center;text-align:center;padding-left:4px;padding-right:4px}
-.ppr.cp-r,.seg button.cp-r{background:#ffd6e2;color:#111}.ppr.cp-j,.seg button.cp-j{background:#fff096;color:#111}.seg button.cp-w{background:#fff;color:#111}.seg button[class^=cp-][aria-checked=true]{box-shadow:0 0 0 3px var(--ink)}.ppr .cp{margin:0 0 8px}
+/* une feuille, deux parties */
+.ppr .zn-r,.ppr .zn-j{margin:0 -8px 10px;padding:8px}.ppr .zn-r{background:#ffd6e2}.ppr .zn-j{background:#fff096}.ppr .cp{margin:0 0 8px}
 /* Feuille à remplir : au repos elle ressemble au papier, la case touchée ouvre son contrôle. */
 .shb{margin:14px 0 0;align-items:center}.shb p{margin:0}.shw .ppr{margin-top:8px}
 .ppr .tp{padding:0;height:44px;background:rgba(255,255,255,.55);background-clip:padding-box}.ppr .cel{display:block;width:100%;min-height:43px;height:100%;padding:5px 6px;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:pre-line;overflow-wrap:anywhere;cursor:pointer}
@@ -154,7 +155,6 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .ags{display:flex;flex-wrap:wrap;align-items:center;font-size:14.5px}.ags>*{margin:0 8px 4px 0}.ags>span:last-child{color:var(--mute)}
 .st.s-OUVERT{background:var(--Abg);color:var(--A)}.st.s-RESTE_OUVERT,.st.s-EN_ATTENTE{background:var(--Bbg);color:var(--B)}.st.s-PRIS_EN_CHARGE,.st.s-INTERVENTION_EN_COURS{background:var(--Cbg);color:var(--C)}.st.s-CLOTURE{background:var(--Gbg);color:var(--go)}.st{white-space:normal}
 .pgr{display:flex;align-items:center;margin-bottom:10px}.pgr .b{margin:0}.pgr .b:nth-child(2){flex:1;margin:0 8px;min-width:0}.pgr .b:disabled{opacity:.4}
-.it.cl-r{border-left:7px solid #f39ab6}.it.cl-j{border-left:7px solid #e6cf3c}
 .simb{display:flex;align-items:center;justify-content:space-between;background:#F2B632;color:#16212B;padding:6px 14px;font-size:14px;flex:none}.simb .b{margin:0;background:#fff;color:#16212B;border-color:#16212B}
 #app.ag header span.sy{display:flex;align-items:center;white-space:nowrap;flex:none}#app.ag nav svg{width:22px;height:22px}
 .plein header,.plein nav,.plein .simb,.plein.essai:before{display:none!important}
