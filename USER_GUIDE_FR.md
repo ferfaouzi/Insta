@@ -26,6 +26,8 @@ Tout compte qui n'est pas administrateur voit seulement la feuille du bon de tra
 
 Les chapitres 3 à 14 décrivent l'interface de l'administrateur.
 
+L'administrateur remplit aussi la feuille. Quand il touche une case, un bouton « + Ajouter » (machine, zone, ligne, article, câble, type de panne, pièce…) crée la valeur qui manque et la met dans la case. Pour le site et l'équipe, « + Ajouter » est à côté des cases à cocher. Les agents n'ont pas ce bouton.
+
 ## 3. Une machine s'arrête
 
 - **Signaler** : touchez « Signaler », choisissez la machine, touchez ce que vous voyez, puis « Envoyer ». Le numéro, l'heure et la priorité se mettent seuls.

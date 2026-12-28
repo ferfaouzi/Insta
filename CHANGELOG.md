@@ -1,5 +1,10 @@
 # Journal des changements
 
+## 2.13.0
+- Administrateur : bouton « + Ajouter » dans les listes de choix ouvertes depuis la feuille du BT et les formulaires (machine, site, zone, ligne, article, référence de câble, équipe, type de panne, cause, action, résolution, pièce). La valeur créée est choisie aussitôt.
+- Le texte cherché, le site, la zone et la ligne de la feuille sont repris dans la nouvelle fiche ; un doublon est refusé ou simplement choisi.
+- Les autres comptes ne voient pas ce bouton, et le serveur refuse leurs ajouts.
+
 ## 2.12.0
 
 - Deux interfaces. L'administrateur garde l'application complète. Tous les autres comptes n'ont que la feuille du BT : Nouveau BT, Mes BT, À traiter, Actualiser, Profil.

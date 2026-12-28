@@ -1,4 +1,4 @@
-# Rapport de tests, version 2.12.0
+# Rapport de tests, version 2.13.0
 
 Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
@@ -20,6 +20,7 @@ Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 61 / 61 |
 | 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
 | 2.12 : deux interfaces, droits, annulation, deux prises en charge, double appui, direct, coupure et reconnexion, prévisualisation | 73 / 73 |
+| 2.13 : « + Ajouter » dans les listes, administrateur seulement ; deux agents sans bouton, ajout refusé | 39 / 39 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.

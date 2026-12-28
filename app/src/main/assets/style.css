@@ -162,3 +162,5 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .ppr.vide{min-height:220px}
 @media(max-width:420px){#app.ag header .sy:not(.w):not(.e){font-size:13px;padding:0 8px}#app.ag nav button{font-size:11px;min-height:58px}}
 @media(min-width:900px){#app.in.ag{display:flex}#app.in.ag nav{flex-direction:row;padding:0;overflow:visible;background:var(--card);border-top:1px solid var(--line);justify-content:center}#app.in.ag nav button{flex:none;flex-direction:column;min-width:130px;color:var(--mute);justify-content:center}#app.in.ag nav button[aria-current=true]{color:var(--ink);background:none}#app.in.ag main>*{max-width:1060px;margin-left:auto;margin-right:auto}}
+/* « + Ajouter », administrateur seulement */
+#dlg .plus{flex:none;border:2px dashed var(--pick);color:var(--pick);font-weight:700}.ppr button.ckp{font-weight:700;text-decoration:underline;white-space:nowrap}

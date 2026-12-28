@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.12.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.13.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -33,9 +33,10 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 const ask=(q,yes,o)=>new Promise(ok=>{o=o||{};
  openDlg('<h2>'+h(q)+'</h2>'+(o.sub?'<p class="mt mute">'+h(o.sub)+'</p>':'')+(o.input?'<label class="f mt" for="dq">'+h(o.input)+'</label>'+(o.num?'<input id="dq" type="number" min="1" inputmode="numeric" autofocus>':'<textarea id="dq" rows="2" maxlength="500" autofocus></textarea>'):'')+'<div class="row"><button type="button" class="b" data-d="n">Retour</button><button type="button" class="b '+(o.danger?'d':'p')+'" data-d="y">'+h(yes)+'</button></div>','',()=>ok(null));
  $('dlg').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const v=b.dataset.d==='y'?(o.input?$('dq').value.trim():true):null;if(v===''){toast(o.input+' : à remplir',true);return}dlgBack=null;closeDlg();ok(v)}});
-/* Choix dans une liste avec recherche : équipement, pièce, type de panne, personne… */
+/* Choix dans une liste avec recherche : équipement, pièce, type de panne, personne…
+   plus : bouton « + Ajouter » de l'administrateur (admin.js) ; ce qui vient d'être ajouté est choisi aussitôt. */
 const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
- openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add||o.search?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
+ openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add||o.search?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+plusBtn(o.plus)+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
  const L=$('dlg').querySelector('.ls'),val=()=>$('ps')?$('ps').value.trim():'';
  const draw=()=>{const q=C.norm(val()),w=q.split(/\s+/),R=items.filter(x=>{const s=C.norm(x.t+' '+(x.s||''));return w.every(y=>s.indexOf(y)>=0)});
   const N=o.add&&val()&&!items.some(x=>C.norm(x.t)===q)?'<button type="button" data-new>'+h(o.add)+' « '+h(val())+' »</button>':'';
@@ -43,6 +44,7 @@ const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
  if($('ps'))$('ps').oninput=draw;draw();
  const end=v=>{dlgBack=null;closeDlg();ok(v)};
  $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)return closeDlg();if('ok' in b.dataset)return end(Array.from(sel));
+  if('plus' in b.dataset){const q=val();dlgBack=null;closeDlg();return o.plus.go(q).then(n=>n&&!o.multi?n.id:pick(Object.assign({},o,{items:n?[n].concat(items.filter(x=>x.id!==n.id)):items,sel:n?Array.from(sel).concat(n.id):Array.from(sel)}))).then(ok)}
   if('new' in b.dataset){const v=val().slice(0,120);if(!o.multi)return end({add:v});items=[{id:'+'+v,t:v}].concat(items);sel.add('+'+v);$('ps').value='';return draw()}
   if(!o.multi)return end(b.dataset.id);sel.has(b.dataset.id)?sel.delete(b.dataset.id):sel.add(b.dataset.id);const y=L.scrollTop;draw();L.scrollTop=y}});
 /* Exécute une opération métier et l'enregistre. Rend null si elle est refusée. */
