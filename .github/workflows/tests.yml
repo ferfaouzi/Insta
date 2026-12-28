@@ -45,3 +45,5 @@ jobs:
       - run: node tests/ui-11-notifications.js
       - run: node tests/ui-12-carnet-bt.js
       - run: node tests/ui-13-feuille.js
+      - run: node tests/ui-14-listes.js
+      - run: node tests/ui-15-deux-interfaces.js

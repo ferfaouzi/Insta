@@ -14,6 +14,18 @@ Android 7 ou plus récent.
 
 Chaque agent reçoit de l'administrateur un identifiant et un mot de passe provisoire, à changer à la première connexion. Administrateur : voir `MISE-EN-LIGNE.md`.
 
+## 2 bis. L'espace agent
+
+Tout compte qui n'est pas administrateur voit seulement la feuille du bon de travail.
+
+- **Nouveau BT** : la copie rose. Touchez les cases, signez, puis « Déclarer la panne ».
+- **Mes BT** : l'état de vos BT, le PDF, et « Annuler mon BT » tant que personne ne l'a pris en charge.
+- **À traiter** : les copies jaunes. « Prendre en charge », puis touchez les cases. « Enregistrer » garde la ligne en cours, « Reste ouvert » passe la suite à un autre agent, « Clôturer » termine.
+- **Lecture, Largeur, Page, −, +** : taille de la feuille. Deux doigts pour agrandir.
+- En haut : « En direct », « Connecté », « Hors ligne » ou le nombre d'envois en attente.
+
+Les chapitres 3 à 14 décrivent l'interface de l'administrateur.
+
 ## 3. Une machine s'arrête
 
 - **Signaler** : touchez « Signaler », choisissez la machine, touchez ce que vous voyez, puis « Envoyer ». Le numéro, l'heure et la priorité se mettent seuls.
@@ -70,9 +82,11 @@ Choisissez la période, l'usine, la machine ou le technicien, puis « Rapport PD
 
 Il propose des causes, des contrôles, des pièces et des mesures de prévention à partir de l'historique de l'atelier et de règles générales de maintenance. Il fonctionne hors ligne et n'envoie rien. Ce n'est pas une intelligence artificielle en ligne. Chaque proposition indique son origine et doit être retenue ou écartée par un technicien.
 
-## 9. Rôles
+## 9. Rôles et droits
 
-Tous les métiers ouvrent un BT et clôturent celui d'un autre agent. Maintenancier, technicien méthode, ingénieur et chef de service saisissent les interventions. Seul l'administrateur gère les comptes. La liste exacte des droits est dans **Plus > Utilisateurs**. Il doit toujours rester au moins un administrateur.
+**Utilisateurs > Rôles et permissions** : cochez ce que chaque rôle peut faire. Une exception pour une personne se règle sur son compte. Comptes, machines, pièces et listes restent toujours réservés à l'administrateur. Il doit toujours rester au moins un administrateur actif.
+
+« Voir l'application comme un agent » montre l'interface d'un rôle. Rien n'est enregistré pendant ce temps.
 
 ## 10. Sauvegarde
 
@@ -109,7 +123,7 @@ Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vou
 
 Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
-**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les lignes, les zones et les câbles dans « Listes ».
+**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les sites, les lignes, les zones, les câbles, les priorités et les sous-catégories de pannes (bouton « Détails ») dans « Listes ».
 
 1. **Ouvrir** : « Signaler » ou « Ouvrir un BT ». La machine, ce que vous voyez, le site (obligatoire), la ligne, la zone, la référence du câble, l'heure de début, votre équipe (A, B, C ou Centrale), votre signature, puis « Ouvrir le BT ».
 2. **Clôturer** : un autre agent ouvre le BT et touche « Clôturer le BT ». Ce qu'il a fait, la référence de la pièce changée, le début et la fin de son intervention, l'état de la machine, son équipe, sa signature. Le métier ne compte pas.

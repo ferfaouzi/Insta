@@ -3,7 +3,7 @@
 const PDF='application/pdf',XLS='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const FOOT=()=>brand()+(cfg().company?' · '+cfg().company:'')+' · édité par '+me.name+' le '+dt(Date.now());
 const HF=['N°','Prio.','État','Date et heure','Équipement','Nom court','Emplacement','Type de panne','Responsable','Arrêt (min)','Disponibilité','Technicien'];
-const rowF=f=>[f.no,f.prio,C.toCheck(f)?'À clôturer':C.STATUS[f.status],new Date(f.downSince),f.equipName||'',f.shortName||'',f.plant||'',f.type?f.type.fr:'',f.responsible||'',Math.round(C.downtime(f)),C.AVAIL[C.curAvail(f)]||'',techOf(f)];
+const rowF=f=>[f.no,f.prio,C.toCheck(f)?'À clôturer':C.STATUS[f.status],new Date(f.downSince),f.equipName||'',f.shortName||'',f.plant||'',C.typeT(f.type),f.responsible||'',Math.round(C.downtime(f)),C.AVAIL[C.curAvail(f)]||'',techOf(f)];
 const HP=['Position','Référence','Désignation','Quantité','Réservées','Minimum','Magasin','Fournisseur','Prix unitaire'];
 const rowsP=()=>C.live(D.p).sort((a,b)=>cmp(a.ref,b.ref)).map(p=>{const s=C.stock(D,p.id);return [p.pos||'',p.ref,p.name,s.known?s.qty:'à compter',C.reserved(D,p.id),p.min||0,p.store||'',p.supplier||'',p.price||0]});
 /* Android : le fichier part par morceaux dans le cache, puis le système demande où l'enregistrer. PC : téléchargement. */
@@ -16,8 +16,8 @@ const phFor=async(ids,label)=>{const o=[];for(const id of ids||[]){const u=await
 const ivCost=i=>C.ivMin(i)/60*(+i.rate||0)+(+i.extCost||0)+(i.parts||[]).reduce((s,x)=>s+x.qty*(+x.price||0),0);
 async function pdfFail(f){
  const I=C.ivOf(D,f.id),p=new Export.Pdf({title:'Rapport d’intervention · Panne '+f.no,sub:cfg().company+' · '+eqOf(f)}),V=(x,a,b)=>x?(x.ok?a:b)+', '+x.by+', '+dt(x.at):'À faire';
- p.kpi([['Priorité',f.prio+' = '+C.PRIO[f.prio]],['Temps d’arrêt',dur(C.downtime(f))],['Temps passé',dur(I.reduce((s,i)=>s+C.ivMin(i),0))],can('cost')?['Coût',money(C.cost(D,f).total)]:['Pièces',String(I.reduce((s,i)=>s+(i.parts||[]).reduce((a,x)=>a+x.qty,0),0))]]);
- p.h2('Rapport de panne');p.kv([['État',C.toCheck(f)?'À clôturer':C.STATUS[f.status]],['Date et heure',dt(f.createdAt)],['Équipement',f.equipName],['Nom court',f.shortName],['Lieu',f.site],['Ligne',f.line],['Zone',f.zone],['Réf. câble',f.cable],['Emplacement',f.plant],['Centre de coûts',f.cost],['Déclarant',btOpened(f)],['Responsable',f.responsible],['Arrêt depuis',dt(f.downSince)],['Fin de l’arrêt',dt(f.endAt)],['Type de panne',f.type?f.type.fr:''],['Catégorie',(f.cats||[]).map(c=>C.CATS[c]).join(', ')],['Disponibilité',C.AVAIL[C.curAvail(f)]],['Date cible',f.target?dstr(fromD(f.target)):'']]);
+ p.kpi([['Priorité',f.prio+' = '+C.prioT(D,f.prio)],['Temps d’arrêt',dur(C.downtime(f))],['Temps passé',dur(I.reduce((s,i)=>s+C.ivMin(i),0))],can('cost')?['Coût',money(C.cost(D,f).total)]:['Pièces',String(I.reduce((s,i)=>s+(i.parts||[]).reduce((a,x)=>a+x.qty,0),0))]]);
+ p.h2('Rapport de panne');p.kv([['État',C.toCheck(f)?'À clôturer':C.STATUS[f.status]],['Date et heure',dt(f.createdAt)],['Équipement',f.equipName],['Nom court',f.shortName],['Lieu',f.site],['Ligne',f.line],['Zone',f.zone],['Réf. câble',f.cable],['Emplacement',f.plant],['Centre de coûts',f.cost],['Déclarant',btOpened(f)],['Responsable',f.responsible],['Arrêt depuis',dt(f.downSince)],['Fin de l’arrêt',dt(f.endAt)],['Type de panne',C.typeT(f.type)],['Catégorie',(f.cats||[]).map(c=>C.CATS[c]).join(', ')],['Disponibilité',C.AVAIL[C.curAvail(f)]],['Date cible',f.target?dstr(fromD(f.target)):'']]);
  if(f.desc){p.para('Description',10,1);p.para(f.desc)}if((f.hints||[]).length){p.para('Résolution',10,1);p.para(f.hints.join(', '))}p.photos(await phFor(f.photos,'Panne'));
  for(let n=0;n<I.length;n++){const i=I[n];p.h2('Intervention '+(n+1)+' · '+i.tech);p.kv([['Début',dt(i.start)],['Fin',i.end?dt(i.end):'En cours'],['Temps passé',dur(C.ivMin(i))],can('cost')?['Coût',money(ivCost(i))]:null].filter(Boolean));
   [['Diagnostic',i.diagnosis],['Cause probable',i.cause],['Action réalisée',actTxt(i)],['Observations',i.obs]].forEach(x=>{if(x[1]){p.para(x[0],10,1);p.para(x[1])}});
@@ -40,7 +40,7 @@ const pdfStats=()=>C.cached(D,()=>{
  if(S.rep.length){p.h2('Pannes répétitives');S.rep.forEach(r=>p.para('• '+r.k+' : '+r.n+' fois en '+cfg().repeatDays+' jours'))}
  if(S.techs.length){p.h2('Techniciens');p.table(['Technicien','Interventions','Pannes','Clôturées','Temps passé','Reprises'],S.techs.map(t=>[t.k,String(t.n),String(t.fails),String(t.closed),dur(t.min),String(t.rework)]),[4,2,2,2,2,2])}
  if(S.parts.length){p.h2('Pièces consommées');p.table(['Pièce','Quantité','Coût'],S.parts.map(x=>[x.k,String(x.n),money(x.cost)]),[6,1,2])}
- if(S.list.length){p.h2('Pannes de la période');p.table(['N°','Prio.','Date','Équipement','Type','Arrêt','Technicien'],S.list.map(f=>[f.no,f.prio,dt(f.downSince),eqOf(f),f.type?f.type.fr:'',dur(C.downtime(f)),techOf(f)]),[2,1,3,5,4,2,3])}
+ if(S.list.length){p.h2('Pannes de la période');p.table(['N°','Prio.','Date','Équipement','Type','Arrêt','Technicien'],S.list.map(f=>[f.no,f.prio,dt(f.downSince),eqOf(f),C.typeT(f.type),dur(C.downtime(f)),techOf(f)]),[2,1,3,5,4,2,3])}
  out('rapport-maintenance-'+iso(Date.now())+'.pdf',PDF,p.out(FOOT()))});
 const xlsStats=()=>C.cached(D,()=>{
  const q=statQ(),S=C.stats(D,q),g=(n,t,L)=>({name:n,w:[44,12,14],head:[t,'Pannes','Arrêt (min)'],rows:L.map(x=>[x.k,x.n,Math.round(x.min)])});

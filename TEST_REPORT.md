@@ -1,30 +1,37 @@
-# Rapport de tests, version 2.10.0
+# Rapport de tests, version 2.12.0
 
-Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
+Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 93 / 93 |
+| Règles et serveur (`npm test`) | 110 / 110 |
 | Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 82 / 82 |
 | Synchronisation et conflits | 25 / 25 |
 | Caméra et QR (caméra simulée) | 7 / 7 |
-| Application reliée au serveur | 63 / 63 |
-| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 48 / 48 |
+| Application reliée au serveur | 92 / 92 |
+| Nouveautés 2.2 : signalement, rôles, coûts, sessions, page installable, retour arrière | 49 / 49 |
 | Maintenance préventive 2.3 : plan, calendrier, hors ligne, défaut, droits, coûts, exports, passage de 2.2 à 2.3 | 52 / 52 |
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
-| 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 39 / 39 |
+| 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 40 / 40 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
 | 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
 | 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, trois copies, PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
 | 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 61 / 61 |
+| 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
+| 2.12 : deux interfaces, droits, annulation, deux prises en charge, double appui, direct, coupure et reconnexion, prévisualisation | 73 / 73 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
 
 Aussi vérifié : contrastes AA sur 32 pages, puis sur les 5 écrans des compteurs en clair et en sombre, aucun débordement à 320 px, noms des boutons et des champs, aucun secret ni donnée d'usine dans le dépôt.
 
+Les suites 2.2, 2.3, 2.5, 2.6 et 2.9 montrent l'interface complète à des rôles différents, pour vérifier les écrans de l'administrateur. L'interface réelle des agents est vérifiée par les suites « reliée au serveur », 2.7, 2.10 et 2.12.
+
+Simultanéité, sur PostgreSQL local : 50 créations en même temps avec le même numéro proposé donnent 50 numéros différents.
+
 ## Non testé
+
 
 - Carnet de BT : signature au doigt sur un vrai téléphone, impression sur papier.
 - Notifications par le vrai service de Google, sur un vrai téléphone.

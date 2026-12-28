@@ -1,5 +1,28 @@
 # Journal des changements
 
+## 2.12.0
+
+- Deux interfaces. L'administrateur garde l'application complète. Tous les autres comptes n'ont que la feuille du BT : Nouveau BT, Mes BT, À traiter, Actualiser, Profil.
+- Déclarant : la copie rose s'ouvre directement. Intervenant : les copies jaunes à traiter, l'une après l'autre.
+- Prendre en charge, Enregistrer, Reste ouvert (avec la raison), Clôturer. Un BT pris en charge ne peut pas l'être par un deuxième agent.
+- Le déclarant annule son BT tant que personne ne l'a pris, avec un motif. Ensuite il envoie une demande d'annulation.
+- Numéro donné par le serveur, unique dans la base. Sans réseau, un numéro provisoire est affiché.
+- Taille de la feuille : Lecture, Largeur, Page, zoom, deux doigts, plein écran.
+- Nouvelles cases : article, cause de la panne. Listes filtrées par site, zone et ligne.
+- Administration : droits par rôle et par personne, affectation, données de référence avec modifier, désactiver et supprimer, « Voir l'application comme un agent ».
+- Mise à jour en direct par WebSocket (Supabase Realtime), avec indicateur et reconnexion.
+- Corrigé : modifier un compte depuis l'appareil qui l'avait créé remettait l'ancien mot de passe provisoire.
+- Les machines, pièces et listes ne sont plus modifiables que par l'administrateur.
+- Base de données : `0003_numeros.sql` ajoute un index et une table de compteur. Aucune fiche n'est modifiée.
+
+## 2.11.0
+
+- « Listes » : l'administrateur ajoute ou retire des sites. Les cases « Lieu » de la feuille suivent cette liste. Un ancien BT garde son site.
+- Priorités : nom et couleur réglables, priorité D facultative, priorité proposée selon l'état de la machine.
+- Sous-catégories de pannes, sur plusieurs niveaux : « Panne électrique > Capteur > Absence de détection ». Elles apparaissent dans la case « Panne », la feuille, le PDF, l'export et la recherche. Les statistiques restent par type de panne.
+- La fiche machine a un site ; il est proposé à l'ouverture du BT.
+- Base de données : aucune modification de structure.
+
 ## 2.10.0
 
 - La feuille du BT se remplit directement. On touche une case : liste avec recherche, case à cocher, date et heure, texte avec choix habituels, signature. La valeur s'écrit sur la feuille.

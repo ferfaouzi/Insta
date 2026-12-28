@@ -1,11 +1,11 @@
 'use strict';
 /* Maintenance préventive avec le vrai serveur : plan, calendrier, exécution hors ligne, défaut, panne, droits, export, passage de la 2.2 à la 2.3. */
-const {pw,ok,open,login,act,nav,pick,toast,sign,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
+const {full,pw,ok,open,login,act,nav,pick,toast,sign,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),path=require('path'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),as=path.join(root,'app/src/main/assets'),V22='11f0064ab6f934e73b0df8284b288a8b8bd799e7';
 const sy=async p=>{await p.evaluate(async()=>{for(let i=0;i<100&&Store.state.busy;i++)await new Promise(r=>setTimeout(r,30));await Store.sync()});return p.evaluate(()=>Store.state.err)};
 const txt=p=>p.textContent('main');
 (async()=>{const web=fs.mkdtempSync(path.join(os.tmpdir(),'web7-'));fs.cpSync(as,web,{recursive:true});const s=await start({web}),online=()=>execFileSync('sh',[path.join(root,'tools/online.sh'),web,s.url]);online();
- const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||360,height:740}});P.push(p);return p};
+ const b=await pw.chromium.launch(),P=[],phone=async w=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:w||360,height:740}});await full(p);P.push(p);return p};
  const a=await phone();await login(a,'admin','Depart2027');await sy(a);
  await a.evaluate(async()=>{const p=C.live(D.p).find(x=>x.ref==='REF-001');await act('settings',[{laborRate:20}]);await act('part',[Object.assign({},p,{price:7.5})]);await act('move',[p.id,'count',50,'']);for(const r of ['chef','tech','meth'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r,active:true},'Provis2027'])});ok(await sy(a)==='','comptes et prix envoyés');
  const T={};for(const r of ['chef','tech','meth']){T[r]=await phone(r==='tech'?320:360);await login(T[r],r+'.un','Provis2027','Perso2027'+r);await sy(T[r])}const {chef:c,tech:t,meth:g}=T;
@@ -56,6 +56,6 @@ const txt=p=>p.textContent('main');
  /* un appareil resté en 2.2 : rien ne casse, puis tout apparaît après la mise à jour */
  for(const f of fs.readdirSync(web))fs.rmSync(path.join(web,f),{recursive:true});execFileSync('sh',['-c','git archive "$1" app/src/main/assets | tar -x -C "$2" --strip-components=4','x',V22,web],{cwd:root});online();
  const o=await phone();ok(await o.evaluate(()=>VERSION)==='2.2.0','appareil en 2.2.0');await login(o,'tech.un','Perso2027tech');ok(await sy(o)===''&&await o.evaluate(()=>!D.g&&C.live(D.f).length>0),'2.2 : synchronisation normale, fiches inconnues ignorées');
- fs.cpSync(as,web,{recursive:true});online();await o.reload();await o.waitForFunction(()=>window._ready);ok(await o.evaluate(()=>VERSION)==='2.10.0','mise à jour en 2.8.0');if(await o.locator('#i_login').count())await login(o,'tech.un','Perso2027tech');await sy(o);ok(await o.evaluate(()=>C.live(D.g).length===2&&C.live(D.t).length===3),'les plans déjà créés arrivent après la mise à jour');
+ fs.cpSync(as,web,{recursive:true});online();await o.reload();await o.waitForFunction(()=>window._ready);ok(await o.evaluate(()=>VERSION)==='2.12.0','mise à jour en 2.8.0');if(await o.locator('#i_login').count())await login(o,'tech.un','Perso2027tech');await sy(o);ok(await o.evaluate(()=>C.live(D.g).length===2&&C.live(D.t).length===3),'les plans déjà créés arrivent après la mise à jour');
 
  ok(!s.errors.length,'aucune erreur du serveur '+s.errors);end(P);await b.close();await s.stop();fs.rmSync(web,{recursive:true})})().catch(e=>{console.error(e);process.exit(1)});

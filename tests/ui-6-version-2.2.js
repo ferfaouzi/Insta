@@ -1,6 +1,6 @@
 'use strict';
 /* Nouveautés 2.2 : signalement rapide, accueil par rôle, recherche, brouillon, coûts masqués, appareil partagé, sessions, page installable. */
-const {pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),http=require('http'),path=require('path'),{execFileSync}=require('child_process');
+const {full,pw,ok,open,login,act,nav,toast,end}=require('./ui-lib.js'),{start}=require('./server-lib.js'),fs=require('fs'),os=require('os'),http=require('http'),path=require('path'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),as=path.join(root,'app/src/main/assets');
 const sy=async p=>{await p.evaluate(async()=>{for(let i=0;i<100&&Store.state.busy;i++)await new Promise(r=>setTimeout(r,30));await Store.sync()});return p.evaluate(()=>Store.state.err)};
 /* La page telle que Cloudflare la sert : même programme, fichiers lus ici au lieu de GitHub. */
@@ -9,7 +9,7 @@ async function pages(api){let commit='a'.repeat(40);const mk=async stop=>{const 
  const srv=http.createServer(async(q,s)=>{const r=await (late&&/core\.js/.test(q.url)?late:w).fetch(new Request('http://127.0.0.1'+q.url,{method:q.method}));s.writeHead(r.status,Object.fromEntries(r.headers));s.end(Buffer.from(await r.arrayBuffer()))});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
  return {url:'http://127.0.0.1:'+srv.address().port,async deploy(stop,mix){late=mix?w:null;commit=(mix?'c':'b').repeat(40);w=await mk(stop)},settle(){late=null},stop(){srv.closeAllConnections();srv.close();globalThis.fetch=real}}}
 (async()=>{const web=fs.mkdtempSync(path.join(os.tmpdir(),'web-'));fs.cpSync(as,web,{recursive:true});const s=await start({web});execFileSync('sh',[path.join(root,'tools/online.sh'),web,s.url]);
- const b=await pw.chromium.launch(),P=[],phone=async()=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:360,height:740}});P.push(p);return p};
+ const b=await pw.chromium.launch(),P=[],phone=async()=>{const p=await open(b,{url:'file://'+web+'/index.html',size:{width:360,height:740}});await full(p);P.push(p);return p};
  const a=await phone();await login(a,'admin','Depart2027');await sy(a);
  await a.evaluate(async()=>{const p=C.live(D.p).find(x=>x.ref==='REF-001');await act('settings',[{laborRate:20}]);await act('part',[Object.assign({},p,{price:7.5})]);await act('move',[p.id,'count',50,'']);for(const r of ['chef','tech','meth','mag'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r,active:true},'Provis2027'])});ok(await sy(a)==='','comptes et prix prêts');
  const T={};for(const r of ['chef','tech','mag']){T[r]=await phone();await login(T[r],r+'.un','Provis2027','Perso2027'+r);await sy(T[r])}
@@ -39,7 +39,7 @@ async function pages(api){let commit='a'.repeat(40);const mk=async stop=>{const 
 
  /* téléphone partagé : un technicien méthode se connecte après le maintenancier */
  await t.evaluate(()=>logout());await t.waitForTimeout(300);await login(t,'meth.un','Provis2027','Perso2027meth');await sy(t);ok(await t.evaluate(()=>C.live(D.p).find(x=>x.ref==='REF-001').price)===7.5&&await t.evaluate(id=>C.cost(D,D.f[id]).total,f.id)===35,'il reçoit les prix masqués au précédent');
- await t.evaluate(()=>act('part',[Object.assign({},C.live(D.p).find(x=>x.ref==='REF-001'),{notes:'vu'})]));await sy(t);ok(JSON.parse((await s.sql`select data::text as d from pannes.docs where kind='p' and data->>'notes'='vu'`)[0].d).price===7.5,'sa modification garde le prix');
+ ok(await t.evaluate(()=>act('part',[Object.assign({},C.live(D.p).find(x=>x.ref==='REF-001'),{notes:'non'})]))===null,'pièces : modification réservée à l’administrateur');await a.evaluate(()=>act('part',[Object.assign({},C.live(D.p).find(x=>x.ref==='REF-001'),{notes:'vu'})]));await sy(a);ok(JSON.parse((await s.sql`select data::text as d from pannes.docs where kind='p' and data->>'notes'='vu'`)[0].d).price===7.5,'la modification garde le prix');
 
  /* session : la déconnexion ferme aussi celle du serveur ; connexion sans réseau puis reprise */
  const tk=await t.evaluate(()=>Store.token());await t.evaluate(()=>logout());await t.waitForTimeout(400);ok((await fetch(s.url+'/api/pull?since=0',{headers:{Authorization:'Bearer '+tk}})).status===401,'après déconnexion, l’ancien jeton ne marche plus');

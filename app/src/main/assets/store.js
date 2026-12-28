@@ -56,9 +56,10 @@ async function http(path,o){o=o||{};const ctl=new AbortController(),t=setTimeout
 S.http=http;
 async function deviceId(){let d=await A.meta('device');if(!d){d='d'+C.uid();await A.setMeta('device',d)}return d}
 /* Connexion au serveur. Rend {user} si acceptée, {refused} si le mot de passe est faux, {offline} si le serveur ne répond pas. */
-S.remoteLogin=async(url,login,pass)=>{let r;try{r=await http('/api/login',{url,body:{login,pass,device:await deviceId()},timeout:6000})}catch(e){return {offline:true}}
+S.remoteLogin=async(url,login,pass)=>{let r;try{r=await http('/api/login',{url,body:{login,pass,device:await deviceId()},timeout:6000})}catch(e){return {offline:true}}return opened(r)};
+async function opened(r){
  if(r._status===401||r._status===403||r._status===429)return {refused:r.error||'Identifiant ou mot de passe incorrect'};if(!r.token)return {offline:true};
- await queue(async()=>{const m=M['u:'+r.user.id];if(!m||!m.dirty||!S.server)await write([{k:'u',id:r.user.id,doc:r.user,m:{rev:r.rev,dirty:0,base:null}}])});S.tokens[r.user.id]=r.token;await A.setMeta('tokens',JSON.stringify(S.tokens));S.code=r.code;await A.setMeta('code',r.code);return {user:D.u[r.user.id]}};
+ await queue(async()=>{const m=M['u:'+r.user.id];if(!m||!m.dirty||!S.server)await write([{k:'u',id:r.user.id,doc:r.user,m:{rev:r.rev,dirty:0,base:null}}])});S.tokens[r.user.id]=r.token;await A.setMeta('tokens',JSON.stringify(S.tokens));S.code=r.code;await A.setMeta('code',r.code);return {user:D.u[r.user.id]}}
 S.link=async(url,login,pass)=>{url=url.trim().replace(/\/+$/,'');if(!/^https?:\/\/[^\s/]+/.test(url))throw new C.Err('Adresse du serveur incorrecte, exemple : http://192.168.1.20:8080');
  let h;try{h=await http('/api/health',{url,timeout:6000})}catch(e){throw new C.Err('Le serveur ne répond pas à cette adresse')}if(h.app!=='insta')throw new C.Err('Cette adresse n’est pas un serveur Pannes');
  const r=await S.remoteLogin(url,login,pass);if(r.offline)throw new C.Err('Le serveur ne répond pas à cette adresse');if(r.refused)throw new C.Err(r.refused);
@@ -84,7 +85,9 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   for(let turn=0;turn<30;turn++){
    const by={};Object.keys(M).forEach(k=>{if(M[k].dirty===1){const t=S.tokens[M[k].by]?M[k].by:'';if(t)(by[t]=by[t]||[]).push(k)}});const who=Object.keys(by)[0];if(!who)break;
    const keys=by[who].sort((a,b)=>'uspehgtnbfirmca'.indexOf(a[0])-'uspehgtnbfirmca'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
-   const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent,v:22}});
+   /* Le mot de passe d'une autre personne n'est envoyé que s'il vient d'être remis à zéro ici : la copie locale peut être ancienne. */
+   const slim=s=>{const b=M[mk(s.k,s.id)].base;if(s.k!=='u'||s.id===who||!b||JSON.stringify(b.pw)!==JSON.stringify(s.doc.pw))return s;const d=Object.assign({},s.doc);delete d.pw;return Object.assign({},s,{doc:d})};
+   const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent.map(slim),v:30}});
    if(r._status===401){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(S.user&&who===S.user.id)throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous');continue}
    if(r._status===403&&r.gone){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(who===S.user.id)throw new C.Err('Ce compte a été désactivé');S.gone=false;continue}
    if(!r.res)throw new C.Err(r.error||'Réponse du serveur incorrecte');
@@ -93,16 +96,25 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   const tk=S.token();if(!tk)throw new C.Err('Connectez-vous avec le serveur joignable pour synchroniser');
   let cur=+(await A.meta('cursor'))||0;const first=!cur;
   /* Appareil partagé, nouveau rôle, ou nouvelle version qui connaît plus de sortes de fiches (v23 : préventif, v25 : causes, v26 : compteurs, v28 : fiches du BT) : ce qui était masqué pour la personne précédente est relu une fois. */
-  const acc=()=>['audit','cost'].filter(p=>C.can(S.user,p)).concat('v23','v25','v26','v28').join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
+  const acc=()=>['audit','cost','all'].filter(p=>C.can(S.user,p)).concat(S.user.only&&S.user.site?'s-'+S.user.site:'tous','v23','v25','v26','v28').join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
   for(;;){const r=await http('/api/pull?since='+cur,{token:tk});if(r._status===401){delete S.tokens[S.user.id];await A.setMeta('tokens',JSON.stringify(S.tokens));throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous')}if(!r.docs)throw new C.Err(r.error||'Réponse du serveur incorrecte');
    await queue(async()=>{const w=[];r.docs.forEach(x=>{if(!D[x.k])return;const m=M[mk(x.k,x.id)];if(m&&(m.rev>x.rev||(m.rev===x.rev&&!(refill&&(x.k==='p'||x.k==='i'||x.k==='s'||x.k==='t')))))return;if(x.k==='f'&&!first&&!D.f[x.id]&&x.doc.prio==='A'&&x.doc.status==='new')alerts.push(x.doc);if(x.k==='u'&&!x.doc.pw&&D.u[x.id]&&D.u[x.id].pw&&(!m||!m.dirty)){if(!x.doc._del)x.doc.pw=D.u[x.id].pw}w.push(...mergeIn(x.k,x.id,x.doc,x.rev))});if(w.length){changed=true;if(!await write(w))throw new C.Err('Non enregistré ! Libérez de l’espace sur l’appareil')}cur=r.next;if(!refill||!r.more)await A.setMeta('cursor',String(cur))});if(!r.more)break}
   if(now!==had)await A.setMeta('access',now);
   const meNow=D.u[S.user.id];if(meNow&&!meNow._del&&meNow!==S.user){S.user=meNow;if(acc()!==now)again=true}
   for(const id of await A.photoList(true)){const u=await A.photoGet(id);if(!u)continue;const r=await http('/api/photo/'+id,{token:tk,body:{data:u},timeout:60000});if(r.ok)await A.photoPut(id,u,false)}
-  S.state.last=Date.now();await A.setMeta('lastSync',String(S.state.last));
+  S.state.last=Date.now();await A.setMeta('lastSync',String(S.state.last));direct();
  }catch(e){S.state.err=e instanceof C.Err?e.message:'Serveur injoignable. Tout reste enregistré sur cet appareil.'}
  S.state.busy=false;if(S.gone){delete S.tokens[S.user.id];await A.setMeta('tokens',JSON.stringify(S.tokens));S.onGone();return}if(changed||alerts.length)S.onChange();else S.onChange('state');if(alerts.length)S.onAlert(alerts);if(again){again=false;S.kick()}};
 /* Fiches refusées par le serveur (droits) : reprendre la version du serveur. */
 S.dropDenied=()=>queue(async()=>{const w=[];Object.keys(M).filter(k=>M[k].dirty===2).forEach(k=>{const i=k.indexOf(':'),kk=k.slice(0,i),id=k.slice(i+1),m=M[k];w.push({k:kk,id,doc:m.rev&&m.base?m.base:{id,_del:true},m:{rev:m.rev,dirty:0,base:null}})});await write(w)});
+/* Direct : le serveur signale par WebSocket qu'il y a du nouveau ; l'appareil relit alors avec sa propre session. Sans WebSocket, la lecture régulière continue. */
+S.direct={on:false};let ws=null,beat=0,tries=0,retry=0,want=0;
+const later=()=>{clearInterval(beat);ws=null;if(S.direct.on){S.direct.on=false;S.onChange('state')}clearTimeout(retry);if(S.user&&S.server)retry=setTimeout(direct,Math.min(6e4,2000*Math.pow(2,tries++)))};
+async function direct(){if(ws||!S.server||!S.user||typeof WebSocket==='undefined')return;ws=true;let r;try{r=await http('/api/live',{token:S.token()})}catch(e){return later()}if(!r.url){ws=null;return}if(!S.user){ws=null;return}
+ let w;try{w=ws=new WebSocket(r.url)}catch(e){return later()}const say=(topic,event,payload)=>w.send(JSON.stringify({topic,event,payload,ref:String(++want),join_ref:'1'})),T='realtime:'+r.topic;
+ w.onopen=()=>{say(T,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},private:false}});beat=setInterval(()=>{if(w.readyState===1)say('phoenix','heartbeat',{})},25e3)};
+ w.onmessage=e=>{let x;try{x=JSON.parse(e.data)}catch(q){return}if(x.topic!==T)return;if(x.event==='phx_reply'&&x.payload&&x.payload.status==='ok'&&!S.direct.on){S.direct.on=true;tries=0;S.onChange('state')}else if(x.event==='broadcast'){clearTimeout(S._d);S._d=setTimeout(()=>S.sync(),150+Math.random()*500)}else if(x.event==='phx_error'||x.event==='phx_close')w.close()};
+ w.onclose=()=>{if(ws===w)later()};w.onerror=()=>{try{w.close()}catch(e){}}}
+S.undirect=()=>{clearTimeout(retry);const w=ws;ws=null;clearInterval(beat);S.direct.on=false;if(w&&w.close)w.close()};
 window.Store=S;
 })();
