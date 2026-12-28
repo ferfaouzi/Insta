@@ -1,10 +1,10 @@
-# Rapport de tests, version 2.10.0
+# Rapport de tests, version 2.11.0
 
-Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
+Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 93 / 93 |
+| Règles et serveur (`npm test`) | 94 / 94 |
 | Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 82 / 82 |
 | Synchronisation et conflits | 25 / 25 |
@@ -18,6 +18,7 @@ Exécuté le 27 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
 | 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, trois copies, PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
 | 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 61 / 61 |
+| 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.

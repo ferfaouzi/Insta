@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.10.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.11.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -83,11 +83,11 @@ setInterval(tick,1000);
 
 /* ---- morceaux d'écran ---- */
 const btn=(a,t,c,i,d)=>'<button type="button" class="b '+(c||'')+'" data-act="'+a+'"'+(d?Object.keys(d).map(k=>' data-'+k+'="'+h(d[k])+'"').join(''):'')+'>'+(i?ic(i):'')+t+'</button>';
-const plate=p=>'<span class="pl '+p+'" title="'+h(C.PRIO[p])+'">'+p+'</span>';
+const plate=p=>'<span class="pl '+p+' c-'+C.prioC(D,p)+'" title="'+h(C.prioT(D,p))+'">'+p+'</span>';
 const stat=f=>C.toCheck(f)?'<span class="st check">À clôturer</span>':'<span class="st '+f.status+'">'+C.STATUS[f.status]+'</span>';
 const lamp=a=>a?'<span class="lamp '+a+'"><i></i>'+C.AVAIL[a]+'</span>':'';
 const eqOf=f=>f.equipName?C.eqName(f):'Équipement non précisé';
-const typeOf=f=>f.type?f.type.fr:f.desc?f.desc.slice(0,60):'Type non précisé';
+const typeOf=f=>f.type?C.typeT(f.type):f.desc?f.desc.slice(0,60):'Type non précisé';
 const techOf=f=>Array.from(new Set(C.ivOf(D,f.id).map(i=>i.tech))).join(', ')||f.agent||'';
 const eqLabel=e=>e?e.name+(e.shortName?' · '+e.shortName:''):'';
 const failCard=f=>{const r=C.repeats(D,f);return '<button type="button" class="it" data-act="fail" data-id="'+h(f.id)+'">'+plate(f.prio)+'<span class="bd"><span class="t">'+h(eqOf(f))+'</span><span>'+h(typeOf(f))+'</span><span class="m">N° '+h(f.no)+' · '+dt(f.downSince)+(f.plant?' · '+h(f.plant):'')+(techOf(f)?' · '+h(techOf(f)):'')+'</span><span class="f">'+stat(f)+lamp(C.curAvail(f))+(r>=(cfg().repeatN||3)?'<span class="st new">Répétée '+r+' fois</span>':'')+'</span></span><span class="rt nw b7">'+dur(C.downtime(f))+'</span></button>'};
@@ -100,7 +100,7 @@ const tar=(l,n,v,r)=>field(l,'<textarea id="i_'+n+'" name="'+n+'" rows="'+(r||2)
 const sel=(l,n,v,L,all)=>field(l,'<select name="'+n+'" id="i_'+n+'">'+(all!=null?'<option value="">'+all+'</option>':'')+(v&&L.indexOf(v)<0?[v].concat(L):L).map(x=>'<option value="'+h(x)+'"'+(String(v)===String(x)?' selected':'')+'>'+h(x)+'</option>').join('')+'</select>','i_'+n);
 const pkb=(l,a,v,ph,k)=>'<div class="fd"><span class="lb">'+l+'</span><button type="button" class="pk" data-act="'+a+'"'+(k?' data-k="'+k+'"':'')+'><span class="'+(v?'':'ph')+'">'+h(v||ph)+'</span>'+ic('right')+'</button></div>';
 const seg=(k,v,L,c)=>'<div class="seg '+(c||'')+'" role="radiogroup">'+L.map(x=>'<button type="button" role="radio" data-act="seg" data-k="'+k+'" data-val="'+h(x[0])+'" aria-checked="'+(v===x[0])+'">'+x[1]+'</button>').join('')+'</div>';
-const prioSeg=v=>seg('prio',v,['A','B','C'].map(p=>[p,plate(p)+h(C.PRIO[p])]),'v3');
+const prioSeg=v=>seg('prio',v,C.prioKeys(D).map(p=>[p,plate(p)+h(C.prioT(D,p))]),C.prioKeys(D).length>3?'v2':'v3');
 const avSeg=(k,v,L)=>seg(k,v,L.map(a=>[a,lamp(a)]),'v3');
 const hasCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const photoField=(l,k)=>'<div class="fd"><span class="lb">'+l+opt+'</span>'+thumbs(form[k],k)+'<div class="wrap mt">'+(hasCam()?btn('phcam','Prendre une photo','s t','cam',{f:k}):'')+btn('phfile','Choisir une image','s t','',{f:k})+'</div></div>';

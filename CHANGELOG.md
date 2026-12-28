@@ -1,5 +1,13 @@
 # Journal des changements
 
+## 2.11.0
+
+- « Listes » : l'administrateur ajoute ou retire des sites. Les cases « Lieu » de la feuille suivent cette liste. Un ancien BT garde son site.
+- Priorités : nom et couleur réglables, priorité D facultative, priorité proposée selon l'état de la machine.
+- Sous-catégories de pannes, sur plusieurs niveaux : « Panne électrique > Capteur > Absence de détection ». Elles apparaissent dans la case « Panne », la feuille, le PDF, l'export et la recherche. Les statistiques restent par type de panne.
+- La fiche machine a un site ; il est proposé à l'ouverture du BT.
+- Base de données : aucune modification de structure.
+
 ## 2.10.0
 
 - La feuille du BT se remplit directement. On touche une case : liste avec recherche, case à cocher, date et heure, texte avec choix habituels, signature. La valeur s'écrit sur la feuille.

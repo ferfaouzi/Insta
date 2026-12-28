@@ -147,3 +147,4 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .shw.a4{width:760px}.shw.a4 .ppr{max-width:none;width:760px}.shw.a4 .tp{height:26px}.shw.a4 .cel,.shw.a4 button.ckk{min-height:25px;padding-top:2px;padding-bottom:2px}
 #dlg .chs{max-height:34vh;overflow-y:auto}#dlg canvas.sign{flex:none}
 .ppr .rw,.ppr .gr{border:1px solid #444}.ppr .gr td{white-space:pre-line}.ppr .vs .tp .cel{height:auto}@media(max-width:480px){.shw:not(.a4) .gr th{font-size:10px;letter-spacing:-.3px;padding:3px 1px 3px 2px}}
+.pl.c-r{background:var(--A)}.pl.c-o{background:var(--B)}.pl.c-b{background:var(--C)}.pl.c-g{background:var(--go)}.pl.c-n{background:var(--mute)}

@@ -109,7 +109,7 @@ Elles marchent quand l'application est fermée. Elles s'arrêtent quand vous vou
 
 Un BT se fait entre deux agents. Chaque panne a son BT, avec le même numéro.
 
-**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les lignes, les zones et les câbles dans « Listes ».
+**La feuille se remplit directement** : touchez une case, choisissez ou écrivez, la valeur apparaît dessus. « Page entière » montre toute la feuille ; « Formulaire rapide » ouvre l'ancien écran. L'administrateur prépare les sites, les lignes, les zones, les câbles, les priorités et les sous-catégories de pannes (bouton « Détails ») dans « Listes ».
 
 1. **Ouvrir** : « Signaler » ou « Ouvrir un BT ». La machine, ce que vous voyez, le site (obligatoire), la ligne, la zone, la référence du câble, l'heure de début, votre équipe (A, B, C ou Centrale), votre signature, puis « Ouvrir le BT ».
 2. **Clôturer** : un autre agent ouvre le BT et touche « Clôturer le BT ». Ce qu'il a fait, la référence de la pièce changée, le début et la fin de son intervention, l'état de la machine, son équipe, sa signature. Le métier ne compte pas.
