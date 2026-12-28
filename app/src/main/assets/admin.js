@@ -2,6 +2,23 @@
 /* Espace administrateur : comptes, rôles et permissions, données de référence. Tout autre compte est refusé par core.js et par le serveur. */
 const LK={sites:'Sites',zones:'Zones',lines:'Lignes',articles:'Articles',cables:'Réf. câbles',teams:'Équipes',posts:'Postes',services:'Services',faults:'Types de panne',causes:'Causes de panne',prios:'Priorités',actions:'Actions rapides',hints:'Résolutions',groups:'Types d’intervention',families:'Familles',plants:'Usines',people:'Personnes'};
 const LKUP={zones:['sites','Site'],lines:['zones','Zone']};
+/* ---- « + Ajouter » dans les listes de choix : administrateur seulement (le serveur refuse les autres) ---- */
+const LONE={sites:'un site',zones:'une zone',lines:'une ligne',articles:'un article',cables:'une réf. câble',teams:'une équipe',faults:'un type de panne',causes:'une cause',actions:'une action',hints:'une résolution'};
+const mayPlus=r=>!!me&&me.role==='admin'&&!me.sim&&can(r);
+const plusBtn=x=>x?'<button type="button" class="b w mt plus" data-plus>'+ic('plus')+h(x.t)+'</button>':'';
+/* Ajoute une valeur à une liste. Rend son nom, ou rien si c'est refusé. */
+async function listPut(k,v,o){o=o||{};v=String(v||'').trim();const L=C.clone(C.listAll(D,k)),old=L.find(x=>C.low(C.nameOf(x))===C.low(v));
+ if(!v){toast('Écrivez d’abord le nom',true);return null}
+ if(old!==undefined){if(o.reuse&&!C.isOff(D,k,old)){toast('Déjà dans la liste');return C.nameOf(old)}toast(C.isOff(D,k,old)?'Déjà dans la liste, mais désactivé : activez-le dans Données':'Déjà dans la liste',true);return null}
+ L.push(o.two?{fr:v,de:o.de||''}:v);const p={};p[k]=L;if(o.up){p.up=Object.assign({},cfg().up);p.up[k]=Object.assign({},p.up[k]);p.up[k][v]=o.up}
+ return await act('settings',[p],'Ajouté')?v:null}
+const plusDlg=(t,html,save)=>dlgRun(dlgHd(t)+'<div class="mt">'+html+'</div><div class="row"><button type="button" class="b" data-x>Annuler</button><button type="button" class="b p" data-ok>Ajouter</button></div>',async(b,end)=>{if(!('ok' in b.dataset))return;const r=await save(n=>{const e=$('i_'+n);return e?e.value.trim():''});if(r)end(r)});
+const plusRef=(k,up)=>mayPlus('lists')?{t:'Ajouter '+LONE[k],go:q=>{const u=LKUP[k],U=u?C.list(D,u[0]).map(C.nameOf):[];return plusDlg('Ajouter '+LONE[k],tin('Nom','pn',q||'','autofocus')+(U.length?sel(u[1]+opt,'pu',U.indexOf(up)>=0?up:'',U,'Aucun'):''),async g=>{const n=await listPut(k,g('pn'),{up:g('pu'),reuse:true,two:['faults','actions','hints'].indexOf(k)>=0});return n&&{id:n,t:n}})}}:null;
+const eqCode=()=>{const L=C.live(D.e);let n=L.length+1,c;do{c='EQ-'+String(n++).padStart(3,'0')}while(L.some(x=>x.code===c));return c};
+/* pre : site, ligne et zone déjà choisis sur la feuille ; code : la recherche portait sur le code */
+const plusEq=(pre,code)=>mayPlus('equip')?{t:'Ajouter une machine',go:q=>{const x=pre?pre():{},dl=(k,l)=>'<datalist id="'+l+'">'+C.list(D,k).map(v=>'<option value="'+h(C.nameOf(v))+'">').join('')+'</datalist>',S=C.sites(D);
+ return plusDlg('Ajouter une machine',tin('Nom de la machine','pn',code?'':q||'','autofocus')+tin('Code unique','pc',code&&q?q:eqCode())+sel('Site','ps1',S.indexOf(x.site)>=0?x.site:'',S,'Non précisé')+'<div class="g2">'+tin('Zone'+opt,'pz',x.location||'','list="dlz" autocomplete="off"')+tin('Ligne'+opt,'pl',x.line||'','list="dll" autocomplete="off"')+'</div>'+dl('zones','dlz')+dl('lines','dll')+'<p class="mute sm">Le reste (marque, photo, numéro de série) se complète plus tard dans Machines.</p>',async g=>{const e=await act('equip',[{name:g('pn'),code:g('pc'),family:'Autre',site:g('ps1'),location:g('pz'),line:g('pl')}],'Machine ajoutée');return e&&{id:e.id,t:e.name,s:e.code}})}}:null;
+const plusPart=id=>mayPlus('part')?{t:'Ajouter une pièce',go:q=>plusDlg('Ajouter une pièce',tin('Référence','pr',q||'','autofocus')+tin('Désignation','pn',''),async g=>{const p=await act('part',[{ref:g('pr'),name:g('pn')}],'Pièce ajoutée');return p&&{id:id(p),t:p.ref+' · '+p.name}})}:null;
 const yn=v=>v===true?'1':v===false?'0':'';
 Object.assign(VIEWS,{
 users(p){

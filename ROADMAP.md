@@ -30,7 +30,8 @@
 | 3 | Mise en production de la 2.10 (avec la 2.9) | FAIT le 28 décembre 2026 |
 | 3 | Sites, priorités et sous-catégories de pannes réglés par l'administrateur (2.11) | FAIT ET TESTÉ dans un navigateur |
 | 3 | Deux interfaces, droits par rôle et par personne, annulation, prise en charge, numéro unique, zoom (2.12) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
-| 3 | Mise en production de la 2.12 (avec la 2.11) | NÉCESSITE MON AUTORISATION |
+| 3 | Mise en production de la 2.12 (avec la 2.11) | FAIT le 28 décembre 2026 |
+| 3 | « + Ajouter » dans les listes du BT et des formulaires, administrateur seulement (2.13) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Statuts en attente production ou transféré, import des lignes et des câbles | NON COMMENCÉ |
 | 3 | Concepteur de formulaire : libellé, obligatoire, rôle par case | NON COMMENCÉ |
 | 3 | Pièces de la feuille sorties du stock, PDF remplissable | NON COMMENCÉ |

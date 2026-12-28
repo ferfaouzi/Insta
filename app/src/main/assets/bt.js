@@ -66,7 +66,8 @@ function btSheet(f,n,w){
 
 /* ---- fiche à l'écran ---- */
 const box=c=>'<span class="bx" aria-hidden="true">'+(c?'X':'')+'</span>';
-const cks=(v,on)=>v.ck.map(c=>{const t=box(c[1])+h(c[0]);return on?'<button type="button" class="ckk" role="radio" aria-checked="'+!!c[1]+'" data-act="cell" data-c="'+v.id+'" data-v="'+h(c[2])+'">'+t+'</button>':'<span class="ckk">'+t+(c[1]?'<span class="vh"> : oui</span>':'')+'</span>'}).join('');
+const CKP={site:'sites',team:'teams',cteam:'teams'};
+const cks=(v,on)=>v.ck.map(c=>{const t=box(c[1])+h(c[0]);return on?'<button type="button" class="ckk" role="radio" aria-checked="'+!!c[1]+'" data-act="cell" data-c="'+v.id+'" data-v="'+h(c[2])+'">'+t+'</button>':'<span class="ckk">'+t+(c[1]?'<span class="vh"> : oui</span>':'')+'</span>'}).join('')+(on&&CKP[v.id]&&mayPlus('lists')?'<button type="button" class="ckk ckp" data-act="cellplus" data-k="'+v.id+'">+ Ajouter</button>':'');
 /* on : cases que la personne peut toucher ; bad : case à corriger. Sans « on », la feuille est seulement à lire. */
 function paper(f,p,i,N,k,on,bad){on=on||{};
  const dot='<span class="dot"></span>',B=id=>id===bad?' bad':'',tap=(id,t,v)=>'<button type="button" class="cel" data-act="cell" data-c="'+id+'" aria-label="'+h(CELLN[id]+' : '+(v?String(v).replace(/\n/g,', '):'vide, toucher pour remplir'))+'">'+t+'</button>',

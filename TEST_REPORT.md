@@ -1,4 +1,4 @@
-# Rapport de tests, version 2.12.0
+# Rapport de tests, version 2.13.0
 
 Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
@@ -17,9 +17,10 @@ Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
 | 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
 | 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, trois copies, PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
-| 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 61 / 61 |
+| 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 62 / 62 |
 | 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
 | 2.12 : deux interfaces, droits, annulation, deux prises en charge, double appui, direct, coupure et reconnexion, prévisualisation | 73 / 73 |
+| 2.13 : « + Ajouter » dans les listes, administrateur seulement ; deux agents sans bouton, ajout refusé | 39 / 39 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
