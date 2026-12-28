@@ -63,7 +63,7 @@ async function shCell(c,v){
  if(c==='av')return shSet({avail:v});
  if(c==='cav')return shSet({avail:v});
  if(c==='cteam')return shSet({team:v});
- if(c==='it'){r=await pick({title:'Votre équipe',items:C.TEAMS.map(t=>({id:t,t:btTeam(t)}))});return r&&shSet({team:r})}
+ if(c==='it'){r=await pick({title:'Votre équipe',items:C.teams(D).map(t=>({id:t,t:btTeam(t)}))});return r&&shSet({team:r})}
  if(c==='prio'){r=await pick({title:T,items:C.prioKeys(D).map(k=>({id:k,t:k+' = '+C.prioT(D,k)}))});return r&&shSet({prio:r},saved)}
  if(c==='start'){r=await askDt(T,saved?f.downSince:x.at);return r&&shSet(saved?{downSince:r}:{at:r},saved)}
  if(c==='desc'){const L=(cfg().faults||[]).map(a=>a.fr),t=cur('type');if(t&&L.indexOf(t.fr)<0)L.unshift(t.fr);r=await askTxt('Quelle panne ?',{items:L,sel:t?[t.fr]:[],sub:t&&t.sub,tree:k=>((cfg().faults||[]).find(a=>a.fr===k)||{}).sub||[],text:cur('desc'),label:'Décrire avec vos mots'});if(!r)return;const k=r.sel[0],q=k&&((cfg().faults||[]).find(a=>a.fr===k)||t),y=k?{fr:q.fr,de:q.de||''}:null;if(y&&r.sub.length)y.sub=r.sub;return shSet({type:y,desc:r.text},saved)}

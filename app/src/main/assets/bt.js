@@ -6,7 +6,7 @@ const btTeam=t=>t?t==='Centrale'?'Équipe centrale':'Équipe '+t:'';
 /* Trois copies du même BT, avec le même numéro : [couleur, à qui, teinte du PDF]. */
 const BTC={r:['Copie rose','agent qui déclare',[255,214,226]],j:['Copie jaune','agent qui clôture',[255,240,150]],w:['Copie blanche','originale',null]};
 const btCopy=f=>{const c=C.btClose(D,f);return f.declarantId===me.id?'r':c&&c.byId===me.id?'j':'w'};
-const teamSeg=(k,v)=>seg(k,v,C.TEAMS.map(t=>[t,t]),'v4');
+const teamSeg=(k,v)=>seg(k,v,C.teams(D).map(t=>[t,t]),'v4');
 const siteSeg=v=>seg('site',v,C.sites(D).map(t=>[t,t]),'v3');
 /* Site, ligne et zone proposés quand la machine change. */
 const place=(f,e)=>{if(e&&f.at4!==e.id){f.at4=e.id;f.site=C.siteOf(D,e)||f.site||'';f.line=e.line||f.line||''}};
@@ -34,7 +34,7 @@ function btSheet(f,n,w){
  /* la fiche simple : ce qu'a vu celui qui ouvre, ce qu'a fait celui qui clôture */
  if(!n){const c0=f.status==='done'?C.btClose(D,f):null,d=L('decl').pop(),A0=(f.availLog||[]).slice().sort((a,b)=>a.at-b.at),av=(A0[0]||{}).state,op=!!f.id&&C.isOpen(f),end=op&&w&&C.mayClose(me,f),on=end&&(w.avail||w.summary||w.csig||w.parts.length),
    c=c0||(on?{by:me.name,matr:me.matr,team:w.team,endAt:w.end,avail:w.avail,report:shSum(f,w),part:w.parts.join(', '),raw:w.csig,at:w.csig?Date.now():0}:null),all=f.id?C.ivOf(D,f.id):[],mine=op&&w&&all.find(i=>!i.end&&i.tech===me.name&&w.start),I=all.filter(i=>i!==mine),P=[].concat.apply([],I.map(i=>i.parts||[])),
-   ck3=(L,v,id)=>({ck:L.map(x=>[x[1],x[0]===v,x[0]]),id}),T=(t,id)=>ck3(C.TEAMS.map(x=>[x,x]),t,id),
+   ck3=(L,v,id)=>({ck:L.map(x=>[x[1],x[0]===v,x[0]]),id}),T=(t,id)=>ck3(C.teams(D).map(x=>[x,x]),t,id),
    /* un arrêt inconnu n'est jamais écrit « 0 min » */
    stop=()=>!f.id?'':!c0&&!(w&&w.end)?'Non renseigné':A0.length&&!A0.some(a=>a.state==='no')&&!f.minOverride?'Sans arrêt':c0?dur(c0.down):dur(C.downtime(Object.assign({},f,{endAt:w.end}))),row=i=>[dt(i.start),i.end?dt(i.end):'En cours',i.tech+(i.team?'\n'+btTeam(i.team):''),C.ivMin(i)?dur(C.ivMin(i)):'',[actTxt(i),/^Pièce changée/.test(i.obs||'')?i.obs:''].filter(Boolean).join('\n')];
   pages.push({b:[{r:[['BT N°',f.no],['Lieu',ck3(siteL(f.site).map(x=>[x,x]),f.site||(w&&w.site),'site')],['Machine',f.equipId||f.equipName?eqOf(f):'','mach'],['Code machine',e.code||'','code'],['Ligne',f.line,'line'],['Zone',f.zone,'zone'],['Réf. câble',f.cable,'cable']]},
@@ -116,7 +116,7 @@ const btAccess=f=>{const b=[],id=k=>({id:f.id,k});if(!C.isOpen(f))return b;
 Object.assign(VIEWS,{
 bts(p){
  const L=btList(p),t=btTab(p),s=(k,all,O)=>'<select data-p="'+k+'" aria-label="'+all+'"><option value="">'+all+'</option>'+O.map(o=>'<option value="'+o[0]+'"'+(p[k]===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
- return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'sheet'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'"><div class="g3 mt">'+s('cp','Blanches : tous les BT',[['r','Roses : ouverts par moi'],['j','Jaunes : clôturés par moi']])+s('site','Tous les sites',siteL('').map(x=>[x,x]))+s('team','Toutes les équipes',C.TEAMS.map(x=>[x,btTeam(x)]))+'</div>'+
+ return (can('create')?btn('nav','Ouvrir un BT','p w big1','plus',{v:'sheet'}):'')+'<div class="wrap mt">'+[['open','Ouverts'],['hold','En attente'],['done','Clôturés']].map(x=>'<button type="button" class="chip" data-act="bttab" data-v="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><input class="mt" type="search" data-ps placeholder="N° de BT, machine, agent, équipe…" aria-label="Chercher un bon de travail" value="'+h(p.text||'')+'"><div class="g3 mt">'+s('cp','Blanches : tous les BT',[['r','Roses : ouverts par moi'],['j','Jaunes : clôturés par moi']])+s('site','Tous les sites',siteL('').map(x=>[x,x]))+s('team','Toutes les équipes',C.teams(D).map(x=>[x,btTeam(x)]))+'</div>'+
  (can('quality')?'<div class="mt">'+btn('fbt','Déclaration qualité','s t','warn',{k:'qual'})+'</div>':'')+'<p class="b7 mt">'+pl(L.length,'bon de travail','bons de travail')+'</p>'+
  (L.slice(0,shown).map(btCard).join('')||gone({open:'Aucun BT ouvert.',hold:'Aucun BT en attente d’une pièce, d’une aide ou d’une décision.',done:'Aucun BT clôturé.'}[t]))+(L.length>shown?btn('more','Afficher plus','w mt t'):'')},
 bt(p){
