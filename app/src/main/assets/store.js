@@ -86,7 +86,9 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   for(let turn=0;turn<30;turn++){
    const by={};Object.keys(M).forEach(k=>{if(M[k].dirty===1){const t=S.tokens[M[k].by]?M[k].by:'';if(t)(by[t]=by[t]||[]).push(k)}});const who=Object.keys(by)[0];if(!who)break;
    const keys=by[who].sort((a,b)=>'uspehgtnbfirmca'.indexOf(a[0])-'uspehgtnbfirmca'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
-   const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent,v:30}});
+   /* Le mot de passe d'une autre personne n'est envoyé que s'il vient d'être remis à zéro ici : la copie locale peut être ancienne. */
+   const slim=s=>{const b=M[mk(s.k,s.id)].base;if(s.k!=='u'||s.id===who||!b||JSON.stringify(b.pw)!==JSON.stringify(s.doc.pw))return s;const d=Object.assign({},s.doc);delete d.pw;return Object.assign({},s,{doc:d})};
+   const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent.map(slim),v:30}});
    if(r._status===401){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(S.user&&who===S.user.id)throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous');continue}
    if(r._status===403&&r.gone){delete S.tokens[who];await A.setMeta('tokens',JSON.stringify(S.tokens));if(who===S.user.id)throw new C.Err('Ce compte a été désactivé');S.gone=false;continue}
    if(!r.res)throw new C.Err(r.error||'Réponse du serveur incorrecte');

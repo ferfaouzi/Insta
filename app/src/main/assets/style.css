@@ -150,7 +150,7 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .pl.c-r{background:var(--A)}.pl.c-o{background:var(--B)}.pl.c-b{background:var(--C)}.pl.c-g{background:var(--go)}.pl.c-n{background:var(--mute)}
 /* Espace agent, commandes de la feuille */
 .dl{display:block}.zmb .i{width:20px;height:20px;margin:0}
-.zmb{display:flex;flex-wrap:wrap}.zmb .chip{margin:0 5px 6px 0;padding:0 9px;min-width:38px;justify-content:center;min-height:40px;font-size:14px}.shb{display:block}.shx{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.zmb{display:flex;flex-wrap:wrap}.zmb .chip{margin:0 4px 6px 0;padding:0 8px;min-width:36px;justify-content:center;min-height:40px;font-size:14px}.shb{display:block}.shx{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .ags{display:flex;flex-wrap:wrap;align-items:center;font-size:14.5px}.ags>*{margin:0 8px 4px 0}.ags>span:last-child{color:var(--mute)}
 .st.s-OUVERT{background:var(--Abg);color:var(--A)}.st.s-RESTE_OUVERT,.st.s-EN_ATTENTE{background:var(--Bbg);color:var(--B)}.st.s-PRIS_EN_CHARGE,.st.s-INTERVENTION_EN_COURS{background:var(--Cbg);color:var(--C)}.st.s-CLOTURE{background:var(--Gbg);color:var(--go)}.st{white-space:normal}
 .pgr{display:flex;align-items:center;margin-bottom:10px}.pgr .b{margin:0}.pgr .b:nth-child(2){flex:1;margin:0 8px;min-width:0}.pgr .b:disabled{opacity:.4}

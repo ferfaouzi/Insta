@@ -110,7 +110,8 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
    for(const x of b.docs){
     if(!x||Core.KINDS.indexOf(x.k)<0||!x.doc||typeof x.id!=='string'||x.doc.id!==x.id){res.push({denied:'Fiche incorrecte'});continue}
     const old=seen.get(x.k+':'+x.id)||null;let d=x.doc;
-    if(x.k==='u'&&old&&!d._del&&!d.pw)d={...d,pw:old.doc.pw};
+    /* Le mot de passe d'une autre personne ne change que par une remise à zéro (à changer à la première connexion). Sinon c'est une vieille copie gardée sur l'appareil de l'administrateur : on garde celui du serveur. */
+    if(x.k==='u'&&old&&!d._del&&(!d.pw||x.id!==me.id&&Core.can(me,'users')&&!d.mustChange&&Core.goodPw(old.doc.pw)))d={...d,pw:old.doc.pw};
     d=Core.keepCosts(me,x.k,old&&old.doc,d,D.s.main,id=>(seen.get('p:'+id)||{}).doc,b.v>=22);
     if(old&&JSON.stringify(old.doc)===JSON.stringify(d)){res.push({rev:old.rev});continue}
     /* Même création envoyée deux fois (réponse perdue, double appui) : un seul BT, avec le numéro déjà donné. */

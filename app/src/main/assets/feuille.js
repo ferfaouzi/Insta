@@ -19,7 +19,7 @@ const shPrio=x=>x.safe?'A':x.prio||(x.avail?PRIO_OF(x):'');
 /* La feuille telle qu'elle sera : le BT enregistré, complété par la saisie en cours. */
 const shDoc=x=>Object.assign({},EMPTY,{no:x.no,equipId:x.equipId,equipName:x.equipName,shortName:(D.e[x.equipId]||{}).shortName||'',site:x.site,line:x.line,zone:x.zone,cable:x.cable,article:x.article,team:x.team,declarant:me.name,declarantId:me.id,downSince:x.at,createdAt:0,availLog:x.avail?[{at:x.at,state:x.avail}]:[],prio:shPrio(x),type:x.type,desc:x.desc,photos:x.photos});
 const shWork=x=>[x.actions.map(a=>a.fr).join(', '),x.report].filter(Boolean).join('\n');
-const shSum=(f,x)=>x.summary||C.ivOf(D,f.id).map(actTxt).concat(shWork(x)).filter(Boolean).join('\n');
+const shSum=(f,x)=>x.summary||C.ivOf(D,f.id).filter(i=>!(x.full&&!i.end&&i.tech===me.name)).map(actTxt).concat(shWork(x)).filter(Boolean).join('\n');
 /* Quelles cases cette personne peut remplir. */
 function shCan(f){const o={},on=s=>s.split(' ').forEach(k=>{o[k]=1});
  if(!f.id){on('mach code line zone cable article start prio desc sig site team av');return o}
