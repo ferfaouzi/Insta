@@ -4,6 +4,7 @@
 - Administrateur : bouton « + Ajouter » dans les listes de choix ouvertes depuis la feuille du BT et les formulaires (machine, site, zone, ligne, article, référence de câble, équipe, type de panne, cause, action, résolution, pièce). La valeur créée est choisie aussitôt.
 - Le texte cherché, le site, la zone et la ligne de la feuille sont repris dans la nouvelle fiche ; un doublon est refusé ou simplement choisi.
 - Les autres comptes ne voient pas ce bouton, et le serveur refuse leurs ajouts.
+- Le message « Votre saisie a été retrouvée » ne cache plus un message plus récent, comme « BT ouvert ».
 
 ## 2.12.0
 

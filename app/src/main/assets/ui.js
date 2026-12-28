@@ -24,7 +24,8 @@ const m=()=>document.querySelector('main');
 
 /* ---- messages et fenêtres ---- */
 let tt;
-function toast(s,bad){const t=$('toast');t.textContent=s;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},bad?4500:2800)}
+let toastN=0;
+function toast(s,bad){toastN++;const t=$('toast');t.textContent=s;t.className=bad?'bad':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},bad?4500:2800)}
 let dlgBack=null,dlgFrom=null;
 function openDlg(html,cls,onClose){dlgFrom=document.activeElement;const d=$('dlg');d.innerHTML='<div class="'+(cls||'')+'">'+html+'</div>';d.hidden=false;dlgBack=onClose||null;const f=d.querySelector('[autofocus]')||d.querySelector('button,input');if(f)f.focus()}
 function closeDlg(){const b=dlgBack;dlgBack=null;const d=$('dlg');d.hidden=true;d.innerHTML='';d.onclick=null;if(dlgFrom&&document.contains(dlgFrom))dlgFrom.focus();if(b)b()}
