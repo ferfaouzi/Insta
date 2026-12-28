@@ -11,7 +11,6 @@
 - Nouvelles cases : article, cause de la panne. Listes filtrées par site, zone et ligne.
 - Administration : droits par rôle et par personne, affectation, données de référence avec modifier, désactiver et supprimer, « Voir l'application comme un agent ».
 - Mise à jour en direct par WebSocket (Supabase Realtime), avec indicateur et reconnexion.
-- Connexion Google, active dès que `GOOGLE_CLIENT_ID` est donné au serveur. Voir `MISE-EN-LIGNE.md`.
 - Corrigé : modifier un compte depuis l'appareil qui l'avait créé remettait l'ancien mot de passe provisoire.
 - Les machines, pièces et listes ne sont plus modifiables que par l'administrateur.
 - Base de données : `0003_numeros.sql` ajoute un index et une table de compteur. Aucune fiche n'est modifiée.

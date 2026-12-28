@@ -31,4 +31,4 @@ const g = globalThis as any;
 const later = (p: Promise<unknown>) => g.EdgeRuntime.waitUntil(p);
 const sql = postgres(env('SUPABASE_DB_URL'), { prepare: false, max: 1, idle_timeout: 20 });
 const live = makeLive({ url: env('SUPABASE_URL'), anon: env('SUPABASE_ANON_KEY'), service: key, schema: 'pannes' } as any);
-Deno.serve(makeApi({ sql, Core: g.Core, Seed: { docs: () => g.Seed.online() }, adminPass: env('ADMIN_PASS'), photos, later, live, google: env('GOOGLE_CLIENT_ID') } as any));
+Deno.serve(makeApi({ sql, Core: g.Core, Seed: { docs: () => g.Seed.online() }, adminPass: env('ADMIN_PASS'), photos, later, live } as any));

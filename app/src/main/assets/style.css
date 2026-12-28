@@ -159,6 +159,6 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 #app.ag header span.sy{display:flex;align-items:center;white-space:nowrap;flex:none}#app.ag nav svg{width:22px;height:22px}
 .plein header,.plein nav,.plein .simb,.plein.essai:before{display:none!important}
 .li.lst{display:block}.li.lst.off>div:first-child{color:var(--mute)}.li.lst .wrap{margin-top:8px}
-.ggl{background:#fff;color:#1f1f1f;border:1px solid #747775}.ppr.vide{min-height:220px}
+.ppr.vide{min-height:220px}
 @media(max-width:420px){#app.ag header .sy:not(.w):not(.e){font-size:13px;padding:0 8px}#app.ag nav button{font-size:11px;min-height:58px}}
 @media(min-width:900px){#app.in.ag{display:flex}#app.in.ag nav{flex-direction:row;padding:0;overflow:visible;background:var(--card);border-top:1px solid var(--line);justify-content:center}#app.in.ag nav button{flex:none;flex-direction:column;min-width:130px;color:var(--mute);justify-content:center}#app.in.ag nav button[aria-current=true]{color:var(--ink);background:none}#app.in.ag main>*{max-width:1060px;margin-left:auto;margin-right:auto}}

@@ -125,7 +125,7 @@ const SUB={
   i.extCost=String(i.extCost||'').replace(',','.');if(i.extCost&&!(+i.extCost>=0))return toast('Coût externe incorrect',true);if(await act('intervention',[i.fid,i],'Intervention enregistrée'))back()},
  async equip(){grab();form.photo=(form.photos||[])[0]||'';if(await act('equip',[form],'Équipement enregistré'))back()},
  async part(){grab();form.photo=(form.photos||[])[0]||'';if(await act('part',[form],'Pièce enregistrée'))back()},
- async user(){grab();const x=Object.assign({},form),px={};C.RIGHTS.forEach(q=>{const v=x['x_'+q[0]];if(v==='1'||v==='0')px[q[0]]=v==='1';delete x['x_'+q[0]]});x.px=px;if(!x.login&&x.email)x.login=C.low(x.email).split('@')[0].replace(/[^a-z0-9._-]/g,'').slice(0,30);if(await act('user',[x,x.pass],'Compte enregistré'))back()},
+ async user(){grab();const x=Object.assign({},form),px={};C.RIGHTS.forEach(q=>{const v=x['x_'+q[0]];if(v==='1'||v==='0')px[q[0]]=v==='1';delete x['x_'+q[0]]});x.px=px;if(await act('user',[x,x.pass],'Compte enregistré'))back()},
  async comment(f){if(await act('comment',[f.dataset.id,f.text.value],'Commentaire ajouté'))redraw()},
  ai(f){const t=f.text.value.trim();if(!t&&!view.p.equipId)return toast('Choisissez une machine ou décrivez le problème',true);view.p.text=t;view.p.type='';view.p.res=1;redraw()},
  async prios(f){const p={},r={};['A','B','C','D'].forEach(k=>{p[k]={t:f['t'+k].value.trim(),c:f['c'+k].value};if(k==='D')p[k].on=f.onD.checked});['no','lim','ok'].forEach(k=>{r[k]=f['r_'+k].value});if(await act('settings',[{prios:p,prioRule:r}],'Enregistré'))redraw()},
@@ -192,7 +192,7 @@ Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0
    const v1=N?N.loadV1():localStorage.getItem('db');
    if(v1)try{const r=C.importV1(D,JSON.parse(v1));if(!await Store.putLocal(r.puts,'u-admin'))throw new Error('disque plein');setTimeout(()=>toast('Données de Pannes 1.x reprises : '+pl(r.log,'panne')+(r.timers?', '+pl(r.timers,'chrono en cours','chronos en cours'):'')),400)}
    catch(e){console.error(e);setTimeout(()=>toast('Les données de Pannes 1.x n’ont pas pu être lues. Elles restent intactes sur le téléphone.',true),400)}}
-  let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=s&&D.u[s.id];window._ready=true;const gu=/id_token=|error=/.test(location.hash)?await GOOGLE.back():null;if(gu){await enter(gu);window.onNative();pwa();return}GOOGLE.check();
+  let s=null;try{s=JSON.parse(await Store.meta('session')||'null')}catch(e){}const u=s&&D.u[s.id];window._ready=true;
   if(u&&!u._del&&u.active!==false&&s.until>Date.now()&&u.pw&&s.h===C.sha256(u.pw.hash))await enter(u,true);else render();window.onNative();pwa()
  }catch(e){console.error(e);$('app').innerHTML='<div class="lgn"><h2>L’application ne peut pas lire ses données</h2><p class="mt">Rien n’a été modifié. Redémarrez l’appareil et vérifiez qu’il reste de l’espace. Détail : '+h(e.message)+'</p></div>'}
 })();

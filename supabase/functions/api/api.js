@@ -1,7 +1,6 @@
 /* Serveur de l'application : connexion, envoi, lecture, photos. Les droits viennent de core.js, le même fichier que le téléphone.
    Aucune dépendance à Supabase ici : index.ts branche la base et le stockage, les tests branchent un PostgreSQL local. */
 import {newKey,unb64,deliver} from './webpush.js';
-import {verifyGoogle,newNonce,goodNonce} from './google.js';
 const DAY=864e5,ITER=60000;
 const te=s=>new TextEncoder().encode(s);
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -12,7 +11,7 @@ async function pbkdf2(pass,salt){const k=await crypto.subtle.importKey('raw',te(
 const letters=n=>{let s='';while(n>0){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
 class Bad extends Error{constructor(code,msg){super(msg);this.code=code}}
 
-export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=console.error,later=p=>p,site='https://github.com/ferfaouzi/Insta',pushHost=null,google='',googleGet,live=null}){
+export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=console.error,later=p=>p,site='https://github.com/ferfaouzi/Insta',pushHost=null,live=null}){
  if(!/^[a-z_]{3,30}$/.test(schema))throw new Error('schema');
  const T={};['docs','tokens','devices','fails','journal','abonnements','cles','compteurs'].forEach(t=>{T[t]=sql(schema+'.'+t)});   // « pannes » en production, « pannes_test » pour l'aperçu
  const read=async(q,k,id)=>{const r=(await q`select rev,data::text as data from ${T.docs} where kind=${k} and id=${id}`)[0];return r?{rev:Number(r.rev),doc:JSON.parse(r.data)}:null};
@@ -47,19 +46,6 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
    await q`insert into ${T.devices}(id,n) select ${device},coalesce(max(n),0)+1 from ${T.devices} on conflict(id) do nothing`;return (await q`select n from ${T.devices} where id=${device}`)[0].n});
   return [200,{token,user:row.doc,rev:row.rev,code:letters(n)}]}
 
- /* Connexion Google : compte trouvé par son identifiant Google, sinon par l'adresse que l'administrateur a autorisée. */
- const secret=async()=>{await sql`insert into ${T.cles} values('nonce',${hex(crypto.getRandomValues(new Uint8Array(32)))}) on conflict(k) do nothing`;return (await sql`select v from ${T.cles} where k='nonce'`)[0].v};
- async function gmail(b){
-  if(!google)throw new Bad(503,'La connexion Google n’est pas encore configurée');if(!b)return [200,{client:google,nonce:await newNonce(await secret())}];
-  if(typeof b.device!=='string'||!/^\w{4,60}$/.test(b.device))throw new Bad(400,'Demande incorrecte');
-  const g=await verifyGoogle(b.token,google,googleGet);if(!g||!await goodNonce(await secret(),g.nonce))return [401,{error:'Connexion Google refusée. Réessayez.'}];
-  if(!(await sql`insert into ${T.fails} values(${'google|'+g.nonce},1,now()) on conflict(k) do nothing returning k`).length)return [401,{error:'Connexion Google déjà utilisée. Réessayez.'}];
-  const L=(await users(sql)).filter(r=>!r.doc._del);let row=L.find(r=>r.doc.gsub===g.sub)||L.find(r=>!r.doc.gsub&&r.doc.email&&Core.low(r.doc.email)===g.email);
-  if(!row)return [403,{error:'Votre compte n’est pas encore autorisé. Veuillez contacter l’administrateur.',unknown:true}];if(row.doc.active===false)return [403,{error:'Ce compte est désactivé'}];
-  /* premier passage : l'identifiant Google, qui ne change jamais, est gardé ; le mot de passe provisoire n'est plus à changer */
-  if(!row.doc.gsub||row.doc.mustChange)row=await sql.begin(async q=>{await lock(q);const o=await read(q,'u',row.id),doc={...o.doc,gsub:g.sub,mustChange:false},rev=await maxRev(q)+1;await write(q,'u',row.id,rev,doc,row.id);await q`insert into ${T.journal}(uid,device,kind,id,rev,champs) values(${row.id},${b.device},'u',${row.id},${rev},'compte Google relié')`;return {id:row.id,rev,doc}});
-  return open(row,b.device,[])}
-
  async function auth(req){const t=(req.headers.get('authorization')||'').replace(/^Bearer /,'');if(!/^[0-9a-f]{64}$/.test(t))throw new Bad(401,'Connexion requise');
   const h=await sha(t),r=(await sql`select t.uid,t.device,d.data::text as data from ${T.tokens} t left join ${T.docs} d on d.kind='u' and d.id=t.uid where t.hash=${h} and t.expires>now()`)[0];
   if(!r)throw new Bad(401,'Connexion requise');const u=r.data&&JSON.parse(r.data);if(!u||u._del||u.active===false)throw Object.assign(new Bad(403,'Ce compte est désactivé'),{gone:true});return {user:u,hash:h,device:r.device}}
@@ -93,8 +79,8 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
   const m=ok?n:last+1,no=ok?d.no:m+'-'+await codeOf();await q`insert into ${T.compteurs}(k,n) values('bt',${Math.max(m,last)}) on conflict(k) do update set n=greatest(${T.compteurs}.n,excluded.n)`;return no}
  /* Raison d'un refus, en clair. */
  const why=(me,k,o,d,end)=>k==='f'&&o?o.status==='cancelled'?'Ce BT a été annulé':o.status==='done'?'Ce BT est déjà clôturé':d.status==='cancelled'&&(o.agent||o.recv)?Core.TAKEN:d.agent&&o.agent&&d.agent!==o.agent?'Ce BT est déjà pris en charge par '+o.agent:end?'Clôture refusée : un autre agent que celui qui a ouvert le BT doit signer':'Droits insuffisants':'Droits insuffisants';
- /* Fiche d'un collègue : ni mot de passe, ni adresse Gmail, ni réglages de droits. */
- const pub=(me,k,d)=>{if(k!=='u'||d.id===me.id)return d;const o={...d};delete o.pw;if(!Core.can(me,'users')){delete o.email;delete o.gsub;delete o.px}return o};
+ /* Fiche d'un collègue : ni mot de passe, ni réglages de droits. */
+ const pub=(me,k,d)=>{if(k!=='u'||d.id===me.id)return d;const o={...d};delete o.pw;if(!Core.can(me,'users')){delete o.px}return o};
  async function store(a,b,news){
   if(!Array.isArray(b.docs)||b.docs.length>200)throw new Bad(400,'Demande incorrecte');
   return sql.begin(async q=>{await lock(q);const res=[];
@@ -124,7 +110,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
     if(!old&&x.k==='b')d={...d,srvAt:Date.now()};   // heure du serveur, à côté de celle du téléphone
     if(x.k==='u'){await flush();const L=await users(q);
      if(old&&old.doc.role==='admin'&&!old.doc._del&&old.doc.active!==false&&(d._del||d.role!=='admin'||d.active===false)&&!L.some(r=>r.id!==x.id&&!r.doc._del&&r.doc.role==='admin'&&r.doc.active!==false)){res.push({denied:'Il faut garder au moins un administrateur'});continue}
-     if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&(Core.low(r.doc.login)===Core.low(d.login)||(d.email&&Core.low(r.doc.email)===Core.low(d.email))))){res.push({denied:'Identifiant ou adresse Gmail déjà utilisé'});continue}
+     if(!d._del){if(!Core.goodPw(d.pw)||!Core.ROLES[d.role]||!/^[a-z0-9._-]{3,30}$/.test(Core.low(d.login))||L.some(r=>r.id!==x.id&&!r.doc._del&&(Core.low(r.doc.login)===Core.low(d.login)))){res.push({denied:'Identifiant déjà utilisé'});continue}
       if(old&&JSON.stringify(old.doc.pw)!==JSON.stringify(d.pw))await q`delete from ${T.tokens} where uid=${x.id} and hash<>${a.hash}`}}
     let ren=x.k==='b'&&!old?d:null;
     if(x.k==='f'&&!old&&!d._del){await flush();const no=await number(q,d,D.s.main,codeOf);
@@ -150,9 +136,8 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
   try{
    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:HEAD});
    const u=new URL(req.url),p=u.pathname.replace(/^\/functions\/v1/,''),post=req.method==='POST';
-   if(p==='/api/health'){await setup();return send(200,{app:'insta',v:3,google:!!google})}
+   if(p==='/api/health'){await setup();return send(200,{app:'insta',v:3})}
    if(p==='/api/login'&&post){await setup();const ip=(req.headers.get('x-forwarded-for')||'?').split(',')[0].trim().slice(0,60);return send(...await login(await body(req,1e5),ip))}
-   if(p==='/api/google'){await setup();return send(...await gmail(post?await body(req,2e4):null))}
    const a=await auth(req);
    if(p==='/api/logout'&&post){await sql`delete from ${T.tokens} where hash=${a.hash}`;await sql`delete from ${T.abonnements} where uid=${a.user.id} and device=${a.device}`.catch(()=>{});return send(200,{ok:true})}
    if(p==='/api/push'&&post)return send(...await push(a,await body(req,8e6)));

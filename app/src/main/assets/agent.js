@@ -48,7 +48,7 @@ mes(p){
  const t=p.t||'on',L=C.live(D.f).filter(f=>!f.sample&&mineOf(f)&&C.isOpen(f)===(t==='on')).sort((a,b)=>b.downSince-a.downSince);
  return '<div class="wrap">'+[['on','En cours'],['off','Terminés']].map(x=>'<button type="button" class="chip" data-act="mest" data-k="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div><div class="mt">'+agList(L,t==='on'?'Vous n’avez aucun BT en cours.':'Vous n’avez aucun BT terminé.')+'</div>'},
 moi(){
- return '<section class="card" style="margin-top:0"><h2>'+h(me.name)+'</h2>'+kv([['Fonction',C.ROLES[me.role]],['Matricule',me.matr],['Gmail',me.email],['Service',me.service],['Poste',me.post],['Équipe',me.team?btTeam(me.team):''],['Site',me.site],['Zone',me.zone],['Ligne',me.line]])+'<div class="g2 mt">'+(me.gmail||me.gsub?'':btn('nav','Changer mon mot de passe','','',{v:'pw'}))+btn('logout','Se déconnecter','d','out')+'</div></section>'+
+ return '<section class="card" style="margin-top:0"><h2>'+h(me.name)+'</h2>'+kv([['Fonction',C.ROLES[me.role]],['Matricule',me.matr],['Service',me.service],['Poste',me.post],['Équipe',me.team?btTeam(me.team):''],['Site',me.site],['Zone',me.zone],['Ligne',me.line]])+'<div class="g2 mt">'+btn('nav','Changer mon mot de passe','','',{v:'pw'})+btn('logout','Se déconnecter','d','out')+'</div></section>'+
  '<section class="card"><h2>Affichage</h2>'+seg('theme',theme,[['auto','Auto'],['light','Clair'],['dark','Sombre']],'h')+'</section>'+(me.sim?'':NOTIF.card())+'<p class="mute sm mt">'+h(brand())+', version '+VERSION+(Store.state.last?'. Dernière synchronisation : '+dt(Store.state.last):'')+'</p>'}
 });
 /* La page d'un BT : simple pour l'agent, complète pour l'administrateur. */
@@ -84,14 +84,3 @@ const AGENT={on:{
  simoff(){me=D.u[me.id];form=null;hist=[];view={v:'users',p:{}};closeDlg0();render()}
 }};
 const askWhy=f=>{let why='';const r=dlgRun(dlgHd('Annulation du bon de travail')+'<p><b>BT '+h(f.no)+'</b> · '+h(eqOf(f))+'</p><p class="mt">La machine a-t-elle repris son fonctionnement normal sans intervention ?</p><p class="lb mt">Motif obligatoire</p><div class="wrap">'+C.WHY.map(w=>'<button type="button" class="chip" data-w="'+h(w)+'" aria-pressed="false">'+h(w)+'</button>').join('')+'</div><label class="f mt" for="wn">Précision</label><textarea id="wn" rows="2" maxlength="500"></textarea><div class="row"><button type="button" class="b" data-x>Retour</button><button type="button" class="b d" data-ok>Confirmer l’annulation</button></div>',(b,end)=>{if('w' in b.dataset){why=b.dataset.w;document.querySelectorAll('#dlg [data-w]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.w===why))}else if('ok' in b.dataset){const note=$('wn').value.trim();if(!why)return toast('Choisissez le motif',true);if(why==='Autre motif'&&!note)return toast('Précisez le motif',true);end({why,note})}});return r};
-
-/* ---- connexion Google : la page de Google rend un jeton, vérifié ensuite par le serveur. Aucun mot de passe ni secret ici. ---- */
-const GOOGLE={ok:false,
- /* Le bouton n'existe que si le serveur est configuré, et jamais dans l'APK : Google refuse cette connexion dans une fenêtre d'application. */
- async check(){if(!Store.server||N||GOOGLE.ok||!/^https?:$/.test(location.protocol))return;try{const r=await Store.http('/api/health',{timeout:8000});if(r.google){GOOGLE.ok=true;if(!me)render()}}catch(e){}},
- async go(){const r=await Store.http('/api/google',{timeout:15000});if(!r.client)throw new C.Err(r.error||'Connexion Google indisponible');const st=C.hex?C.uid()+C.uid():C.uid();await Store.setMeta('gstate',st);location.href='https://accounts.google.com/o/oauth2/v2/auth?'+[['client_id',r.client],['redirect_uri',location.origin+'/'],['response_type','id_token'],['scope','openid email profile'],['nonce',r.nonce],['state',st],['prompt','select_account']].map(x=>x[0]+'='+encodeURIComponent(x[1])).join('&')},
- /* Retour de Google : rend le compte ouvert, ou null. */
- async back(){const q={};location.hash.slice(1).split('&').forEach(x=>{const i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1))});if(!q.id_token&&!(q.error&&q.state))return null;history.replaceState(null,'',location.pathname);const st=await Store.meta('gstate');await Store.setMeta('gstate','');
-  if(q.error){logErr='Connexion Google annulée.';return null}if(!st||q.state!==st){logErr='Connexion Google refusée. Réessayez.';return null}
-  const r=await Store.googleLogin(q.id_token);if(r.user)return r.user;logErr=r.refused||'Le serveur ne répond pas. Réessayez.';return null}};
-AGENT.on.gmail=async(d,b)=>{b.disabled=true;try{await GOOGLE.go()}catch(e){b.disabled=false;toast(e instanceof C.Err?e.message:'Le serveur ne répond pas. Réessayez.',true)}};

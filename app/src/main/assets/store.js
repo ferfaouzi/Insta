@@ -57,7 +57,6 @@ S.http=http;
 async function deviceId(){let d=await A.meta('device');if(!d){d='d'+C.uid();await A.setMeta('device',d)}return d}
 /* Connexion au serveur. Rend {user} si acceptée, {refused} si le mot de passe est faux, {offline} si le serveur ne répond pas. */
 S.remoteLogin=async(url,login,pass)=>{let r;try{r=await http('/api/login',{url,body:{login,pass,device:await deviceId()},timeout:6000})}catch(e){return {offline:true}}return opened(r)};
-S.googleLogin=async token=>{let r;try{r=await http('/api/google',{body:{token,device:await deviceId()},timeout:15000})}catch(e){return {offline:true}}return opened(r)};
 async function opened(r){
  if(r._status===401||r._status===403||r._status===429)return {refused:r.error||'Identifiant ou mot de passe incorrect'};if(!r.token)return {offline:true};
  await queue(async()=>{const m=M['u:'+r.user.id];if(!m||!m.dirty||!S.server)await write([{k:'u',id:r.user.id,doc:r.user,m:{rev:r.rev,dirty:0,base:null}}])});S.tokens[r.user.id]=r.token;await A.setMeta('tokens',JSON.stringify(S.tokens));S.code=r.code;await A.setMeta('code',r.code);return {user:D.u[r.user.id]}}
