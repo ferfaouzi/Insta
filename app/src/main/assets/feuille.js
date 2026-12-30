@@ -95,14 +95,14 @@ sheet(p){
  const f=p.id?D.f[p.id]:null;if(p.id?!f||f._del||!C.isOpen(f):!can('create'))return p.id?gone('Ce BT est clôturé ou n’existe plus.'):no();if(!form)form=shInit(p);const x=form;
  const dup=!f&&x.equipId&&C.live(D.f).filter(q=>q.equipId===x.equipId&&C.isOpen(q)&&!q.endAt&&!q.sample).sort((a,b)=>b.downSince-a.downSince)[0];
  view.t=f?'BT '+f.no:agentOn()?'Nouveau BT':'Ouvrir un BT';const ag=agentOn();
- return '<form data-sub="sheet">'+(ag?agTop(f):'')+shBar(1)+(dup?'<div class="al mt"><b>Déjà signalée : BT '+h(dup.no)+'</b><br>'+h(typeOf(dup))+'<div class="mt">'+btn('bt','Ouvrir ce BT','s p','',{id:dup.id})+'</div></div>':'')+shPaper(f||shDoc(x),x,f?ag?'j':btCopy(f):'r')+
+ return '<form data-sub="sheet">'+(ag?agTop(f):'')+shBar(1)+(dup?'<div class="al mt"><b>Déjà signalée : BT '+h(dup.no)+'</b><br>'+h(typeOf(dup))+'<div class="mt">'+btn('bt','Ouvrir ce BT','s p','',{id:dup.id})+'</div></div>':'')+shPaper(f||shDoc(x),x)+
  (f&&ag?agWork(f):f?C.mayClose(me,f)?'<div class="stick"><button class="b g w big1">Clôturer le BT</button></div>':'<p class="al i mt">Vous avez ouvert ce BT. Un autre agent doit le clôturer.</p>':
   '<div class="card mt"><label class="ck"><input type="checkbox" name="safe"'+(x.safe?' checked':'')+'>Danger pour les personnes (priorité A)</label>'+photoField('Photo de la panne','photos')+'</div><div class="stick"><button class="b p w big1">'+(ag?'Déclarer la panne':'Ouvrir le BT')+'</button></div>'+(ag?'':'<div class="wrap">')+(ag?'':btn('nav','Formulaire rapide','s t','',{v:'decl'})+btn('chrono','Lancer seulement le chrono','s t','timer')+'</div>'))+'</form>'}
 });
 const shBar=on=>{const z=zmOf(),b=(k,t,l)=>'<button type="button" class="chip" data-act="zm" data-z="'+k+'"'+(l?' aria-label="'+l+'"':' aria-pressed="'+(z===k)+'"')+'>'+t+'</button>';return '<div class="shb"><div class="zmb" role="group" aria-label="Taille de la feuille">'+b('lect','Lecture')+b('larg','Largeur')+b('page','Page')+b('-','−','Zoom arrière')+b('+','+','Zoom avant')+'<button type="button" class="chip" data-act="plein" aria-label="'+(plein?'Quitter le plein écran':'Plein écran')+'" aria-pressed="'+plein+'">'+'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(plein?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')+'"/></svg></button></div>'+(on?'<p class="mute sm">Touchez une case pour la remplir.</p>':'')+'</div>'};
 let plein=false;
 /* La feuille : le même modèle que le PDF, avec les cases à toucher. */
-function shPaper(f,x,k){const on=shCan(f),s=btSheet(f,0,x)[0],w=zmW();return '<div class="shx"><div class="shw'+(w?' a4':'')+'"'+(w?' style="zoom:'+w.toFixed(3)+'"':'')+'>'+paper(f,s,1,1,k,on,x.bad)+'</div></div>'}
+function shPaper(f,x){const on=shCan(f),s=btSheet(f,0,x)[0],w=zmW();return '<div class="shx"><div class="shw'+(w?' a4':'')+'"'+(w?' style="zoom:'+w.toFixed(3)+'"':'')+'>'+paper(f,s,1,1,on,x.bad)+'</div></div>'}
 TITLES.sheet='Bon de travail';FORMS.push('sheet');
 let a4T=0;window.addEventListener('resize',()=>{if(!me||!zmW()||['bt','sheet','todo'].indexOf(view.v)<0||!$('dlg').hidden)return;clearTimeout(a4T);a4T=setTimeout(redraw,150)});
 

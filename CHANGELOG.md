@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 2.14.0
+- Le BT est une seule feuille au lieu de trois copies : partie rose pour celui qui déclare, partie jaune pour celui qui intervient et clôture, chacune avec sa signature. Même présentation sur le PDF.
+- Le carnet filtre « Ouverts par moi » et « Clôturés par moi » ; les anciens BT s'affichent aussi sur une seule feuille.
+
 ## 2.13.0
 - Administrateur : bouton « + Ajouter » dans les listes de choix ouvertes depuis la feuille du BT et les formulaires (machine, site, zone, ligne, article, référence de câble, équipe, type de panne, cause, action, résolution, pièce). La valeur créée est choisie aussitôt.
 - Le texte cherché, le site, la zone et la ligne de la feuille sont repris dans la nouvelle fiche ; un doublon est refusé ou simplement choisi.
