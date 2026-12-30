@@ -1,9 +1,9 @@
 'use strict';
 /* Espace administrateur : comptes, rôles et permissions, données de référence. Tout autre compte est refusé par core.js et par le serveur. */
-const LK={sites:'Sites',zones:'Zones',lines:'Lignes',articles:'Articles',cables:'Réf. câbles',teams:'Équipes',posts:'Postes',services:'Services',faults:'Types de panne',causes:'Causes de panne',prios:'Priorités',actions:'Actions rapides',hints:'Résolutions',groups:'Types d’intervention',families:'Familles',plants:'Usines',people:'Personnes'};
+const LK={sites:'Sites',zones:'Zones',lines:'Lignes',articles:'Articles',cables:'Réf. câbles',teams:'Équipes',posts:'Postes',services:'Services',faults:'Types de panne',causes:'Causes de panne',prios:'Priorités',actions:'Actions rapides',hints:'Résolutions',groups:'Types d’intervention',families:'Familles',plants:'Usines',skills:'Compétences',people:'Personnes'};
 const LKUP={zones:['sites','Site'],lines:['zones','Zone']};
 /* ---- « + Ajouter » dans les listes de choix : administrateur seulement (le serveur refuse les autres) ---- */
-const LONE={sites:'un site',zones:'une zone',lines:'une ligne',articles:'un article',cables:'une réf. câble',teams:'une équipe',faults:'un type de panne',causes:'une cause',actions:'une action',hints:'une résolution'};
+const LONE={sites:'un site',zones:'une zone',lines:'une ligne',articles:'un article',cables:'une réf. câble',teams:'une équipe',faults:'un type de panne',causes:'une cause',actions:'une action',hints:'une résolution',skills:'une compétence'};
 const mayPlus=r=>!!me&&me.role==='admin'&&!me.sim&&can(r);
 const plusBtn=x=>x?'<button type="button" class="b w mt plus" data-plus>'+ic('plus')+h(x.t)+'</button>':'';
 /* Ajoute une valeur à une liste. Rend son nom, ou rien si c'est refusé. */

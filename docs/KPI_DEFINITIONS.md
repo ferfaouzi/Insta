@@ -18,4 +18,16 @@ Formules de `core.js`, fonction `stats`. Un indicateur sans données affiche « 
 | Moyenne du compteur | (cumul du dernier relevé − cumul du plus ancien des 90 jours avant lui) ÷ jours entre les deux | unité par jour | Affichée à partir d'un jour d'écart. Sert seulement à estimer une date |
 | Pannes avant et après une analyse | Pannes de la même machine et du même type, sur N jours avant la première action faite et N jours après la dernière | nombre | N = jours écoulés depuis la dernière action, 90 au plus. Rien n'est affiché avant un jour entier. Peu de jours donnent un chiffre fragile : le verdict reste humain |
 
+## Production déclarée (2.15)
+
+Fonctions `prodSum` et `stops`. Source : saisie à la main, jamais une machine.
+
+| Indicateur | Formule | Remarque |
+|---|---|---|
+| Taux de réalisation | bonnes ÷ prévues | Seulement les déclarations qui ont un objectif ; l'écran dit combien |
+| Taux de rebut | rebut ÷ (bonnes + rebut) | Seulement les déclarations où le rebut est indiqué |
+| Arrêts déclarés | somme des arrêts des BT, coupés aux limites de la période | Même calcul que le temps d'arrêt |
+
+Les unités différentes ne sont jamais additionnées. TRS, cadence et temps d'ouverture ne sont pas calculés : il manque la cadence théorique, les horaires et une source de l'usine.
+
 Pas encore calculés, faute de données : respect des délais de réponse, arriéré en heures.

@@ -1,10 +1,10 @@
-# Rapport de tests, version 2.14.0
+# Rapport de tests, version 2.15.0
 
-Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
+Exécuté le 30 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 110 / 110 |
+| Règles et serveur (`npm test`) | 120 / 120 |
 | Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 82 / 82 |
 | Synchronisation et conflits | 25 / 25 |
@@ -21,6 +21,7 @@ Exécuté le 28 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
 | 2.12 : deux interfaces, droits, annulation, deux prises en charge, double appui, direct, coupure et reconnexion, prévisualisation | 73 / 73 |
 | 2.13 : « + Ajouter » dans les listes, administrateur seulement ; deux agents sans bouton, ajout refusé | 39 / 39 |
+| 2.15 : tableau de bord, production, aide, affectation, passation, briefing, quatre comptes, saisie hors ligne, droit retiré, fichiers, 360 px | 55 / 55 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
@@ -34,6 +35,7 @@ Simultanéité, sur PostgreSQL local : 50 créations en même temps avec le mêm
 ## Non testé
 
 
+- 2.15 sur un vrai téléphone, et avec beaucoup de déclarations de production.
 - Carnet de BT : signature au doigt sur un vrai téléphone, impression sur papier.
 - Notifications par le vrai service de Google, sur un vrai téléphone.
 - Étiquettes sur une vraie imprimante, puis scannées avec une vraie caméra.
