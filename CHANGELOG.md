@@ -1,5 +1,14 @@
 # Journal des changements
 
+## 2.17.0
+- Qualité : non-conformité déclarée depuis un BT ou seule, lot suspect ou bloqué, décision sur le lot réservée à une personne autorisée, recherche de la cause, actions avec un responsable et une date, vérification de l'efficacité, clôture avec conclusion. Historique jamais effacé. PDF et Excel.
+- Contrôles : première pièce, après intervention, échantillonnage. Une mesure est jugée seulement si l'administrateur a saisi une limite avec le document de l'entreprise. L'application ne propose aucune limite.
+- Documents : fiches avec texte, photos et PDF (5 Mo), validées avant d'être montrées, accès réservé possible à certains services. Recherche par mots. Sous un BT, « Documents utiles » propose des fiches validées et dit pourquoi. « Garder la solution » prépare une fiche depuis un BT.
+- Messages entre services, liés à un BT, une machine, une non-conformité ou un document. Demande de validation, réunion, « J'ai vu » volontaire, transmission au chef. Seuls les services concernés, les personnes prévenues et l'administrateur lisent.
+- Correction : une notification touchée pendant une synchronisation ouvre bien la panne, au lieu de l'accueil.
+- Cinq droits réglables, non donnés au départ, sauf la qualité au rôle Qualité.
+- Base de données : aucun changement de structure. La fonction `api` doit être publiée avant la page.
+
 ## 2.16.0
 - Planning de l'équipe par semaine, pour l'administrateur : matin, après-midi, nuit, journée, repos, congé, formation, absent. Remplissage rapide, copie de la semaine précédente, effectif prévu par jour, Excel et PDF à afficher (sans le motif des absences).
 - Chaque agent voit son planning, et seulement le sien, dans son profil. Il est prévenu d'un changement.

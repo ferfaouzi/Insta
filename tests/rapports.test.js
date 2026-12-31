@@ -7,7 +7,7 @@ const call=async(p,o={})=>{const r=await fetch(s.url+p,{method:o.body?'POST':'GE
 const push=async(t,...docs)=>(await call('/api/push',{t,body:{v:30,docs:docs.map(d=>({rev:0,...d,id:d.doc.id}))}})).j.res,one=async(t,k,doc,rev)=>(await push(t,{k,doc,rev:rev||0}))[0];
 const cur=async(k,id)=>{const r=(await s.sql`select rev,data::text as d from pannes.docs where kind=${k} and id=${id}`)[0];return r&&{rev:Number(r.rev),doc:JSON.parse(r.d)}};
 const world=async()=>{const D=C.empty();(await s.sql`select kind,data::text as d from pannes.docs`).forEach(r=>{const x=JSON.parse(r.d);D[r.kind][x.id]=x});return D};
-const ord='uspehgtnbfirmcaqvdow';
+const ord='uspehgtnbfirmcaqvdowjzykx';
 async function op(who,name,args){const D=await world(),r=C.run(D,ME[who],name,args),L=[];for(const [k,d] of r.puts.slice().sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])))L.push({k,doc:d,rev:((await cur(k,d.id))||{rev:0}).rev});const res=await push(T[who],...L);return {result:r.result,docs:L,denied:res.filter(x=>x.denied||x.conflict)}}
 const no=async(w,name,args,re)=>{const D=await world();A.throws(()=>C.run(D,ME[w],name,args),re)};
 const pull=async w=>(await call('/api/pull?since=0',{t:T[w]})).j.docs,day=n=>C.addDays(C.dayOf(Date.now()),n||0,'day'),W=C.monday(day());

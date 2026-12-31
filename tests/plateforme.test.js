@@ -7,7 +7,7 @@ const call=async(p,o={})=>{const r=await fetch(s.url+p,{method:o.body?'POST':'GE
 const push=async(t,...docs)=>(await call('/api/push',{t,body:{v:30,docs:docs.map(d=>({rev:0,...d,id:d.doc.id}))}})).j.res,one=async(t,k,doc,rev)=>(await push(t,{k,doc,rev:rev||0}))[0];
 const cur=async(k,id)=>{const r=(await s.sql`select rev,data::text as d from pannes.docs where kind=${k} and id=${id}`)[0];return r&&{rev:Number(r.rev),doc:JSON.parse(r.d)}};
 const world=async()=>{const D=C.empty();(await s.sql`select kind,data::text as d from pannes.docs`).forEach(r=>{const x=JSON.parse(r.d);D[r.kind][x.id]=x});return D};
-async function op(who,name,args,D){D=D||await world();const r=C.run(D,ME[who],name,args),L=[],ord='uspehgtnbfirmcaqvdow';for(const [k,d] of r.puts.slice().sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])))L.push({k,doc:d,rev:((await cur(k,d.id))||{rev:0}).rev});const res=await push(T[who],...L);return {result:r.result,docs:L,res,denied:res.filter(x=>x.denied||x.conflict)}}
+async function op(who,name,args,D){D=D||await world();const r=C.run(D,ME[who],name,args),L=[],ord='uspehgtnbfirmcaqvdowjzykx';for(const [k,d] of r.puts.slice().sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])))L.push({k,doc:d,rev:((await cur(k,d.id))||{rev:0}).rev});const res=await push(T[who],...L);return {result:r.result,docs:L,res,denied:res.filter(x=>x.denied||x.conflict)}}
 const refresh=async w=>{ME[w]=(await cur('u',ME[w].id)).doc};
 let EQ;const decl=(w,x)=>op(w,'declare',[{equipId:EQ,prio:'A',avail:'no',declarant:'x',desc:'arrêt',team:'A',site:'Site 1',dev:'Z',sig:'s1',...x}]);
 before(async()=>{s=await start({live:{async info(){return {url:'ws://x',topic:'t'}},async send(){pings++}}});

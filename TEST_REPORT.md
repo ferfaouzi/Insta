@@ -1,10 +1,10 @@
-# Rapport de tests, version 2.16.0
+# Rapport de tests, version 2.17.0
 
 Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, données inventées.
 
 | Suite | Résultat |
 |---|---|
-| Règles et serveur (`npm test`) | 131 / 131 |
+| Règles et serveur (`npm test`) | 138 / 138 |
 | Parcours complet d'une panne | 53 / 53 |
 | Toutes les pages | 82 / 82 |
 | Synchronisation et conflits | 25 / 25 |
@@ -15,7 +15,7 @@ Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 40 / 40 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
-| 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
+| 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 31 / 31 |
 | 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, une feuille en deux parties (2.14), PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
 | 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 62 / 62 |
 | 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |
@@ -23,6 +23,7 @@ Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.13 : « + Ajouter » dans les listes, administrateur seulement ; deux agents sans bouton, ajout refusé | 39 / 39 |
 | 2.15 : tableau de bord, production, aide, affectation, passation, briefing, quatre comptes, saisie hors ligne, droit retiré, fichiers, 360 px | 55 / 55 |
 | 2.16 : planning, horaires, planning de l'agent, import de production hors ligne, rapport de poste, rapport du mois, fichiers relus, 360 px | 46 / 46 |
+| 2.17 : non-conformité hors ligne, lot bloqué, limites, contrôle, document avec PDF envoyé et relu, solution proposée sur un BT, messages et validation entre deux services, droits, 360 px | 62 / 62 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.
@@ -36,7 +37,7 @@ Simultanéité, sur PostgreSQL local : 50 créations en même temps avec le mêm
 ## Non testé
 
 
-- 2.15 et 2.16 sur un vrai téléphone, et avec beaucoup de déclarations de production.
+- 2.15, 2.16 et 2.17 sur un vrai téléphone, et avec beaucoup de déclarations de production.
 - Import d'un vrai fichier de production de l'usine.
 - Carnet de BT : signature au doigt sur un vrai téléphone, impression sur papier.
 - Notifications par le vrai service de Google, sur un vrai téléphone.

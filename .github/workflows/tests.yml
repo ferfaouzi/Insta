@@ -50,3 +50,4 @@ jobs:
       - run: node tests/ui-16-ajouter.js
       - run: node tests/ui-17-plateforme.js
       - run: node tests/ui-18-rapports.js
+      - run: node tests/ui-19-qualite.js

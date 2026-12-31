@@ -16,7 +16,7 @@ const android={
  async commit(rows,wipe){return N.commit(JSON.stringify(rows),!!wipe)},
  async meta(k){return N.meta(k)||''}, async setMeta(k,v){return N.setMeta(k,v)},
  async photoPut(id,url,dirty){return N.photoPut(id,b64(url),dirty)},
- async photoGet(id){const t=N.photoGet(id);return t?'data:image/jpeg;base64,'+t:''},
+ async photoGet(id){const t=N.photoGet(id);return t?(id.slice(0,2)==='dc'?'data:application/pdf;base64,':'data:image/jpeg;base64,')+t:''},
  async photoList(dirty){return JSON.parse(N.photoList(dirty))}
 };
 const browser={
@@ -46,8 +46,10 @@ const S={D,M,photoCache:{},server:'',code:'',tokens:{},state:{last:0,err:'',busy
  replaceAll(docs){return queue(()=>write(docs.filter(x=>D[x[0]]&&x[1]&&x[1].id).map(x=>({k:x[0],id:x[1].id,doc:x[1],m:{rev:0,dirty:0,base:null,by:''}})),true))},
  meta:k=>A.meta(k), setMeta:(k,v)=>A.setMeta(k,String(v)),
  async photoAdd(url){const id='ph'+C.uid();if(!await A.photoPut(id,url,true))throw new C.Err('Photo non enregistrée ! Libérez de l’espace sur l’appareil');S.photoCache[id]=url;S.kick();return id},
+ /* Un PDF joint à un document : gardé comme une photo, jamais en mémoire. */
+ async fileAdd(url){const id='dc'+C.uid();if(!await A.photoPut(id,url,true))throw new C.Err('Fichier non enregistré ! Libérez de l’espace sur l’appareil');S.kick();return id},
  photoRaw:(id,url,dirty)=>A.photoPut(id,url,dirty), photoIds:d=>A.photoList(!!d),
- async photo(id){if(S.photoCache[id])return S.photoCache[id];let u=await A.photoGet(id);if(!u&&S.server){const t=S.token();if(t)try{const r=await http('/api/photo/'+id,{token:t,raw:true});if(r.ok){u=await r.text();await A.photoPut(id,u,false)}}catch(e){}}if(u){const K=Object.keys(S.photoCache);if(K.length>40)delete S.photoCache[K[0]];S.photoCache[id]=u}return u},
+ async photo(id){if(S.photoCache[id])return S.photoCache[id];let u=await A.photoGet(id);if(!u&&S.server){const t=S.token();if(t)try{const r=await http('/api/photo/'+id,{token:t,raw:true,timeout:id.slice(0,2)==='dc'?120000:undefined});if(r.ok){u=await r.text();await A.photoPut(id,u,false)}}catch(e){}}if(u&&id.slice(0,2)!=='dc'){const K=Object.keys(S.photoCache);if(K.length>40)delete S.photoCache[K[0]];S.photoCache[id]=u}return u},
  user:null, token(){return S.user&&S.tokens[S.user.id]||''},
  pending(){let n=0,d=0;for(const k in M){if(M[k].dirty===1)n++;else if(M[k].dirty===2)d++}return {n,denied:d}},
  kick(){if(!S.server)return;clearTimeout(S._t);S._t=setTimeout(()=>S.sync(),1200)}
@@ -77,7 +79,7 @@ const mergeIn=(k,id,theirs,rev)=>{const cur=D[k][id],m=M[mk(k,id)];if(!m||!m.dir
  if(k==='u'&&cur.pw&&!theirs.pw)out[0].doc.pw=cur.pw;
  /* Disponibilité : la plus récente. Aide et passation : le serveur décide, sans conflit à trancher. */
  if(k==='v'){const o=cur.at>theirs.at;return [{k,id,doc:o?cur:theirs,m:{rev,dirty:o?1:0,by:m.by,base:o?theirs:null}}]}
- const cf='udow'.indexOf(k)>=0?[]:g.conflicts.filter(c=>c.k!=='log'&&c.k!=='nextNo');if(cf.length){const c={id:C.uid(),at:Date.now(),kind:k,ref:id,label:(theirs.no?'Panne '+theirs.no:theirs.ref||theirs.name||(k==='q'?'Production du '+theirs.day:'Réglages')),who:m.by&&D.u[m.by]?D.u[m.by].name:'',fields:cf};out.push({k:'c',id:c.id,doc:c,m:{rev:0,dirty:1,by:m.by,base:null}})}return out};
+ const cf='udowzjx'.indexOf(k)>=0?[]:g.conflicts.filter(c=>['log','nextNo'].concat(k==='k'?['ver','upd','val','st']:[]).indexOf(c.k)<0);if(cf.length){const c={id:C.uid(),at:Date.now(),kind:k,ref:id,label:(k==='y'?'Non-conformité '+theirs.no:k==='k'?'Document '+theirs.title:theirs.no?'Panne '+theirs.no:theirs.ref||theirs.name||(k==='q'?'Production du '+theirs.day:'Réglages')),who:m.by&&D.u[m.by]?D.u[m.by].name:'',fields:cf};out.push({k:'c',id:c.id,doc:c,m:{rev:0,dirty:1,by:m.by,base:null}})}return out};
 let again=false;
 /* Connexion faite sans réseau : la session du serveur est ouverte dès qu'il répond. Le mot de passe reste en mémoire, jamais sur le disque. */
 S.later=null;
@@ -86,7 +88,7 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   if(!S.token()&&S.later&&S.later.id===S.user.id){const r=await S.remoteLogin(S.server,S.later.login,S.later.pass);if(r.offline)throw new Error('offline');S.later=null;if(r.refused)throw new C.Err('Le serveur refuse la connexion : '+r.refused+'. Déconnectez-vous puis reconnectez-vous')}
   for(let turn=0;turn<30;turn++){
    const by={};Object.keys(M).forEach(k=>{if(M[k].dirty===1){const t=S.tokens[M[k].by]?M[k].by:'';if(t)(by[t]=by[t]||[]).push(k)}});const who=Object.keys(by)[0];if(!who)break;
-   const keys=by[who].sort((a,b)=>'uspehgtnbfirmcaqvdow'.indexOf(a[0])-'uspehgtnbfirmcaqvdow'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
+   const keys=by[who].sort((a,b)=>'uspehgtnbfirmcaqvdowjzykx'.indexOf(a[0])-'uspehgtnbfirmcaqvdowjzykx'.indexOf(b[0])).slice(0,150),sent=keys.map(k=>{const i=k.indexOf(':');return {k:k.slice(0,i),id:k.slice(i+1),rev:M[k].rev,doc:D[k.slice(0,i)][k.slice(i+1)]}});
    /* Le mot de passe d'une autre personne n'est envoyé que s'il vient d'être remis à zéro ici : la copie locale peut être ancienne. */
    const slim=s=>{const b=M[mk(s.k,s.id)].base;if(s.k!=='u'||s.id===who||!b||JSON.stringify(b.pw)!==JSON.stringify(s.doc.pw))return s;const d=Object.assign({},s.doc);delete d.pw;return Object.assign({},s,{doc:d})};
    const snap=sent.map(s=>JSON.stringify(s.doc)),r=await http('/api/push',{token:S.tokens[who],body:{docs:sent.map(slim),v:30}});
@@ -98,12 +100,12 @@ S.sync=async()=>{if(!S.server||!S.user)return;if(S.state.busy){again=true;return
   const tk=S.token();if(!tk)throw new C.Err('Connectez-vous avec le serveur joignable pour synchroniser');
   let cur=+(await A.meta('cursor'))||0;const first=!cur;
   /* Appareil partagé, nouveau rôle, ou nouvelle version qui connaît plus de sortes de fiches (v23 : préventif, v25 : causes, v26 : compteurs, v28 : fiches du BT) : ce qui était masqué pour la personne précédente est relu une fois. */
-  const acc=()=>['audit','cost','all','prod','relais'].filter(p=>C.can(S.user,p)).concat(S.user.only&&S.user.site?'s-'+S.user.site:'tous','v23','v25','v26','v28','v32','v33').join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
+  const acc=()=>['audit','cost','all','prod','relais','nc','ncd','docv','msg'].filter(p=>C.can(S.user,p)).concat(S.user.only&&S.user.site?'s-'+S.user.site:'tous','v23','v25','v26','v28','v32','v33','v35','sv-'+C.low(S.user.service).replace(/,/g,' '),'u-'+S.user.id).join(),had=(await A.meta('access')),now=acc(),refill=!!cur&&now.split(',').some(p=>p&&had.split(',').indexOf(p)<0);if(refill)cur=0;
   for(;;){const r=await http('/api/pull?since='+cur,{token:tk});if(r._status===401){delete S.tokens[S.user.id];await A.setMeta('tokens',JSON.stringify(S.tokens));throw new C.Err('Session du serveur expirée : déconnectez-vous puis reconnectez-vous')}if(!r.docs)throw new C.Err(r.error||'Réponse du serveur incorrecte');
-   await queue(async()=>{const w=[];r.docs.forEach(x=>{if(!D[x.k])return;const m=M[mk(x.k,x.id)];if(m&&(m.rev>x.rev||(m.rev===x.rev&&!(refill&&(x.k==='p'||x.k==='i'||x.k==='s'||x.k==='t')))))return;if(x.k==='f'&&!first&&!D.f[x.id]&&x.doc.prio==='A'&&x.doc.status==='new')alerts.push(x.doc);if(x.k==='u'&&!x.doc.pw&&D.u[x.id]&&D.u[x.id].pw&&(!m||!m.dirty)){if(!x.doc._del)x.doc.pw=D.u[x.id].pw}w.push(...mergeIn(x.k,x.id,x.doc,x.rev))});if(w.length){changed=true;if(!await write(w))throw new C.Err('Non enregistré ! Libérez de l’espace sur l’appareil')}cur=r.next;if(!refill||!r.more)await A.setMeta('cursor',String(cur))});if(!r.more)break}
+   await queue(async()=>{const w=[];r.docs.forEach(x=>{if(!D[x.k])return;const m=M[mk(x.k,x.id)];if(m&&(m.rev>x.rev||(m.rev===x.rev&&!(refill&&(x.k==='p'||x.k==='i'||x.k==='s'||x.k==='t'||x.k==='k')))))return;if(x.k==='f'&&!first&&!D.f[x.id]&&x.doc.prio==='A'&&x.doc.status==='new')alerts.push(x.doc);if(x.k==='u'&&!x.doc.pw&&D.u[x.id]&&D.u[x.id].pw&&(!m||!m.dirty)){if(!x.doc._del)x.doc.pw=D.u[x.id].pw}w.push(...mergeIn(x.k,x.id,x.doc,x.rev))});if(w.length){changed=true;if(!await write(w))throw new C.Err('Non enregistré ! Libérez de l’espace sur l’appareil')}cur=r.next;if(!refill||!r.more)await A.setMeta('cursor',String(cur))});if(!r.more)break}
   if(now!==had)await A.setMeta('access',now);
   const meNow=D.u[S.user.id];if(meNow&&!meNow._del&&meNow!==S.user){S.user=meNow;if(acc()!==now)again=true}
-  for(const id of await A.photoList(true)){const u=await A.photoGet(id);if(!u)continue;const r=await http('/api/photo/'+id,{token:tk,body:{data:u},timeout:60000});if(r.ok)await A.photoPut(id,u,false)}
+  for(const id of await A.photoList(true)){const u=await A.photoGet(id);if(!u)continue;const r=await http('/api/photo/'+id,{token:tk,body:{data:u},timeout:id.slice(0,2)==='dc'?240000:60000});if(r.ok)await A.photoPut(id,u,false)}
   S.state.last=Date.now();await A.setMeta('lastSync',String(S.state.last));direct();
  }catch(e){S.state.err=e instanceof C.Err?e.message:'Serveur injoignable. Tout reste enregistré sur cet appareil.'}
  S.state.busy=false;if(S.gone){delete S.tokens[S.user.id];await A.setMeta('tokens',JSON.stringify(S.tokens));S.onGone();return}if(changed||alerts.length)S.onChange();else S.onChange('state');if(alerts.length)S.onAlert(alerts);if(again){again=false;S.kick()}};

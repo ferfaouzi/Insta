@@ -41,12 +41,16 @@ Le contrôleur qualité (2.8) ouvre un BT, clôture celui d'un autre, remplit la
 | Lire ou changer le planning d'un collègue | Le planning d'un autre ne quitte pas le serveur ; seul l'administrateur écrit | oui |
 | Importer une production au nom d'un autre, inventer une source | Refus sur le serveur | oui |
 | Modifier une passation, recevoir la sienne, effacer l'historique d'une production | Refus sur le serveur, administrateur compris | oui |
+| Libérer un lot sans le droit, effacer une décision, changer un contrôle enregistré | Refus sur le serveur, administrateur compris pour l'effacement et le contrôle | oui |
+| Valider son propre document sans le droit | Refus sur le serveur | oui |
+| Lire un document réservé ou son PDF | Ni la fiche ni le fichier ne quittent le serveur | oui |
+| Lire les messages d'un autre service, écrire au nom d'un autre, effacer un message | Refus sur le serveur | oui |
 | Détourner une notification, viser une adresse interne par l'abonnement | Abonnement lié à une session ouverte ; seuls les services de Google, Mozilla, Apple et Microsoft sont acceptés | oui |
 | Lire une notification pendant son transport | Chiffrement vers l'appareil (RFC 8291) | oui |
 | Fausser un prix ou un taux | Valeur du serveur remise | oui |
 | Injection SQL | Requêtes paramétrées partout | relecture |
 | Injection de HTML | Échappement et politique de contenu stricte | oui |
 | Requête forgée depuis un autre site | Pas de cookie : jeton dans l'en-tête | relecture |
-| Fichier piégé | Photos JPEG ou PNG seulement, taille limitée, jamais exécutées | oui |
+| Fichier piégé | Photos JPEG ou PNG, documents PDF (début du fichier vérifié), taille limitée, jamais exécutés par l'application. Le contenu d'un PDF n'est pas analysé par un antivirus | oui |
 | Essais de mots de passe | Limite par adresse et par compte | oui |
 | Accès entre entreprises | **Sans objet : une seule entreprise par serveur aujourd'hui** | – |

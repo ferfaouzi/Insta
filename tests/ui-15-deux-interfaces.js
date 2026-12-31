@@ -20,7 +20,7 @@ const ADM=/Tableau de bord|Machines|Pièces|Utilisateurs|Réglages|Sauvegarde|Su
  /* 1. l'agent n'a que la feuille */
  ok(await view(c)==='sheet'&&await c.locator('.ppr .zn-r').count()===1,'chef d’équipe : la feuille s’ouvre directement');ok(await view(t)==='todo'&&/Aucun BT|AUCUN BT/i.test(await txt(t)),'maintenancier : aucun BT à traiter');ok(await view(o)==='mes'&&!await o.locator('nav [data-v=sheet],nav [data-v=todo]').count(),'consultation seule : ni déclarer ni traiter');
  for(const [n,p] of Object.entries(T)){const bad=[];for(const v of await p.evaluate(()=>Object.keys(VIEWS))){await p.evaluate(v=>{form=null;view={v,p:{}};render()},v);if(AGV().indexOf(await view(p))<0||ADM.test(await p.evaluate(()=>Array.from(document.querySelectorAll('#app button,#app a')).map(x=>x.textContent).join('|'))))bad.push(v)}ok(!bad.length,n+' : aucun écran ni bouton d’administration, même demandé directement '+bad)}
- function AGV(){return ['sheet','bt','todo','mes','moi','pw']}
+ function AGV(){return ['sheet','bt','todo','mes','moi','pw','ncv','docs','docv']}
  ok(await c.evaluate(async()=>{const r=[];for(const [n,x] of [['equip',[{name:'X',code:'X1'}]],['part',[{ref:'X',name:'X',min:0,price:0}]],['settings',[{lines:['Z']}]],['relist',['lines','L1',{off:true}]],['roleRights',['chef',{validate:true}]],['user',[{name:'X',login:'xxx',role:'admin',active:true},'Provis2027']]])if(await act(n,x))r.push(n);return !r.length}),'machine, pièce, listes, droits, comptes : refusés à l’agent');
 
  /* 2. déclaration, partie rose */
