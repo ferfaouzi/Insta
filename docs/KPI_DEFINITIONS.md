@@ -28,6 +28,19 @@ Fonctions `prodSum` et `stops`. Source : saisie à la main, jamais une machine.
 | Taux de rebut | rebut ÷ (bonnes + rebut) | Seulement les déclarations où le rebut est indiqué |
 | Arrêts déclarés | somme des arrêts des BT, coupés aux limites de la période | Même calcul que le temps d'arrêt |
 
+## Rapports (2.16)
+
+Fonctions `shiftReport` et `monthReport`.
+
+| Chiffre | Règle |
+|---|---|
+| Fenêtre du poste | Du début à la fin réglés par l'administrateur ; une nuit finit le lendemain. Sans horaire : journée entière, écrit sur le rapport |
+| Arrêts et temps d'intervention | Coupés aux limites du poste |
+| BT ouverts, clôturés | Heure d'enregistrement dans la fenêtre |
+| Production du poste | Déclarée par jour et par équipe : le total du jour est affiché, jamais réparti entre les postes |
+| Comparaison avec le mois précédent | Seulement si le mois est terminé et si les données commencent avant le mois précédent |
+| Effectif prévu | Comptes actifs ayant un poste dans le planning ; les autres sont comptés « sans planning » |
+
 Les unités différentes ne sont jamais additionnées. TRS, cadence et temps d'ouverture ne sont pas calculés : il manque la cadence théorique, les horaires et une source de l'usine.
 
 Pas encore calculés, faute de données : respect des délais de réponse, arriéré en heures.

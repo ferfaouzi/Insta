@@ -3,9 +3,9 @@
    Une seule feuille par BT : la partie rose pour celui qui déclare, la partie jaune pour celui qui clôture. Les droits sont dans core.js et vérifiés par le serveur. */
 const SIMNO='Prévisualisation : rien n’est enregistré';
 function agentOn(){return !!me&&me.role!=='admin'}
-const AGV=['sheet','bt','todo','mes','moi','pw','dem','hub','prod','prodv','fprod','pass','fpass','passv'];
+const AGV=['sheet','bt','todo','mes','moi','pw','dem','hub','prod','prodv','fprod','pass','fpass','passv','imp'];
 /* Droits en plus, donnés par l'administrateur : production et passation. */
-const AGR={prod:'prod',prodv:'prod',fprod:'prod',pass:'relais',fpass:'relais',passv:'relais'},agMore=()=>can('prod')&&can('relais')?['hub','Équipe','users']:can('prod')?['prod','Production','lists']:can('relais')?['pass','Passation','sync']:null;
+const AGR={prod:'prod',prodv:'prod',fprod:'prod',imp:'prod',pass:'relais',fpass:'relais',passv:'relais'},agMore=()=>can('prod')&&can('relais')?['hub','Équipe','users']:can('prod')?['prod','Production','lists']:can('relais')?['pass','Passation','sync']:null;
 const works=()=>can('work')||can('close');
 /* Écran d'arrivée selon les droits réels de la personne. */
 const agHome=()=>can('work')?{v:'todo',p:{}}:can('create')?{v:'sheet',p:{}}:can('close')?{v:'todo',p:{}}:{v:'mes',p:{}};
@@ -19,7 +19,7 @@ const agBar=()=>{const n=works()?todoList().length:0,b=(v,t,i,on,x)=>'<button ty
 function agRender(){
  agGuard();const y=m()?m().scrollTop:0,app=$('app');view.t='';const body=C.cached(D,()=>VIEWS[view.v](view.p)),c=agConn();app.className='in ag';
  app.innerHTML=(me.sim?'<div class="simb"><span>Prévisualisation : <b>'+h(C.ROLES[me.role])+'</b></span>'+btn('simoff','Quitter','s')+'</div>':'')+
-  '<header>'+(['pw','bt','dem','prodv','fprod','fpass','passv'].indexOf(view.v)>=0||(agMore()&&agMore()[0]==='hub'&&(view.v==='prod'||view.v==='pass'))||(view.v==='sheet'&&view.p.id)?'<button type="button" data-act="back" aria-label="Retour">'+ic('back')+'</button>':'')+'<h1>'+h(view.t||TITLES[view.v])+'</h1><span class="sy '+c[0]+'" role="status"><i></i>'+h(c[1])+'</span></header><main class="'+(['sheet','fprod','fpass'].indexOf(view.v)>=0?'form':'')+'">'+body+'</main><nav aria-label="Commandes">'+agBar()+'</nav>';
+  '<header>'+(['pw','bt','dem','imp','prodv','fprod','fpass','passv'].indexOf(view.v)>=0||(agMore()&&agMore()[0]==='hub'&&(view.v==='prod'||view.v==='pass'))||(view.v==='sheet'&&view.p.id)?'<button type="button" data-act="back" aria-label="Retour">'+ic('back')+'</button>':'')+'<h1>'+h(view.t||TITLES[view.v])+'</h1><span class="sy '+c[0]+'" role="status"><i></i>'+h(c[1])+'</span></header><main class="'+(['sheet','fprod','fpass','imp'].indexOf(view.v)>=0?'form':'')+'">'+body+'</main><nav aria-label="Commandes">'+agBar()+'</nav>';
  m().scrollTop=y;after();tick();if(!form)dropDraft()}
 /* Pendant une saisie, seuls l'état de connexion et le compteur sont mis à jour. */
 function agRefresh(){const n=document.querySelector('#app.ag nav'),s=document.querySelector('#app.ag header .sy'),c=agConn();if(n)n.innerHTML=agBar();if(s){s.className='sy '+c[0];s.innerHTML='<i></i>'+h(c[1])}}
@@ -52,7 +52,7 @@ mes(p){
 moi(){
  const ds=C.dispoOf(D,me.id,Date.now()),H=myHelp();
  return cfMsg()+'<section class="card" style="margin-top:0"><h2>'+h(me.name)+'</h2>'+kv([['Fonction',C.ROLES[me.role]],['Matricule',me.matr],['Service',me.service],['Poste',me.post],['Équipe',me.team?btTeam(me.team):''],['Site',me.site],['Zone',me.zone],['Ligne',me.line]])+'<div class="g2 mt">'+btn('nav','Changer mon mot de passe','','',{v:'pw'})+btn('logout','Se déconnecter','d','out')+'</div>'+(agMore()?'<div class="wrap mt">'+btn('rafr','Actualiser les données','s t','sync')+'</div>':'')+'</section>'+
- (can('aide')?'<section class="card"><h2>Ma disponibilité</h2><p>'+dsp({dispo:ds})+(ds?' <span class="mute sm">depuis le '+dt(ds.at)+'</span>':'')+'</p><div class="wrap mt">'+btn('cfdis','Changer','s t','edit')+btn('aidez','J’ai besoin d’aide','s p','help')+'</div><p class="mute sm mt">Vu seulement par le chef, pour mieux répartir le travail. Aucune position, aucun chrono. Se périme après 12 heures.</p></section>':'')+(H.length?'<section><h2>Demandes d’aide</h2>'+H.slice(0,10).map(demCard).join('')+'</section>':'')+
+ (can('aide')?'<section class="card"><h2>Ma disponibilité</h2><p>'+dsp({dispo:ds})+(ds?' <span class="mute sm">depuis le '+dt(ds.at)+'</span>':'')+'</p><div class="wrap mt">'+btn('cfdis','Changer','s t','edit')+btn('aidez','J’ai besoin d’aide','s p','help')+'</div><p class="mute sm mt">Vu seulement par le chef, pour mieux répartir le travail. Aucune position, aucun chrono. Se périme après 12 heures.</p></section>':'')+myPlan()+(H.length?'<section><h2>Demandes d’aide</h2>'+H.slice(0,10).map(demCard).join('')+'</section>':'')+
  '<section class="card"><h2>Affichage</h2>'+seg('theme',theme,[['auto','Auto'],['light','Clair'],['dark','Sombre']],'h')+'</section>'+(me.sim?'':NOTIF.card())+'<details class="card mt"><summary>Charte de l’équipe</summary><p class="pre">'+h(cfg().charter||CHARTE)+'</p></details>'+'<p class="mute sm mt">'+h(brand())+', version '+VERSION+(Store.state.last?'. Dernière synchronisation : '+dt(Store.state.last):'')+'</p>'}
 });
 /* La page d'un BT : simple pour l'agent, complète pour l'administrateur. */

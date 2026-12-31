@@ -11,7 +11,7 @@ const wide=p=>p.evaluate(()=>{const M=document.querySelector('main');return M.sc
  await a.evaluate(async()=>{for(const r of ['chef','ligne','tech'])await act('user',[{name:'Agent '+r,login:r+'.un',role:r,active:true,team:r==='ligne'?'B':'A'},'Provis2027']);await act('settings',[{lines:['Ligne 1','Ligne 2'],skills:['Électrique']}]);form=null;go('home')});await sy(a);
 
  /* 1. au départ : rien d'inventé */
- ok(await a.locator('.cfh .tile').count()===5&&/Rien de déclaré/.test(await txt(a,'.cfh')),'accueil : cinq portes, production « rien de déclaré »');await a.locator('.cfh').scrollIntoViewIfNeeded();await shot(a,'accueil');
+ ok(await a.locator('.cfh .tile').count()===7&&/Rien de déclaré/.test(await txt(a,'.cfh')),'accueil : sept portes, production « rien de déclaré »');await a.locator('.cfh').scrollIntoViewIfNeeded();await shot(a,'accueil');
  await page(a,'chef');let t=await txt(a);ok(/Aucune production déclarée/.test(t)&&/Aucun arrêt déclaré/.test(t)&&!/NaN|undefined|null|Infinity/.test(t),'tableau de bord vide : aucun chiffre inventé');ok(/TRS/.test(t)&&/il manque la cadence/.test(t),'TRS : dit pourquoi il n’est pas calculé');
 
  /* 2. les agents, sans droit de plus : feuille de BT, aide et disponibilité */
