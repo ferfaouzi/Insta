@@ -38,6 +38,8 @@ Le contrôleur qualité (2.8) ouvre un BT, clôture celui d'un autre, remplit la
 | Marquer l'action d'un autre, changer sa date ou signer à sa place | Refus sur le serveur | oui |
 | Modifier un relevé de compteur ou le signer au nom d'un autre | Refus sur le serveur | oui |
 | Lire la production, une passation, une disponibilité ou une demande d'aide sans y avoir droit | La fiche ne quitte pas le serveur | oui |
+| Lire ou changer le planning d'un collègue | Le planning d'un autre ne quitte pas le serveur ; seul l'administrateur écrit | oui |
+| Importer une production au nom d'un autre, inventer une source | Refus sur le serveur | oui |
 | Modifier une passation, recevoir la sienne, effacer l'historique d'une production | Refus sur le serveur, administrateur compris | oui |
 | Détourner une notification, viser une adresse interne par l'abonnement | Abonnement lié à une session ouverte ; seuls les services de Google, Mozilla, Apple et Microsoft sont acceptés | oui |
 | Lire une notification pendant son transport | Chiffrement vers l'appareil (RFC 8291) | oui |

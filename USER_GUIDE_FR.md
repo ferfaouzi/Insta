@@ -148,3 +148,10 @@ L'administrateur règle l'entreprise et le préfixe des formulaires dans « Rég
 Pour qu'un chef d'équipe déclare la production ou fasse la passation : « Utilisateurs », « Rôles et permissions », cochez le droit.
 
 Pour chaque agent : « J'ai besoin d'aide » sur un BT ou dans « Profil », et « Ma disponibilité » dans « Profil ».
+
+## 17. Planning, rapports et import de la production
+
+- **Planning** : touchez un poste (Matin, Nuit, Repos…), puis les jours. « Lun à ven » remplit cinq jours d'un coup. « Copier la semaine précédente » ne change pas les cases déjà remplies. Chaque agent voit son planning dans « Profil ».
+- **Horaires des postes** : dans « Planning », tout en bas. Ils servent au rapport de poste.
+- **Rapports** : « Rapport de poste » pour un jour et un poste, « Rapport du mois » pour le bilan. PDF ou Excel en bas de la page.
+- **Importer la production** : « Production », « Importer un fichier ». « Télécharger un modèle » donne les titres des colonnes. L'application montre d'abord les lignes acceptées et refusées, avec la raison. Rien n'est enregistré avant votre accord.

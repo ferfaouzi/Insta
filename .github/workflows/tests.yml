@@ -49,3 +49,4 @@ jobs:
       - run: node tests/ui-15-deux-interfaces.js
       - run: node tests/ui-16-ajouter.js
       - run: node tests/ui-17-plateforme.js
+      - run: node tests/ui-18-rapports.js

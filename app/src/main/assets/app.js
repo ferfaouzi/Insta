@@ -138,7 +138,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on,AGENT.on,ADMIN.on,CHEF.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub,ADMIN.sub,CHEF.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on,AGENT.on,ADMIN.on,CHEF.on,RAP.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub,ADMIN.sub,CHEF.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});

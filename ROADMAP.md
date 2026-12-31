@@ -37,6 +37,8 @@
 | 3 | Mise en production de la 2.14 | FAIT le 30 décembre 2026 |
 | 3 | Plateforme, lot 1 (2.15) : tableau de bord du chef, production déclarée, équipe, aide, passation, briefing | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.15 | FAIT le 31 décembre 2026 |
+| 3 | Plateforme, lot 2 (2.16) : planning, rapport de poste, rapport du mois, import de la production | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
+| 3 | Mise en production de la 2.16 | NÉCESSITE MON AUTORISATION |
 | 3 | Plateforme, lot 2 : rapport de poste et du mois, import Excel de la production, planning de l'équipe | NON COMMENCÉ |
 | 3 | Plateforme, lot 3 : qualité, documents et base de connaissances, messages entre services | NON COMMENCÉ |
 | 3 | Production en temps réel, TRS | BLOQUÉ : demande une source de l'usine (automate, MES ou ERP), les cadences et les horaires |

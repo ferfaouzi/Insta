@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.16.0
+- Planning de l'équipe par semaine, pour l'administrateur : matin, après-midi, nuit, journée, repos, congé, formation, absent. Remplissage rapide, copie de la semaine précédente, effectif prévu par jour, Excel et PDF à afficher (sans le motif des absences).
+- Chaque agent voit son planning, et seulement le sien, dans son profil. Il est prévenu d'un changement.
+- Horaires des postes réglables. Sans horaire, le rapport de poste couvre la journée entière et le dit.
+- « Qui peut intervenir ? » tient compte du planning.
+- Rapport de poste et rapport du mois : BT, arrêts, interventions, préventif, production, pièces, passation. PDF et Excel. Comparaison avec le mois précédent seulement si les deux mois sont entiers et couverts par des données.
+- Import de la production depuis Excel ou CSV, avec contrôle ligne par ligne avant l'enregistrement. Une production déjà déclarée n'est jamais comptée deux fois. La source (saisie ou fichier) est affichée.
+- Correction : le titre de la page n'est plus écrasé quand des fiches attendent d'être envoyées.
+- Import des machines : le numéro affiché est bien celui de la ligne du fichier.
+- Base de données : aucun changement de structure. La fonction `api` doit être publiée avant la page.
+
 ## 2.15.0
 - Administrateur : tableau de bord du chef maintenance (machines, BT, production, équipe, à traiter), filtres par site, zone, ligne et équipe. Chaque compteur ouvre sa liste.
 - Production déclarée à la main par jour, équipe et ligne ou machine : prévu, bonnes, rebut, retouches, cause de l'écart. Correction avec historique, annulation avec motif, Excel et PDF. Aucun taux n'est calculé sans objectif.
