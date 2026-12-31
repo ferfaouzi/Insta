@@ -34,6 +34,12 @@
 | 3 | « + Ajouter » dans les listes du BT et des formulaires, administrateur seulement (2.13) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.13 | FAIT le 28 décembre 2026 |
 | 3 | Une seule feuille par BT, partie rose et partie jaune, à la place des trois copies (2.14) | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone et sur une imprimante |
+| 3 | Mise en production de la 2.14 | FAIT le 30 décembre 2026 |
+| 3 | Plateforme, lot 1 (2.15) : tableau de bord du chef, production déclarée, équipe, aide, passation, briefing | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
+| 3 | Mise en production de la 2.15 | NÉCESSITE MON AUTORISATION |
+| 3 | Plateforme, lot 2 : rapport de poste et du mois, import Excel de la production, planning de l'équipe | NON COMMENCÉ |
+| 3 | Plateforme, lot 3 : qualité, documents et base de connaissances, messages entre services | NON COMMENCÉ |
+| 3 | Production en temps réel, TRS | BLOQUÉ : demande une source de l'usine (automate, MES ou ERP), les cadences et les horaires |
 | 3 | Statuts en attente production ou transféré, import des lignes et des câbles | NON COMMENCÉ |
 | 3 | Concepteur de formulaire : libellé, obligatoire, rôle par case | NON COMMENCÉ |
 | 3 | Pièces de la feuille sorties du stock, PDF remplissable | NON COMMENCÉ |

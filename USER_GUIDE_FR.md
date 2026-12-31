@@ -135,3 +135,16 @@ Sans clôture par un autre agent, le BT reste ouvert. Celui qui a ouvert ne peut
 Chaque BT est une seule feuille : la partie **rose** pour celui qui déclare, la partie **jaune** pour celui qui intervient et clôture. Chacun signe dans sa partie. Si le travail n'est pas fini à la fin du poste, touchez « Ajouter une intervention » : votre intervention est enregistrée et le BT reste ouvert. Si la machine n'est pas dans la liste, écrivez son nom dans la recherche, puis touchez « Machine pas dans la liste ». « PDF du BT » donne la feuille à imprimer. Dans le carnet, les listes filtrent par agent (ouverts ou clôturés par vous), par site et par équipe. Sous « Fiches détaillées (facultatives) » : déclaration signée, qualité, intervention, méthode, motif d'attente. Elles ne bloquent pas la clôture.
 
 L'administrateur règle l'entreprise et le préfixe des formulaires dans « Réglages », et les matricules dans « Utilisateurs ».
+
+## 16. Espace du chef (administrateur)
+
+- **Tableau de bord** : touchez un chiffre pour voir la liste. « Filtrer » limite à un site, une zone, une ligne ou une équipe.
+- **Production** : « Déclarer la production », puis le jour, l'équipe, la ligne et la quantité bonne. Le reste est facultatif : une case vide veut dire « pas renseigné », pas zéro.
+- **Mon équipe** : disponibilité, BT en cours et compétences.
+- **Sur un BT** : « Qui peut intervenir ? » propose des personnes avec les raisons. Vous choisissez.
+- **Passation** : choisissez l'équipe qui part et celle qui arrive, ajoutez les consignes. Un autre agent touche « J'ai reçu la passation ».
+- **Briefing du jour** : résumé des fiches et message pour les agents.
+
+Pour qu'un chef d'équipe déclare la production ou fasse la passation : « Utilisateurs », « Rôles et permissions », cochez le droit.
+
+Pour chaque agent : « J'ai besoin d'aide » sur un BT ou dans « Profil », et « Ma disponibilité » dans « Profil ».

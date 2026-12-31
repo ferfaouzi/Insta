@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.15.0
+- Administrateur : tableau de bord du chef maintenance (machines, BT, production, équipe, à traiter), filtres par site, zone, ligne et équipe. Chaque compteur ouvre sa liste.
+- Production déclarée à la main par jour, équipe et ligne ou machine : prévu, bonnes, rebut, retouches, cause de l'écart. Correction avec historique, annulation avec motif, Excel et PDF. Aucun taux n'est calculé sans objectif.
+- Mon équipe : disponibilité déclarée par chacun, BT en cours, compétences. Ni classement ni note.
+- « Qui peut intervenir ? » propose des personnes avec les raisons. Le chef choisit.
+- « J'ai besoin d'aide » pour les agents, depuis un BT ou le profil. Seuls le chef et le collègue choisi voient la demande.
+- Passation entre équipes avec la situation remplie automatiquement, réception par un autre agent, PDF.
+- Briefing du jour, message du chef, charte de l'équipe.
+- Trois droits réglables : demander de l'aide (donné à tous), déclarer la production, faire la passation (non donnés au départ).
+- Base de données : aucun changement de structure. La fonction `api` doit être publiée avant la page.
+
 ## 2.14.0
 - Le BT est une seule feuille au lieu de trois copies : partie rose pour celui qui déclare, partie jaune pour celui qui intervient et clôture, chacune avec sa signature. Même présentation sur le PDF.
 - Le carnet filtre « Ouverts par moi » et « Clôturés par moi » ; les anciens BT s'affichent aussi sur une seule feuille.

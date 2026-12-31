@@ -3,7 +3,7 @@
    Juste après une publication, le réseau peut encore servir d'anciens fichiers : chacun annonce sa version, et au moindre écart rien n'est gardé.
    L'appareil réessaie à l'ouverture suivante ou une heure plus tard. */
 const V = 'pannes-__VERSION__';
-const FILES = ['./', 'boot.js', 'config.js', 'zxing.js', 'core.js', 'seed.js', 'export.js', 'store.js', 'ui.js', 'views.js', 'prev.js', 'import.js', 'rca.js', 'bt.js', 'feuille.js', 'agent.js', 'admin.js', 'notif.js', 'camera.js', 'files.js', 'app.js', 'style.css', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'boot.js', 'config.js', 'zxing.js', 'core.js', 'seed.js', 'export.js', 'store.js', 'ui.js', 'views.js', 'prev.js', 'import.js', 'rca.js', 'bt.js', 'feuille.js', 'agent.js', 'admin.js', 'chef.js', 'notif.js', 'camera.js', 'files.js', 'app.js', 'style.css', 'fonts/latin-400.woff2', 'fonts/latin-600.woff2', 'fonts/latin-700.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const HERE = FILES.map(f => new URL(f, self.location).href);
 self.addEventListener('install', e => e.waitUntil(Promise.all(HERE.map(u => fetch(new Request(u, { cache: 'reload' })).then(r => {
   if (!r.ok || 'pannes-' + r.headers.get('X-Version') !== V) throw new Error('version incomplète : ' + u);

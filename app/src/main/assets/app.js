@@ -2,7 +2,7 @@
 /* Réactions aux boutons et aux formulaires, session, démarrage. Règles métier : core.js. Stockage : store.js. */
 let tries=0,lockT=0;
 const saveSession=u=>Store.setMeta('session',JSON.stringify({id:u.id,until:Date.now()+(cfg().sessionHours||12)*36e5,h:C.sha256(u.pw?u.pw.hash:'')}));
-async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();if(agentOn()){view=agHome();if(draft&&draft.view.v==='sheet'&&(draft.view.p.id?D.f[draft.view.p.id]&&C.isOpen(D.f[draft.view.p.id]):can('create'))){view=draft.view;form=draft.form;form.dirty=true;draftOn=true;const n=toastN;setTimeout(()=>{if(toastN===n)toast('Votre saisie a été retrouvée')},300)}}render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
+async function enter(u,keep){if(!keep)await saveSession(u);me=u;Store.user=u;logErr='';tries=0;hist=[];form=null;view={v:'home',p:{}};await loadDraft();if(agentOn()){view=agHome();if(draft&&(draft.view.v==='sheet'?draft.view.p.id?D.f[draft.view.p.id]&&C.isOpen(D.f[draft.view.p.id]):can('create'):AGR[draft.view.v]&&can(AGR[draft.view.v]))){view=draft.view;form=draft.form;form.dirty=true;draftOn=true;const n=toastN;setTimeout(()=>{if(toastN===n)toast('Votre saisie a été retrouvée')},300)}}render();window.onNative();if(Store.server)Store.sync();NOTIF.start()}
 async function logout(){const id=me&&me.id;if(me&&me.sim)return ON.simoff();NOTIF.stop();Store.undirect();Store.later=null;me=null;Store.user=null;if(id)Store.logout(id);recov=false;form=null;await Store.setMeta('session','');render()}
 async function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=C.rnd(12).map(x=>A[x%32]).join(''),o=C.makePw(c);o.uid=me.id;await Store.setMeta('recover',JSON.stringify(o));recAvail=true;setTimeout(()=>openDlg('<h2>Notez votre code de secours</h2><p class="mt">Il permet de retrouver l’accès si vous oubliez le mot de passe. Il ne sera plus affiché.</p><p class="mt" style="text-align:center;font-size:24px;font-weight:700" id="rcode">'+c.replace(/(.{4})(?=.)/g,'$1-')+'</p><button type="button" class="b p w mt" data-act="dlgx">Je l’ai noté</button>'),50)}
 const allActs=()=>{const A=[];cfg().actions.concat(cfg().hints,form&&form.actions||[]).forEach(a=>{if(!A.some(b=>b.fr===a.fr))A.push(a)});return A};
@@ -138,7 +138,7 @@ const SUB={
  async link(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Connexion…';try{const u=await Store.link(f.url.value,f.login.value,f.pass.value);await enter(u);if(!u.mustChange){await Store.sync();render()}toast(Store.state.err||'Appareil relié au serveur',!!Store.state.err)}catch(e){toast(e.message,true);b.disabled=false;b.textContent='Relier cet appareil'}},
  async backup(f){const b=f.querySelector('button');b.disabled=true;b.textContent='Préparation…';try{await doBackup(f.pass?f.pass.value:'',f.photos.checked)}catch(e){toast('Sauvegarde impossible : '+e.message,true)}if(document.contains(b)){b.disabled=false;b.textContent='Enregistrer la sauvegarde'}}
 };
-Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on,AGENT.on,ADMIN.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub,ADMIN.sub);
+Object.assign(ON,PREV.on,IMPORT.on,RCA.on,NOTIF.on,BTUI.on,SHUI.on,AGENT.on,ADMIN.on,CHEF.on);Object.assign(SUB,PREV.sub,RCA.sub,BTUI.sub,SHUI.sub,ADMIN.sub,CHEF.sub);
 const oops=x=>{console.error(x);toast('Erreur inattendue : '+x.message,true)};
 const safe=(fn,a,b)=>{try{Promise.resolve(fn(a,b)).catch(oops)}catch(e){oops(e)}};
 document.addEventListener('submit',e=>{const f=e.target;if(!f.dataset.sub)return;e.preventDefault();if(!f.busy){f.busy=true;safe(async()=>{try{await SUB[f.dataset.sub](f)}finally{f.busy=false}})}});
@@ -150,7 +150,7 @@ let st;document.addEventListener('input',e=>{const t=e.target,fq=t.id==='fq';if(
 
 /* ---- brouillon : une saisie interrompue (appel, batterie, page fermée) est proposée à l'accueil ---- */
 let draft=null,draftOn=false,draftT=0;
-const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt','fcl','sheet'];     // jamais les comptes ni les mots de passe
+const DRAFTS=['decl','ffail','quick','iv','fequip','fpart','fplan','dorun','frca','fbt','fcl','sheet','fprod','fpass'];     // jamais les comptes ni les mots de passe
 function saveDraft(){if(!form||me.sim||DRAFTS.indexOf(view.v)<0)return;draftOn=true;clearTimeout(draftT);draftT=setTimeout(()=>{if(!form||!me)return;grab();draft={uid:me.id,at:Date.now(),view:{v:view.v,p:view.p},form:C.clone(form)};Store.setMeta('draft',JSON.stringify(draft))},600)}
 function dropDraft(){if(!draftOn)return;draftOn=false;clearTimeout(draftT);draft=null;Store.setMeta('draft','')}
 async function loadDraft(){draft=null;draftOn=false;try{const x=JSON.parse(await Store.meta('draft')||'null');if(x&&x.uid===me.id&&DRAFTS.indexOf(x.view.v)>=0&&Date.now()-x.at<7*C.DAY)draft=x}catch(e){}}

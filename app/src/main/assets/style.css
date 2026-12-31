@@ -164,3 +164,12 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 @media(min-width:900px){#app.in.ag{display:flex}#app.in.ag nav{flex-direction:row;padding:0;overflow:visible;background:var(--card);border-top:1px solid var(--line);justify-content:center}#app.in.ag nav button{flex:none;flex-direction:column;min-width:130px;color:var(--mute);justify-content:center}#app.in.ag nav button[aria-current=true]{color:var(--ink);background:none}#app.in.ag main>*{max-width:1060px;margin-left:auto;margin-right:auto}}
 /* « + Ajouter », administrateur seulement */
 #dlg .plus{flex:none;border:2px dashed var(--pick);color:var(--pick);font-weight:700}.ppr button.ckp{font-weight:700;text-decoration:underline;white-space:nowrap}
+
+/* 2.15 : espace du chef */
+.pre{white-space:pre-line;overflow-wrap:anywhere}
+.lbs{font-size:13px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}.lbs.w{color:var(--B);border-color:var(--B)}
+.prl{padding:8px 0}.prl b{font-size:24px;line-height:1.2}.prl small{font-size:15px;font-weight:600}.prl i{display:block;height:12px;border-radius:4px;background:var(--soft);margin:6px 0;overflow:hidden}.prl u{display:block;height:100%;background:var(--C);text-decoration:none}.prl span{display:block;color:var(--mute);font-size:14.5px}
+.dsp{display:inline-flex;align-items:center;font-weight:600;font-size:14px}.dsp:before{content:'';width:12px;height:12px;border-radius:50%;border:2px solid var(--mute);margin-right:7px;flex:none}.dsp.ok:before{background:var(--go);border-color:var(--go)}.dsp.pause:before,.dsp.form:before,.dsp.aide:before{background:var(--sel);border-color:var(--sel)}.dsp.non:before{background:var(--mute);border-radius:2px}
+.snz{padding:8px 0}.cff summary{padding:4px 0}#dlg .ls .ppo{color:var(--go)}
+.cfh{grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px}.cfh .tile{min-height:64px;font-size:16px;padding:12px;align-items:flex-start}.cfh .tile:first-child{grid-column:1/-1;font-size:18px}.cfh .tile svg{width:24px;height:24px;margin-right:10px}.cfh .tile span{min-width:0;overflow-wrap:anywhere}@media(min-width:960px){.cfh{grid-template-columns:repeat(5,minmax(0,1fr))}.cfh .tile:first-child{grid-column:auto;font-size:16px}}
+@media(max-width:420px){header .sym{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
