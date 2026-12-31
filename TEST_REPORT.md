@@ -15,7 +15,7 @@ Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.4 : import Excel et CSV, étiquettes QR relues après impression, temps de réparation | 22 / 22 |
 | 2.5 : import des pièces et des quantités, analyse des causes hors ligne et à plusieurs, droits, rapport, passage de 2.4 à 2.5 | 40 / 40 |
 | 2.6 : compteurs, préventif au compteur, relevé hors ligne, compteur remplacé, passage de 2.5 à 2.6 | 32 / 32 |
-| 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 28 / 28 |
+| 2.7 : notifications, réglage, arrêt à la déconnexion ; service de Google simulé | 31 / 31 |
 | 2.9 : BT entre deux agents, cinq rôles, hors ligne, deux clôtures en même temps, réouverture, fiches facultatives, une feuille en deux parties (2.14), PDF, filtres, site, début et fin, relais entre deux postes, pièce, machine écrite à la main | 79 / 79 |
 | 2.10 : feuille remplie directement (360, 320, tablette 800, PC 1100), chaque case, contrôles, reprise après fermeture, relais, clôture hors ligne, deux feuilles hors ligne, 45 interventions, PDF de plusieurs pages, clavier | 62 / 62 |
 | 2.11 : sites, priorités, sous-catégories de pannes, à 320 px | 21 / 21 |

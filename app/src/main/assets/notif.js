@@ -11,7 +11,9 @@ const NOTIF=(()=>{
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});if(me!==who){await s.unsubscribe();return}
   await api({endpoint:s.endpoint,p256dh:b64(s.getKey('p256dh')),auth:b64(s.getKey('auth')),mode:v});sub=s;mode=v;await Store.setMeta(pref(),v)}
  const why=e=>e instanceof C.Err?e.message:e&&e.name==='NotAllowedError'?'Notifications bloquées par le navigateur':'Activation impossible sur cet appareil';
- const open=o=>{if(!me||!Array.isArray(o)||['fail','rca','part','bt','dem','passv','moi','ncv','docv','talk'].indexOf(o[0])<0)return;if(form&&form.dirty){toast('Terminez d’abord votre saisie, puis ouvrez la fiche',true);return}const go1=()=>{if(me&&!(form&&form.dirty))go(o[0],{id:String(o[1])})};if(!$('dlg').hidden)closeDlg();Store.sync().then(go1,go1)};
+ /* Une synchronisation déjà en cours rend la main tout de suite : on attend sa fin, sinon la fiche annoncée n'est pas encore là. */
+ const idle=async()=>{for(let i=0;i<80&&Store.state.busy;i++)await new Promise(r=>setTimeout(r,100))};
+ const open=o=>{if(!me||!Array.isArray(o)||['fail','rca','part','bt','dem','passv','moi','ncv','docv','talk'].indexOf(o[0])<0)return;if(form&&form.dirty){toast('Terminez d’abord votre saisie, puis ouvrez la fiche',true);return}const go1=()=>{if(me&&!(form&&form.dirty))go(o[0],{id:String(o[1])})};if(!$('dlg').hidden)closeDlg();idle().then(()=>Store.sync()).then(go1,go1)};
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)open(e.data.open)});
  return {
   async start(){sub=null;mode='';asked='1';const w=me;if(!can()||me.mustChange)return;try{const v=await Store.meta(pref());asked=await Store.meta('notifask:'+w.id)||'';if(me!==w)return;if(v&&Notification.permission==='granted'){try{await link(v)}catch(e){console.warn('notifications',e.message);const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s&&me===w){sub=s;mode=v}}}}catch(e){console.warn('notifications',e.message)}

@@ -5,6 +5,7 @@
 - Contrôles : première pièce, après intervention, échantillonnage. Une mesure est jugée seulement si l'administrateur a saisi une limite avec le document de l'entreprise. L'application ne propose aucune limite.
 - Documents : fiches avec texte, photos et PDF (5 Mo), validées avant d'être montrées, accès réservé possible à certains services. Recherche par mots. Sous un BT, « Documents utiles » propose des fiches validées et dit pourquoi. « Garder la solution » prépare une fiche depuis un BT.
 - Messages entre services, liés à un BT, une machine, une non-conformité ou un document. Demande de validation, réunion, « J'ai vu » volontaire, transmission au chef. Seuls les services concernés, les personnes prévenues et l'administrateur lisent.
+- Correction : une notification touchée pendant une synchronisation ouvre bien la panne, au lieu de l'accueil.
 - Cinq droits réglables, non donnés au départ, sauf la qualité au rôle Qualité.
 - Base de données : aucun changement de structure. La fonction `api` doit être publiée avant la page.
 
