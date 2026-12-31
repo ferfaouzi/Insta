@@ -40,7 +40,9 @@
 | 3 | Plateforme, lot 2 (2.16) : planning, rapport de poste, rapport du mois, import de la production | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.16 | FAIT le 31 décembre 2026 |
 | 3 | Plateforme, lot 2 : rapport de poste et du mois, import Excel de la production, planning de l'équipe | NON COMMENCÉ |
-| 3 | Plateforme, lot 3 : qualité, documents et base de connaissances, messages entre services | NON COMMENCÉ |
+| 3 | Plateforme, lot 3 (2.17) : qualité, documents et base de connaissances, messages entre services | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
+| 3 | Mise en production de la 2.17 | NÉCESSITE MON AUTORISATION |
+| 3 | Lot 3, suite : messages vocaux, vidéos, 8D et Ishikawa, recherche dans les PDF, comptes fournisseurs | NON COMMENCÉ |
 | 3 | Production en temps réel, TRS | BLOQUÉ : demande une source de l'usine (automate, MES ou ERP), les cadences et les horaires |
 | 3 | Statuts en attente production ou transféré, import des lignes et des câbles | NON COMMENCÉ |
 | 3 | Concepteur de formulaire : libellé, obligatoire, rôle par case | NON COMMENCÉ |

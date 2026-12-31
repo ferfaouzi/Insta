@@ -10,7 +10,7 @@ const py=(c,...a)=>execFileSync('python3',['-W','ignore','-c',c,...a]).toString(
  const dl=async(p,q,n)=>{const [d]=await Promise.all([p.waitForEvent('download'),act(p,q)]),f=path.join(OUT,'18-'+n);await d.saveAs(f);return f},pdf=f=>execFileSync('pdftotext',['-layout',f,'-']).toString(),bad=/NaN|undefined|null|Infinity|\[object/;
  const a=await phone();await login(a,'admin','Depart2027');await sy(a);
  await a.evaluate(async()=>{for(const [n,r,t,px] of [['Agent un','chef','A',{prod:true}],['Agent deux','tech','B',{}]])await act('user',[{name:n,login:n.replace(' ','.').toLowerCase(),role:r,active:true,team:t,px},'Provis2027']);await act('settings',[{lines:['Ligne 1','Ligne 2']}]);form=null;go('home')});await sy(a);
- ok(await a.locator('.cfh .tile').count()===7&&/Rien de renseigné aujourd/.test(await txt(a,'.cfh')),'accueil : Planning et Rapports, rien d’inventé');
+ ok(await a.locator('.cfh .tile').count()===10&&/Rien de renseigné aujourd/.test(await txt(a,'.cfh')),'accueil : Planning et Rapports, rien d’inventé');
 
  /* 1. planning */
  await page(a,'roster');ok(await a.locator('.rc').count()===21&&!await a.locator('.rc.on,.rc.of').count(),'planning vide : trois personnes, sept jours');const U=n=>a.evaluate(x=>C.live(D.u).find(u=>u.name===x).id,n),u1=await U('Agent un'),u2=await U('Agent deux'),t0=await a.evaluate(()=>today());

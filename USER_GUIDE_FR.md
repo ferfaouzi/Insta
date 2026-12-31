@@ -155,3 +155,14 @@ Pour chaque agent : « J'ai besoin d'aide » sur un BT ou dans « Profil », et 
 - **Horaires des postes** : dans « Planning », tout en bas. Ils servent au rapport de poste.
 - **Rapports** : « Rapport de poste » pour un jour et un poste, « Rapport du mois » pour le bilan. PDF ou Excel en bas de la page.
 - **Importer la production** : « Production », « Importer un fichier ». « Télécharger un modèle » donne les titres des colonnes. L'application montre d'abord les lignes acceptées et refusées, avec la raison. Rien n'est enregistré avant votre accord.
+
+## 18. Qualité, documents et messages
+
+Avant de commencer (administrateur) : « Messages », « Ajouter les services courants », puis donnez un service à chaque compte dans « Utilisateurs ». Cochez ensuite les droits dans « Rôles et permissions ».
+
+- **Non-conformité** : depuis un BT, « Déclarer une non-conformité », ou « Qualité ». Indiquez le défaut, ce que vous constatez et le lot. Seule une personne autorisée libère un lot.
+- **Limites de contrôle** : « Qualité », « Limites de contrôle ». Écrivez les limites de vos documents validés et le nom du document.
+- **Contrôle** : « Faire un contrôle ». Un contrôle enregistré ne change plus ; en cas d'erreur, faites-en un autre.
+- **Documents** : une fiche proposée est visible par les autres après validation. La recherche lit les fiches, pas l'intérieur des PDF. Ajoutez seulement des documents que l'usine autorise.
+- **Garder la solution** : sur un BT avec une intervention finie. Relisez avant d'enregistrer. Elle sera proposée sur les prochains BT semblables.
+- **Messages** : « Écrire à un service » depuis un BT ou « Messages ». « J'ai vu » est volontaire. « Transmettre au chef » prévient l'administrateur, qui voit toutes les conversations.

@@ -1,6 +1,6 @@
 'use strict';
 /* Espace administrateur : comptes, rôles et permissions, données de référence. Tout autre compte est refusé par core.js et par le serveur. */
-const LK={sites:'Sites',zones:'Zones',lines:'Lignes',articles:'Articles',cables:'Réf. câbles',teams:'Équipes',posts:'Postes',services:'Services',faults:'Types de panne',causes:'Causes de panne',prios:'Priorités',actions:'Actions rapides',hints:'Résolutions',groups:'Types d’intervention',families:'Familles',plants:'Usines',skills:'Compétences',people:'Personnes'};
+const LK={sites:'Sites',zones:'Zones',lines:'Lignes',articles:'Articles',cables:'Réf. câbles',teams:'Équipes',posts:'Postes',services:'Services',faults:'Types de panne',causes:'Causes de panne',prios:'Priorités',actions:'Actions rapides',hints:'Résolutions',groups:'Types d’intervention',families:'Familles',plants:'Usines',skills:'Compétences',defects:'Défauts qualité',people:'Personnes'};
 const LKUP={zones:['sites','Site'],lines:['zones','Zone']};
 /* ---- « + Ajouter » dans les listes de choix : administrateur seulement (le serveur refuse les autres) ---- */
 const LONE={sites:'un site',zones:'une zone',lines:'une ligne',articles:'un article',cables:'une réf. câble',teams:'une équipe',faults:'un type de panne',causes:'une cause',actions:'une action',hints:'une résolution',skills:'une compétence'};

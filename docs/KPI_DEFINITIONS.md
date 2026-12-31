@@ -41,6 +41,17 @@ Fonctions `shiftReport` et `monthReport`.
 | Comparaison avec le mois précédent | Seulement si le mois est terminé et si les données commencent avant le mois précédent |
 | Effectif prévu | Comptes actifs ayant un poste dans le planning ; les autres sont comptés « sans planning » |
 
+## Qualité (2.17)
+
+| Chiffre | Règle |
+|---|---|
+| Non-conformités ouvertes | Fiches ouvertes, sans les annulées |
+| Lots bloqués, suspects | Dernière décision enregistrée sur les fiches ouvertes |
+| Actions en retard | Actions ni faites ni retirées dont la date est passée |
+| Contrôle conforme | Visuel conforme et aucune mesure hors des limites saisies. Une mesure sans limite n'est pas jugée |
+
+Aucun taux de qualité, PPM ou Cpk n'est calculé : il manque les quantités contrôlées complètes.
+
 Les unités différentes ne sont jamais additionnées. TRS, cadence et temps d'ouverture ne sont pas calculés : il manque la cadence théorique, les horaires et une source de l'usine.
 
 Pas encore calculés, faute de données : respect des délais de réponse, arriéré en heures.

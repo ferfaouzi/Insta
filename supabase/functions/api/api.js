@@ -80,7 +80,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
  /* Raison d'un refus, en clair. */
  const why=(me,k,o,d,end)=>k==='f'&&o?o.status==='cancelled'?'Ce BT a été annulé':o.status==='done'?'Ce BT est déjà clôturé':d.status==='cancelled'&&(o.agent||o.recv)?Core.TAKEN:d.agent&&o.agent&&d.agent!==o.agent?'Ce BT est déjà pris en charge par '+o.agent:end?'Clôture refusée : un autre agent que celui qui a ouvert le BT doit signer':'Droits insuffisants':'Droits insuffisants';
  /* Fiche d'un collègue : ni mot de passe, ni réglages de droits. */
- const pub=(me,k,d)=>{if(k!=='u'||d.id===me.id)return d;const o={...d};delete o.pw;if(!Core.can(me,'users')){delete o.px;delete o.skills}return o};
+ const pub=(me,k,d)=>{if(k!=='u'||d.id===me.id)return d;const o={...d};delete o.pw;if(!Core.can(me,'users')){if(o.px&&typeof o.px.msg==='boolean')o.px={msg:o.px.msg};else delete o.px;delete o.skills}return o};
  async function store(a,b,news){
   if(!Array.isArray(b.docs)||b.docs.length>200)throw new Bad(400,'Demande incorrecte');
   return sql.begin(async q=>{await lock(q);const res=[];
@@ -119,7 +119,7 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
       for(const r of await q`select id,data::text as data from ${T.docs} where kind='b' and data->>'fid'=${x.id}`){const b=JSON.parse(r.data);if(b.no===was){b.no=no;await write(q,'b',r.id,++rev,b,me.id);seen.set('b:'+r.id,{rev,doc:b})}}}}
     ++rev;seen.set(x.k+':'+x.id,{rev,doc:d});wait.set(x.k+':'+x.id,{k:x.k,i:x.id,r:rev,d:JSON.stringify(d)});
     const ch=old?Object.keys({...old.doc,...d}).filter(k=>JSON.stringify(old.doc[k])!==JSON.stringify(d[k])).join(','):'création';
-    if((x.k==='f'||x.k==='n'||x.k==='r'||x.k==='b'||x.k==='d'||x.k==='o')&&!d._del)news.push({k:x.k,old:old&&old.doc,doc:d});
+    if((x.k==='f'||x.k==='n'||x.k==='r'||x.k==='b'||x.k==='d'||x.k==='o'||x.k==='y'||x.k==='k'||x.k==='x')&&!d._del)news.push({k:x.k,old:old&&old.doc,doc:d});
     if(x.k!=='a')trace.push({k:x.k,i:x.id,r:rev,c:d._del?'suppression':ch});
     if(x.k==='s')D.s.main=d;if(x.k==='u'&&x.id===me.id)me=d;res.push(ren?{rev,doc:Core.hideCosts(me,x.k,ren)}:{rev})}
    await flush();return [200,{res}]})}
@@ -128,7 +128,9 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
   /* Personne limitée à ses BT ou à son site : les autres BT, leurs interventions et leurs signatures ne partent pas du serveur. */
   if(a.user.role!=='admin'&&(!Core.can(a.user,'all')||(a.user.only&&a.user.site))){const F={};rows.forEach(r=>{if(r.kind==='f')F[r.id]=JSON.parse(r.data)});const need=[...new Set(rows.filter(r=>r.kind==='i'||r.kind==='b').map(r=>(r.fid=JSON.parse(r.data).fid)).filter(x=>x&&!F[x]))];
    if(need.length)(await sql`select id,data::text as data from ${T.docs} where kind='f' and id in ${sql(need)}`).forEach(r=>{F[r.id]=JSON.parse(r.data)});see=r=>r.kind==='f'?Core.sees(a.user,F[r.id]):r.kind==='i'||r.kind==='b'?!F[r.fid]||Core.sees(a.user,F[r.fid]):true}
-  return [200,{docs:rows.filter(r=>(r.kind!=='a'||audit)&&see(r)&&('qvdow'.indexOf(r.kind)<0||Core.visible(a.user,r.kind,JSON.parse(r.data)))).map(r=>{const d=pub(a.user,r.kind,JSON.parse(r.data));return {k:r.kind,id:r.id,rev:Number(r.rev),doc:Core.hideCosts(a.user,r.kind,d)}}),next:rows.length?Number(rows[rows.length-1].rev):since,more:rows.length===400}]}
+  return [200,{docs:rows.filter(r=>(r.kind!=='a'||audit)&&see(r)&&('qvdowyzjx'.indexOf(r.kind)<0||Core.visible(a.user,r.kind,JSON.parse(r.data)))).map(r=>{let d=pub(a.user,r.kind,JSON.parse(r.data));
+   /* document réservé à d'autres services, ou archivé : l'appareil efface la copie qu'il avait peut-être */
+   if(r.kind==='k'&&!Core.visible(a.user,'k',d))d={id:r.id,_del:true};return {k:r.kind,id:r.id,rev:Number(r.rev),doc:Core.hideCosts(a.user,r.kind,d)}}),next:rows.length?Number(rows[rows.length-1].rev):since,more:rows.length===400}]}
 
  const body=async(req,max)=>{if(+(req.headers.get('content-length')||0)>max)throw new Bad(413,'Envoi trop gros');const t=await req.text();if(t.length>max)throw new Bad(413,'Envoi trop gros');try{const o=JSON.parse(t||'{}');if(o&&typeof o==='object')return o}catch(e){}throw new Bad(400,'Demande incorrecte')};
  const HEAD={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST','Access-Control-Max-Age':'7200','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'};
@@ -147,7 +149,11 @@ export function makeApi({sql,Core,Seed,adminPass,photos,schema='pannes',log=cons
    if(p==='/api/pull')return send(...await pull(a,Math.max(0,parseInt(u.searchParams.get('since'),10)||0)));
    if(p==='/api/live')return send(200,live?await live.info():{});
    const m=/^\/api\/photo\/([A-Za-z0-9_-]{1,80})$/.exec(p);
-   if(m&&post){if(!Core.can(a.user,'create')&&!Core.can(a.user,'work')&&!Core.can(a.user,'part')&&!Core.can(a.user,'close'))throw new Bad(403,'Droits insuffisants');const d=(await body(req,4e6)).data;if(!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d||''))throw new Bad(400,'Photo incorrecte');await photos.put(m[1],d);return send(200,{ok:true})}
+   /* PDF d'un document : envoyé par qui peut proposer un document, lu seulement par qui peut lire la fiche. */
+   if(m&&m[1].slice(0,2)==='dc'){
+    if(post){if(!Core.can(a.user,'doc')&&!Core.can(a.user,'docv'))throw new Bad(403,'Droits insuffisants');const d=(await body(req,76e5)).data;if(!/^data:application\/pdf;base64,JVBERi[A-Za-z0-9+/=]+$/.test(d||''))throw new Bad(400,'Fichier PDF incorrect');await photos.put(m[1],d);return send(200,{ok:true})}
+    const L=await sql`select data::text as data from ${T.docs} where kind='k' and strpos(data->>'files',${m[1]})>0`;if(!L.some(r=>Core.visible(a.user,'k',JSON.parse(r.data))))throw new Bad(404,'Fichier absent')}
+   if(m&&post){if(!Core.can(a.user,'create')&&!Core.can(a.user,'work')&&!Core.can(a.user,'part')&&!Core.can(a.user,'close')&&!['nc','doc','docv','msg'].some(p=>Core.can(a.user,p)))throw new Bad(403,'Droits insuffisants');const d=(await body(req,4e6)).data;if(!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d||''))throw new Bad(400,'Photo incorrecte');await photos.put(m[1],d);return send(200,{ok:true})}
    if(m){const d=await photos.get(m[1]);if(!d)throw new Bad(404,'Photo absente');return new Response(d,{headers:{...HEAD,'Content-Type':'text/plain'}})}
    throw new Bad(404,'Adresse inconnue');
   }catch(e){if(e instanceof Bad)return send(e.code,{error:e.message,...(e.gone?{gone:true}:{})});log(e);return send(500,{error:'Erreur du serveur'})}}}
