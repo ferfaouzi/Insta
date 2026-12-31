@@ -1,6 +1,6 @@
 'use strict';
 /* Outils d'affichage communs : dates, icônes, fenêtres, champs, graphiques, navigation. */
-const VERSION='2.17.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
+const VERSION='2.18.0',C=Core,D=Store.D,N=window.Native||null,$=id=>document.getElementById(id);
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const p2=n=>String(n).padStart(2,'0');
 const dstr=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()};
@@ -39,7 +39,7 @@ const ask=(q,yes,o)=>new Promise(ok=>{o=o||{};
 const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
  openDlg('<div class="hd"><h2>'+h(o.title)+'</h2><button type="button" class="b s t" data-x>Fermer</button></div>'+(items.length>6||o.add||o.search?'<input id="ps" type="search" placeholder="Chercher" aria-label="Chercher" autocomplete="off">':'')+plusBtn(o.plus)+'<div class="ls"></div>'+(o.multi?'<button type="button" class="b p w mt" data-ok>Valider</button>':''),'',()=>ok(null));
  const L=$('dlg').querySelector('.ls'),val=()=>$('ps')?$('ps').value.trim():'';
- const draw=()=>{const q=C.norm(val()),w=q.split(/\s+/),R=items.filter(x=>{const s=C.norm(x.t+' '+(x.s||''));return w.every(y=>s.indexOf(y)>=0)});
+ const draw=()=>{const q=C.norm(val()),w=q.split(/\s+/),R=items.filter(x=>{const s=C.norm(x.t+' '+(x.s||'')+' '+lgText(x.t));return w.every(y=>s.indexOf(y)>=0)});
   const N=o.add&&val()&&!items.some(x=>C.norm(x.t)===q)?'<button type="button" data-new>'+h(o.add)+' « '+h(val())+' »</button>':'';
   L.innerHTML=(o.last?'':N)+R.slice(0,200).map(x=>'<button type="button" data-id="'+h(x.id)+'" aria-pressed="'+sel.has(x.id)+'">'+h(x.t)+(x.s?'<small>'+h(x.s)+'</small>':'')+'</button>').join('')+(o.last?N:'')||'<p class="empty">Aucun résultat</p>'};
  if($('ps'))$('ps').oninput=draw;draw();
@@ -69,7 +69,7 @@ function back(){form=null;const x=hist.pop();view=x||{v:'home',p:{}};render();if
 const leave=async()=>!(form&&form.dirty)||!!(await ask('Quitter sans enregistrer ?','Quitter',{danger:true}));
 window.onBack=()=>{if(!$('scan').hidden){closeScan();return true}if(!$('dlg').hidden){closeDlg();return true}if(!me)return false;
  if(form&&form.dirty){leave().then(y=>{if(y)back()});return true}if(hist.length||(agentOn()?view.v!==agHome().v:view.v!=='home')){back();return true}return false};
-function render(){
+function render(){lgPage();
  $('tip').hidden=true;const app=$('app');
  if(!me){app.className='';app.innerHTML=vLogin();return}
  if(me.mustChange){app.className='';app.innerHTML=vPw(true);return}
@@ -109,7 +109,7 @@ const avSeg=(k,v,L)=>seg(k,v,L.map(a=>[a,lamp(a)]),'v3');
 const hasCam=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 const photoField=(l,k)=>'<div class="fd"><span class="lb">'+l+opt+'</span>'+thumbs(form[k],k)+'<div class="wrap mt">'+(hasCam()?btn('phcam','Prendre une photo','s t','cam',{f:k}):'')+btn('phfile','Choisir une image','s t','',{f:k})+'</div></div>';
 const stockTxt=pid=>{const s=C.stock(D,pid);return s.known?String(s.qty):'à compter'};
-const partsField=()=>'<div class="fd"><span class="lb">Pièces utilisées'+opt+'</span>'+(form.parts||[]).map((x,i)=>'<div class="li"><div>'+h((D.p[x.pid]||x).ref)+'<small>'+h((D.p[x.pid]||x).name)+' · en stock : '+stockTxt(x.pid)+'</small></div><input type="number" min="1" inputmode="numeric" style="width:84px;margin-right:8px" data-pq="'+i+'" value="'+h(x.qty)+'" aria-label="Quantité">'+btn('prm','Retirer','s d','',{i})+'</div>').join('')+btn('padd','Ajouter une pièce','s t mt','plus')+'</div>';
+const partsField=()=>'<div class="fd"><span class="lb">Pièces utilisées'+opt+'</span>'+(form.parts||[]).map((x,i)=>'<div class="li"><div>'+h((D.p[x.pid]||x).ref)+'<small>'+h((D.p[x.pid]||x).name)+' · en stock : '+stockTxt(x.pid)+'</small></div><input type="number" min="1" inputmode="numeric" style="width:84px;margin:0 8px" data-pq="'+i+'" value="'+h(x.qty)+'" aria-label="Quantité">'+btn('prm','Retirer','s d','',{i})+'</div>').join('')+btn('padd','Ajouter une pièce','s t mt','plus')+'</div>';
 /* Barres horizontales : une seule teinte, valeur écrite à droite, touchables quand elles mènent à une liste. */
 const bars=L=>{if(!L.length)return '<p class="mute">Aucune donnée sur cette période.</p>';const mx=Math.max.apply(null,L.map(x=>x.v).concat([1]));return L.map(x=>(x.go?'<button type="button" class="bar" data-act="drill" data-q="'+h(JSON.stringify(x.go))+'">':'<div class="bar">')+'<span class="l"><span>'+h(x.k)+'</span><span>'+h(x.t)+'</span></span><i style="width:'+Math.max(1,x.v/mx*100).toFixed(1)+'%"></i>'+(x.go?'</button>':'</div>')).join('')};
 /* Colonnes par jour, avec la valeur au toucher ou au survol. */

@@ -180,3 +180,68 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .li>.b7{text-align:right}.hh{display:flex;align-items:center}.hh input{flex:1;min-width:0}.hh span{margin:0 10px}.li.now{background:var(--soft)}.li .b7 small{display:block;font-weight:400;color:var(--mute);text-align:right}.kp .k small{display:block;font-size:12.5px;font-weight:400;color:var(--mute)}
 .tks{margin-top:12px}.tk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 28px 10px 0}.tk.me{margin:0 0 10px 28px;background:var(--soft)}.tk .st{margin-left:10px}.tk p{margin:4px 0}.tk small{color:var(--mute);font-size:13.5px}
 .li>div+div{margin-left:10px}
+/* Choix de la langue */
+.lgp{display:flex;flex-wrap:wrap;margin:-4px}.lgp .chip{margin:4px}.lgn .lgp{justify-content:center;margin-bottom:18px}
+[dir=rtl] body{font-family:P,'Noto Sans Arabic','Noto Naskh Arabic',Roboto,system-ui,sans-serif}[dir=rtl] input,[dir=rtl] textarea,[dir=rtl] select{text-align:right}[dir=rtl] textarea,[dir=rtl] .pre,[dir=rtl] .tx{unicode-bidi:plaintext}
+/* Arabe : miroir des règles gauche et droite ci-dessus */
+[dir=rtl] header .sy i{margin-left:7px;margin-right:0}
+[dir=rtl] .kp button,[dir=rtl] .kp div.k{text-align:right}
+[dir=rtl] .b svg{margin-left:8px;margin-right:0}
+[dir=rtl] .chip{text-align:right}
+[dir=rtl] .lamp i{margin-left:7px;margin-right:0}
+[dir=rtl] .it{text-align:right}
+[dir=rtl] .it>.pl,[dir=rtl] .it>.th{margin-left:12px;margin-right:0}
+[dir=rtl] .it .rt{margin-right:10px;margin-left:0;text-align:left}
+[dir=rtl] .it .f>*{margin:0 0 3px 12px}
+[dir=rtl] th{text-align:right}
+[dir=rtl] th button{text-align:right}
+[dir=rtl] td.n{text-align:left}
+[dir=rtl] input[type=checkbox]{margin:0 0 0 10px}
+[dir=rtl] .pk{text-align:right}
+[dir=rtl] .seg button{text-align:right}
+[dir=rtl] .seg button .pl{margin-left:9px;margin-right:0}
+[dir=rtl] .sl i{margin-left:10px;margin-right:0}
+[dir=rtl] .phs .x{left:-4px;right:auto}
+[dir=rtl] .tl{border-right:3px solid var(--line);border-left:0;padding-right:14px;padding-left:0;margin-right:5px;margin-left:0}
+[dir=rtl] .bar{text-align:right}
+[dir=rtl] .bar .l span:first-child{padding-left:12px;padding-right:0}
+[dir=rtl] .bar i{border-radius:4px 0 0 4px}
+[dir=rtl] .sbar i{margin-left:2px;margin-right:0}
+[dir=rtl] .sbar i:first-child{border-radius:0 4px 4px 0}
+[dir=rtl] .sbar i:last-child{border-radius:4px 0 0 4px}
+[dir=rtl] .lg>*{margin-left:18px;margin-right:0}
+[dir=rtl] .sg li button{margin-right:8px;margin-left:0}
+[dir=rtl] .mn button{text-align:right}
+[dir=rtl] .mn svg{margin-left:13px;margin-right:0}
+[dir=rtl] #dlg .ls button{text-align:right}
+@media(min-width:960px){[dir=rtl] nav button span{margin:0 12px 0 0}}
+@media(max-width:639px){[dir=rtl] .wrap.scr{margin-left:-16px;margin-right:0}}
+[dir=rtl] .tile{text-align:right}
+[dir=rtl] .tile svg{margin-left:16px;margin-right:0}
+[dir=rtl] .cnt{margin-right:4px;margin-left:0}
+[dir=rtl] .stp{float:right}
+[dir=rtl] .stp i{margin-left:10px;margin-right:0}
+[dir=rtl] .al.U{border-right-width:6px;border-left-width:1px}
+@media(max-width:359px){[dir=rtl] .wrap.scr{margin-left:-12px;margin-right:0}}
+[dir=rtl] .lk{text-align:right}
+[dir=rtl] .btl{text-align:right}
+[dir=rtl] .btl>*{margin:2px 0 2px 10px}
+[dir=rtl] .ppr td,[dir=rtl] .ppr th{text-align:right}
+[dir=rtl] .ppr .ckk{margin:1px 0 1px 12px}
+[dir=rtl] .ppr .bx{margin-left:5px;margin-right:0}
+[dir=rtl] .ppr .cel{text-align:right}
+[dir=rtl] .ppr button.ckk{padding:4px 6px 4px 10px}
+@media(max-width:480px){[dir=rtl] .shw:not(.a4) .gr th{padding:3px 2px 3px 1px}}
+[dir=rtl] .zmb .chip{margin:0 0 6px 4px}
+[dir=rtl] .ags>*{margin:0 0 4px 8px}
+[dir=rtl] .dsp:before{margin-left:7px;margin-right:0}
+[dir=rtl] .cfh .tile svg{margin-left:10px;margin-right:0}
+[dir=rtl] .li>.b7{text-align:left}
+[dir=rtl] .li .b7 small{text-align:left}
+[dir=rtl] .tk{margin:0 0 10px 28px}
+[dir=rtl] .tk.me{margin:0 28px 10px 0}
+[dir=rtl] .tk .st{margin-right:10px;margin-left:0}
+[dir=rtl] .li>div+div{margin-right:10px;margin-left:0}
+[dir=rtl] [data-act=back] svg,[dir=rtl] .pk svg:last-child{transform:scaleX(-1)}
+[dir=rtl] .ppr .hdr td{text-align:center}
+@media(max-width:480px){.shw:not(.a4) .hdr td:last-child{font-size:10.5px;padding-left:2px;padding-right:2px}}

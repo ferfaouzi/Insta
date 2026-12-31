@@ -28,7 +28,7 @@ const ON={
  /* listes et filtres */
  qs(d){Q.status=d.val;shown=40;redraw()},ftog(){view.p.open=!view.p.open;redraw()},fclr(){Q={status:Q.status};redraw()},sort(d){sort=sort.k===d.k?{k:d.k,d:-sort.d}:{k:d.k,d:d.k==='date'||d.k==='dn'?-1:1};redraw()},days(d){SQ.days=+d.d;redraw()},plow(d){view.p.low=d.v;redraw()},lk(d){view.p.k=d.k;view.p.sub='';view.p.text='';redraw()},subs(d){view.p.sub=d.k;redraw()},async subrm(d){const L=C.clone(cfg().faults),x=L.find(a=>a.fr===d.k);if(!x||!await ask('Retirer « '+x.sub[+d.i]+' » ?','Retirer',{danger:true}))return;x.sub.splice(+d.i,1);if(await act('settings',[{faults:L}],'Retiré'))redraw()},
  /* champs de formulaire */
- seg(d){if(d.k==='theme'){setTheme(d.val);return redraw()}keep();form[d.k]=d.val;redraw()},
+ lang(d){if(form)keep();const L=['i_login','i_pass'].map(i=>[i,$(i)&&$(i).value]);setLang(d.l);redraw();L.forEach(x=>{if(x[1]&&$(x[0]))$(x[0]).value=x[1]})},seg(d){if(d.k==='theme'){setTheme(d.val);return redraw()}keep();form[d.k]=d.val;redraw()},
  cat(d){keep();const i=form.cats.indexOf(d.k);i<0?form.cats.push(d.k):form.cats.splice(i,1);if(form.cats.length>1)form.cats=form.cats.filter(c=>c!=='unk');redraw()},
  async pkeq(){const id=await pick({title:'Quelle machine ?',items:eqItems(),add:view.v==='decl'||(view.v==='ffail'&&!form.edit)?'Machine pas dans la liste :':'',last:true,plus:plusEq()});if(!id)return;keep();if(id.add){form.equipId='';form.equipName=id.add;return redraw()}const e=D.e[id];form.equipId=id;form.equipName='';if(view.v==='ffail'){form.cost=e.cost;form.plant=e.plant||form.plant}redraw()},
  async pkaie(){const id=await pick({title:'Quelle machine ?',items:[{id:'',t:'Aucune machine'}].concat(eqItems())});if(id===null)return;view.p.text=$('i_text').value;view.p.equipId=id;view.p.res=0;redraw()},
@@ -183,7 +183,7 @@ Store.onChange=()=>{if(!me)return;const u=D.u[me.id];if(u&&!u._del){if(!me.sim)m
 Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0])+(L.length>1?' et '+(L.length-1)+' de plus':''),true)};
 (async()=>{
  try{
-  const n=await Store.init();theme=await Store.meta('theme')||'auto';paint();{const z=await Store.meta('zoom');zm=/^[\d.]+$/.test(z)?Math.max(.3,Math.min(2.5,+z)):['lect','larg','page'].indexOf(z)>=0?z:''}lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
+  const n=await Store.init();theme=await Store.meta('theme')||'auto';LG=await Store.meta('lang')||'fr';paint();{const z=await Store.meta('zoom');zm=/^[\d.]+$/.test(z)?Math.max(.3,Math.min(2.5,+z)):['lect','larg','page'].indexOf(z)>=0?z:''}lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
   if(CONFIG.test)document.body.classList.add('essai');
   if(!n&&!Store.server&&CONFIG.server){Store.server=CONFIG.server;await Store.setMeta('server',CONFIG.server);await Store.setMeta('cursor','0')}
   if(!N&&/^http/.test(location.protocol)&&!Store.server){try{const r=await Store.http('/api/health',{url:location.origin,timeout:5000});if(r.app==='insta'){Store.server=location.origin;await Store.setMeta('server',location.origin);await Store.setMeta('cursor','0')}}catch(e){}}

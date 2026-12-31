@@ -14,7 +14,8 @@
 | 2 | Signalement rapide, accueil par rôle, recherche globale, brouillons | FAIT ET TESTÉ |
 | 2 | Nouvelle identité, thème clair et sombre, contrastes AA, écran de 320 px | FAIT ET TESTÉ |
 | 2 | Page installable, ouverture sans réseau, mise à jour | FAIT ET TESTÉ |
-| 2 | Anglais, arabe et écriture de droite à gauche | NON COMMENCÉ |
+| 2 | Anglais, arabe et écriture de droite à gauche : écrans des agents | FAIT ET TESTÉ dans un navigateur (2.18) ; textes arabes à relire par l'usine |
+| 2 | Traduction des écrans de l'administrateur, des PDF et des notifications ; espagnol, allemand, italien | NON COMMENCÉ |
 | 2 | Mise en production de la 2.2 | FAIT ET TESTÉ (26 décembre 2026, ouverte sur un vrai téléphone Android) |
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |
@@ -42,6 +43,7 @@
 | 3 | Plateforme, lot 2 : rapport de poste et du mois, import Excel de la production, planning de l'équipe | NON COMMENCÉ |
 | 3 | Plateforme, lot 3 (2.17) : qualité, documents et base de connaissances, messages entre services | FAIT ET TESTÉ dans un navigateur ; FAIT MAIS NON TESTÉ sur un vrai téléphone |
 | 3 | Mise en production de la 2.17 | FAIT le 31 décembre 2026 |
+| 3 | Mise en production de la 2.18 | NÉCESSITE MON AUTORISATION |
 | 3 | Lot 3, suite : messages vocaux, vidéos, 8D et Ishikawa, recherche dans les PDF, comptes fournisseurs | NON COMMENCÉ |
 | 3 | Production en temps réel, TRS | BLOQUÉ : demande une source de l'usine (automate, MES ou ERP), les cadences et les horaires |
 | 3 | Statuts en attente production ou transféré, import des lignes et des câbles | NON COMMENCÉ |
@@ -56,6 +58,6 @@
 | 4 | Statuts et champs personnalisés, documents | NON COMMENCÉ |
 | 5 | Plusieurs entreprises et sites isolés | NON COMMENCÉ |
 | 6 | Hors ligne, file d'envoi, conflits | FAIT ET TESTÉ (déjà présent en 2.1) |
-| 7 | APK 2.2 | NON COMMENCÉ, après validation de la page Web |
+| 7 | APK 2.18 signé, même clé que la 2.1 | FAIT MAIS NON TESTÉ sur un vrai téléphone (le stockage du téléphone est imité dans ui-21) |
 | 7 | Application Windows | NON COMMENCÉ ; la page installable sous Windows couvre déjà une partie du besoin |
 | 8 | API, capteurs, passerelles industrielles, IA en option | NON COMMENCÉ |

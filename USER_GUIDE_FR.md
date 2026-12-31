@@ -166,3 +166,10 @@ Avant de commencer (administrateur) : « Messages », « Ajouter les services co
 - **Documents** : une fiche proposée est visible par les autres après validation. La recherche lit les fiches, pas l'intérieur des PDF. Ajoutez seulement des documents que l'usine autorise.
 - **Garder la solution** : sur un BT avec une intervention finie. Relisez avant d'enregistrer. Elle sera proposée sur les prochains BT semblables.
 - **Messages** : « Écrire à un service » depuis un BT ou « Messages ». « J'ai vu » est volontaire. « Transmettre au chef » prévient l'administrateur, qui voit toutes les conversations.
+
+## 19. Langues et application Android
+
+- **Choisir la langue** : Français, العربية ou English, en haut de la page de connexion, ou dans « Profil », « Langue ». Le choix est gardé sur l'appareil.
+- **Ce qui est traduit** : les écrans des agents et les listes de départ. L'écran de l'administrateur, les PDF, les fichiers Excel et les notifications restent en français. Les noms, les messages et les valeurs ajoutées par l'usine s'affichent comme ils ont été écrits.
+- **Une erreur de traduction ?** Notez la phrase et l'écran : la correction se fait dans un seul fichier, `langues.js`.
+- **Application Android (APK)** : elle s'installe par-dessus l'ancienne et garde ses données. Sans réseau, vous travaillez sur le téléphone et l'envoi se fait au retour du réseau ; les nouvelles des autres téléphones n'arrivent qu'avec le réseau. Elle ne reçoit pas de notification quand elle est fermée : pour cela, utilisez la page Web.

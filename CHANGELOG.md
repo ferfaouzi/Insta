@@ -1,5 +1,14 @@
 # Journal des changements
 
+## 2.18.0
+- Arabe (de droite à gauche) et anglais pour la page de connexion et tous les écrans des agents. Choix sur la page de connexion ou dans « Profil », gardé sur l'appareil, sans réseau aussi.
+- L'écran de l'administrateur reste en français, même si l'appareil est réglé dans une autre langue.
+- Les valeurs enregistrées ne changent pas : un BT ouvert en arabe se lit en français chez l'administrateur. Les listes de départ (types de panne, travaux, causes) s'affichent traduites. Ce que les personnes écrivent, les noms, les valeurs ajoutées par l'usine, les notifications, les PDF et les fichiers Excel ne sont pas traduits.
+- Une phrase sans traduction reste en français : elle n'est jamais devinée.
+- APK : le choix d'un PDF ou d'un fichier Excel ouvre la bonne liste de fichiers (avant, seulement les images).
+- PDF du BT : un texte arabe est dessiné sur la couleur de la partie.
+- Serveur et base de données : aucun changement.
+
 ## 2.17.0
 - Qualité : non-conformité déclarée depuis un BT ou seule, lot suspect ou bloqué, décision sur le lot réservée à une personne autorisée, recherche de la cause, actions avec un responsable et une date, vérification de l'efficacité, clôture avec conclusion. Historique jamais effacé. PDF et Excel.
 - Contrôles : première pièce, après intervention, échantillonnage. Une mesure est jugée seulement si l'administrateur a saisi une limite avec le document de l'entreprise. L'application ne propose aucune limite.
