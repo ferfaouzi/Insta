@@ -24,9 +24,10 @@ Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.15 : tableau de bord, production, aide, affectation, passation, briefing, quatre comptes, saisie hors ligne, droit retiré, fichiers, 360 px | 55 / 55 |
 | 2.16 : planning, horaires, planning de l'agent, import de production hors ligne, rapport de poste, rapport du mois, fichiers relus, 360 px | 46 / 46 |
 | 2.17 : non-conformité hors ligne, lot bloqué, limites, contrôle, document avec PDF envoyé et relu, solution proposée sur un BT, messages et validation entre deux services, droits, 360 px | 62 / 62 |
-| 2.18 : anglais et allemand, 17 écrans d'agent dans chaque langue à 360 et 320 px, aucune phrase française oubliée sur ces écrans, BT ouvert au doigt en allemand et clôturé au doigt en anglais, valeurs enregistrées inchangées, administrateur en français, hors ligne | 36 / 36 |
+| 2.18 : anglais et allemand, 17 écrans d'agent dans chaque langue à 360 et 320 px, aucune phrase française oubliée sur ces écrans, BT ouvert au doigt en allemand et clôturé au doigt en anglais, valeurs enregistrées inchangées, administrateur en anglais puis en français, hors ligne | 38 / 38 |
+| 2.18 : 68 écrans de l'administrateur en anglais et en allemand, à 360 et 320 px : aucune phrase française oubliée sur ces écrans, rien ne dépasse, données inchangées ; choix de la langue dans « Plus » et « Réglages » | 17 / 17 |
 | 2.18 : fichiers de l'APK avec un stockage de téléphone imité, vrai serveur, photo, PDF, sans réseau, fermeture et réouverture | 11 / 11 |
-| Table des langues : trois colonnes, mêmes nombres, aucun doublon | 8 / 8 |
+| Table des langues : trois colonnes, mêmes nombres, aucun doublon, droits et états traduits | 10 / 10 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
 
 2.2, parcours réel sur l'aperçu publié (Cloudflare et Supabase, base séparée), quatre rôles, avec une photo : 19 / 19. Comptes et données de ce test effacés ensuite.

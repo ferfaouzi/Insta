@@ -14,9 +14,9 @@
 | 2 | Signalement rapide, accueil par rôle, recherche globale, brouillons | FAIT ET TESTÉ |
 | 2 | Nouvelle identité, thème clair et sombre, contrastes AA, écran de 320 px | FAIT ET TESTÉ |
 | 2 | Page installable, ouverture sans réseau, mise à jour | FAIT ET TESTÉ |
-| 2 | Anglais et allemand : écrans des agents | FAIT ET TESTÉ dans un navigateur (2.18) ; textes allemands à relire par l'usine |
+| 2 | Anglais et allemand : écrans des agents et de l'administrateur, choix dans « Plus » | FAIT ET TESTÉ dans un navigateur (2.18) ; textes allemands à relire par l'usine |
 | 2 | Arabe | RETIRÉ à la demande de Faouzi le 1er janvier 2027 |
-| 2 | Traduction des écrans de l'administrateur, des PDF et des notifications ; espagnol, italien | NON COMMENCÉ |
+| 2 | Traduction des PDF, des fichiers Excel et des notifications ; espagnol, italien | NON COMMENCÉ |
 | 2 | Mise en production de la 2.2 | FAIT ET TESTÉ (26 décembre 2026, ouverte sur un vrai téléphone Android) |
 | 3 | Maintenance préventive par date : plans, contrôles, mesures, calendrier, retards, défauts, indicateurs (2.3) | FAIT ET TESTÉ |
 | 3 | Mise en production de la 2.3 | FAIT ET TESTÉ (26 décembre 2026) |

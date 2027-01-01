@@ -179,7 +179,7 @@ Store.onGone=async()=>{if(!me)return;await logout();toast('Ce compte a été dé
 window.addEventListener('online',()=>Store.kick());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(scan&&scan.stream)closeScan()}else{checkSession();if(Store.server&&me)Store.sync()}});
 /* Des fiches sont arrivées du serveur : on ne redessine pas pendant une saisie. */
-Store.onChange=()=>{if(!me)return;const u=D.u[me.id];if(u&&!u._del){if(!me.sim)me=u;Store.user=u}if(agentOn()&&!me.sim){if(Store.pending().denied){denied().then(()=>{if(!form&&$('dlg').hidden)redraw()});return}if(agMoved())return;agRefresh()}if(form||!$('dlg').hidden||!$('scan').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;redraw()};
+Store.onChange=()=>{lgOwn();if(!me)return;const u=D.u[me.id];if(u&&!u._del){if(!me.sim)me=u;Store.user=u}if(agentOn()&&!me.sim){if(Store.pending().denied){denied().then(()=>{if(!form&&$('dlg').hidden)redraw()});return}if(agMoved())return;agRefresh()}if(form||!$('dlg').hidden||!$('scan').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))return;redraw()};
 Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0])+(L.length>1?' et '+(L.length-1)+' de plus':''),true)};
 (async()=>{
  try{

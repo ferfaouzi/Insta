@@ -2,7 +2,9 @@
 
 ## 2.18.0
 - Anglais et allemand pour la page de connexion et tous les écrans des agents. Choix sur la page de connexion ou dans « Profil », gardé sur l'appareil, sans réseau aussi.
-- L'écran de l'administrateur reste en français, même si l'appareil est réglé dans une autre langue.
+- L'interface complète de l'administrateur est aussi en anglais et en allemand.
+- Le choix de la langue est en haut de « Plus », dans « Réglages », dans le profil des agents et sur la page de connexion. Il change tout de suite et reste gardé sur l'appareil.
+- Les PDF, les fichiers Excel et les notifications restent en français.
 - Les valeurs enregistrées ne changent pas : un BT ouvert en allemand se lit en français chez l'administrateur. Les listes de départ (types de panne, travaux, causes) s'affichent traduites. Ce que les personnes écrivent, les noms, les valeurs ajoutées par l'usine, les notifications, les PDF et les fichiers Excel ne sont pas traduits.
 - Une phrase sans traduction reste en français : elle n'est jamais devinée.
 - APK : le choix d'un PDF ou d'un fichier Excel ouvre la bonne liste de fichiers (avant, seulement les images).

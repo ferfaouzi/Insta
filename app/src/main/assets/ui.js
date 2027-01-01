@@ -50,7 +50,7 @@ const pick=o=>new Promise(ok=>{const sel=new Set(o.sel||[]);let items=o.items;
   if(!o.multi)return end(b.dataset.id);sel.has(b.dataset.id)?sel.delete(b.dataset.id):sel.add(b.dataset.id);const y=L.scrollTop;draw();L.scrollTop=y}});
 /* Exécute une opération métier et l'enregistre. Rend null si elle est refusée. */
 async function act(name,args,msg){if(me&&me.sim){toast(SIMNO,true);return null}if(busy)return null;busy=true;
- try{const r=await Store.run(me,name,args);if(D.u[me.id]){me=D.u[me.id];Store.user=me}if(msg)toast(msg);return r||true}
+ try{const r=await Store.run(me,name,args);lgOwn();if(D.u[me.id]){me=D.u[me.id];Store.user=me}if(msg)toast(msg);return r||true}
  catch(e){toast(e instanceof C.Err?e.message:'Erreur inattendue : '+e.message,true);if(!(e instanceof C.Err))console.error(e);return null}
  finally{busy=false}}
 

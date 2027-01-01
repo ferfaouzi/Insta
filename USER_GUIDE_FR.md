@@ -169,7 +169,7 @@ Avant de commencer (administrateur) : « Messages », « Ajouter les services co
 
 ## 19. Langues et application Android
 
-- **Choisir la langue** : Français, English ou Deutsch, en haut de la page de connexion, ou dans « Profil », « Langue ». Le choix est gardé sur l'appareil.
-- **Ce qui est traduit** : les écrans des agents et les listes de départ. L'écran de l'administrateur, les PDF, les fichiers Excel et les notifications restent en français. Les noms, les messages et les valeurs ajoutées par l'usine s'affichent comme ils ont été écrits.
+- **Choisir la langue** : Français, English ou Deutsch, en haut de la page de connexion, ou à tout moment ensuite : en haut de « Plus » ou dans « Réglages » pour l'administrateur, dans « Profil » pour les agents. Le choix est gardé sur l'appareil.
+- **Ce qui est traduit** : tous les écrans, pour les agents et pour l'administrateur, et les listes de départ. Les PDF, les fichiers Excel et les notifications restent en français. Les noms, les messages et les valeurs ajoutées par l'usine s'affichent comme ils ont été écrits.
 - **Une erreur de traduction ?** Notez la phrase et l'écran : la correction se fait dans un seul fichier, `langues.js`.
 - **Application Android (APK)** : elle s'installe par-dessus l'ancienne et garde ses données. Sans réseau, vous travaillez sur le téléphone et l'envoi se fait au retour du réseau ; les nouvelles des autres téléphones n'arrivent qu'avec le réseau. Elle ne reçoit pas de notification quand elle est fermée : pour cela, utilisez la page Web.
