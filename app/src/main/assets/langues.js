@@ -36,11 +36,11 @@ Serveur injoignable. Tout reste enregistré sur cet appareil.|Server unreachable
 Vérification…|Checking…|Prüfung…
 Préparation…|Preparing…|Vorbereitung…
 Ouverture du PDF…|Opening the PDF…|PDF wird geöffnet…
-Nouveau BT|New WO|Neuer Auftrag
-Mes BT|My WOs|Meine Aufträge
+Nouveau BT|New WO|Neu melden
+Mes BT|My WOs|Aufträge
 À traiter|To do|Zu tun
 À traiter ({n})|To do ({n})|Zu tun ({n})
-Actualiser|Refresh|Aktualisieren
+Actualiser|Refresh|Neu laden
 Profil|Profile|Profil
 Équipe|Team|Team
 Équipe ({n})|Team ({n})|Team ({n})
