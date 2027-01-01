@@ -24,7 +24,7 @@ Exécuté le 31 décembre 2026 sur Chromium et un vrai PostgreSQL local, donnée
 | 2.15 : tableau de bord, production, aide, affectation, passation, briefing, quatre comptes, saisie hors ligne, droit retiré, fichiers, 360 px | 55 / 55 |
 | 2.16 : planning, horaires, planning de l'agent, import de production hors ligne, rapport de poste, rapport du mois, fichiers relus, 360 px | 46 / 46 |
 | 2.17 : non-conformité hors ligne, lot bloqué, limites, contrôle, document avec PDF envoyé et relu, solution proposée sur un BT, messages et validation entre deux services, droits, 360 px | 62 / 62 |
-| 2.18 : arabe et anglais, 17 écrans d'agent dans chaque langue à 360 et 320 px, aucune phrase française oubliée sur ces écrans, BT ouvert au doigt en arabe et clôturé au doigt en anglais, valeurs enregistrées inchangées, administrateur en français, hors ligne | 34 / 34 |
+| 2.18 : anglais et allemand, 17 écrans d'agent dans chaque langue à 360 et 320 px, aucune phrase française oubliée sur ces écrans, BT ouvert au doigt en allemand et clôturé au doigt en anglais, valeurs enregistrées inchangées, administrateur en français, hors ligne | 36 / 36 |
 | 2.18 : fichiers de l'APK avec un stockage de téléphone imité, vrai serveur, photo, PDF, sans réseau, fermeture et réouverture | 11 / 11 |
 | Table des langues : trois colonnes, mêmes nombres, aucun doublon | 8 / 8 |
 | Ancienne application 2.1.0 avec le nouveau serveur | 63 / 63 (essai fait pour la 2.2) |
@@ -50,5 +50,5 @@ Simultanéité, sur PostgreSQL local : 50 créations en même temps avec le mêm
 - Lecteur d'écran.
 - Workflow « Publier ».
 - APK 2.18 : construit, signé et vérifié (même signature que la 2.1, version 24), mais pas installé sur un vrai téléphone.
-- Textes arabes et anglais : pas relus par une personne de l'usine.
+- Textes allemands et anglais : pas relus par une personne de l'usine.
 - Charge avec beaucoup d'utilisateurs en même temps.

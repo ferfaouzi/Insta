@@ -183,7 +183,7 @@ Store.onChange=()=>{if(!me)return;const u=D.u[me.id];if(u&&!u._del){if(!me.sim)m
 Store.onAlert=L=>{if(N)N.vibrate();toast('Panne urgente '+L[0].no+' : '+eqOf(L[0])+(L.length>1?' et '+(L.length-1)+' de plus':''),true)};
 (async()=>{
  try{
-  const n=await Store.init();theme=await Store.meta('theme')||'auto';LG=await Store.meta('lang')||'fr';paint();{const z=await Store.meta('zoom');zm=/^[\d.]+$/.test(z)?Math.max(.3,Math.min(2.5,+z)):['lect','larg','page'].indexOf(z)>=0?z:''}lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
+  const n=await Store.init();theme=await Store.meta('theme')||'auto';{const z=await Store.meta('lang');LG=LANGS.some(x=>x[0]===z)?z:'fr'}paint();{const z=await Store.meta('zoom');zm=/^[\d.]+$/.test(z)?Math.max(.3,Math.min(2.5,+z)):['lect','larg','page'].indexOf(z)>=0?z:''}lastBk=await Store.meta('lastBackup');recAvail=!!(await Store.meta('recover'));
   if(CONFIG.test)document.body.classList.add('essai');
   if(!n&&!Store.server&&CONFIG.server){Store.server=CONFIG.server;await Store.setMeta('server',CONFIG.server);await Store.setMeta('cursor','0')}
   if(!N&&/^http/.test(location.protocol)&&!Store.server){try{const r=await Store.http('/api/health',{url:location.origin,timeout:5000});if(r.app==='insta'){Store.server=location.origin;await Store.setMeta('server',location.origin);await Store.setMeta('cursor','0')}}catch(e){}}

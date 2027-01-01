@@ -1,12 +1,12 @@
 # Journal des changements
 
 ## 2.18.0
-- Arabe (de droite à gauche) et anglais pour la page de connexion et tous les écrans des agents. Choix sur la page de connexion ou dans « Profil », gardé sur l'appareil, sans réseau aussi.
+- Anglais et allemand pour la page de connexion et tous les écrans des agents. Choix sur la page de connexion ou dans « Profil », gardé sur l'appareil, sans réseau aussi.
 - L'écran de l'administrateur reste en français, même si l'appareil est réglé dans une autre langue.
-- Les valeurs enregistrées ne changent pas : un BT ouvert en arabe se lit en français chez l'administrateur. Les listes de départ (types de panne, travaux, causes) s'affichent traduites. Ce que les personnes écrivent, les noms, les valeurs ajoutées par l'usine, les notifications, les PDF et les fichiers Excel ne sont pas traduits.
+- Les valeurs enregistrées ne changent pas : un BT ouvert en allemand se lit en français chez l'administrateur. Les listes de départ (types de panne, travaux, causes) s'affichent traduites. Ce que les personnes écrivent, les noms, les valeurs ajoutées par l'usine, les notifications, les PDF et les fichiers Excel ne sont pas traduits.
 - Une phrase sans traduction reste en français : elle n'est jamais devinée.
 - APK : le choix d'un PDF ou d'un fichier Excel ouvre la bonne liste de fichiers (avant, seulement les images).
-- PDF du BT : un texte arabe est dessiné sur la couleur de la partie.
+- PDF du BT : un texte hors alphabet latin est dessiné sur la couleur de la partie.
 - Serveur et base de données : aucun changement.
 
 ## 2.17.0
