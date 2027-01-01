@@ -16,6 +16,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #app{height:100%;display:flex;flex-direction:column}
 /* Aperçu : jamais confondu avec la vraie application */
 .essai{display:flex;flex-direction:column}.essai:before{content:'Aperçu : données d’essai, pas la production';background:#F2B632;color:#16212B;font-size:13px;font-weight:600;text-align:center;padding:4px 8px;flex:none}.essai #app{flex:1;height:auto;min-height:0}
+html[lang=en] .essai:before{content:'Preview: test data, not production'}
+html[lang=de] .essai:before{content:'Vorschau: Testdaten, nicht die Produktion'}
 .boot{margin:auto;color:var(--mute)}
 header{background:var(--brand);color:var(--onbrand);display:flex;align-items:center;padding:0 8px;min-height:58px;flex:none}
 header h1{font-size:18px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
