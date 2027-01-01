@@ -7,8 +7,8 @@ android {
         applicationId "tn.atelier.pannes"   // identique à Pannes 1.2 : la mise à jour garde les données
         minSdk 24
         targetSdk 34
-        versionCode 23
-        versionName "2.17.0"
+        versionCode 24
+        versionName "2.18.0"
     }
     signingConfigs {
         release {

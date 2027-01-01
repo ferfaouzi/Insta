@@ -83,6 +83,7 @@ class Sheet extends Export.Pdf{
   this.txt(h.code,x+W-c+8,y+16,9,1);this.txt('Date : '+BTDATE,x+W-c+8,y+38,8.5);this.c.at=[x+W-c+8,y+53];this.y=this.zy=y+H+12}
  open(h){this.zn='';this.hd=h;this.page()}
  /* Fond rose ou jaune, dessiné sous ce qui est déjà sur la page ; une partie peut continuer sur la page suivante. */
+ back(){return this.zn&&BTZ[this.zn][2]}
  tint(){if(!this.zn||this.y<=this.zy)return;this.rect(this.m-6,this.zy,this.w-2*this.m+12,this.y-this.zy+4,BTZ[this.zn][2]);this.c.unshift(this.c.pop())}
  zone(z){this.tint();if(this.zn)this.y+=10;this.zn=z;if(!z)return;this.room(120);this.zy=this.y;this.txt(BTZ[z][0].toUpperCase()+' : '+BTZ[z][1],this.m,this.y+10,9,1);this.y+=z==='r'?14:10}
  ln(a,b,c,d){this.c.push('.3 .3 .55 RG .8 w '+a.toFixed(1)+' '+(this.h-b).toFixed(1)+' m '+c.toFixed(1)+' '+(this.h-d).toFixed(1)+' l S')}

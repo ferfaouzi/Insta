@@ -16,6 +16,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #app{height:100%;display:flex;flex-direction:column}
 /* Aperçu : jamais confondu avec la vraie application */
 .essai{display:flex;flex-direction:column}.essai:before{content:'Aperçu : données d’essai, pas la production';background:#F2B632;color:#16212B;font-size:13px;font-weight:600;text-align:center;padding:4px 8px;flex:none}.essai #app{flex:1;height:auto;min-height:0}
+html[lang=en] .essai:before{content:'Preview: test data, not production'}
+html[lang=de] .essai:before{content:'Vorschau: Testdaten, nicht die Produktion'}
 .boot{margin:auto;color:var(--mute)}
 header{background:var(--brand);color:var(--onbrand);display:flex;align-items:center;padding:0 8px;min-height:58px;flex:none}
 header h1{font-size:18px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
@@ -180,3 +182,7 @@ summary{font-weight:600;padding:10px 0;cursor:pointer}
 .li>.b7{text-align:right}.hh{display:flex;align-items:center}.hh input{flex:1;min-width:0}.hh span{margin:0 10px}.li.now{background:var(--soft)}.li .b7 small{display:block;font-weight:400;color:var(--mute);text-align:right}.kp .k small{display:block;font-size:12.5px;font-weight:400;color:var(--mute)}
 .tks{margin-top:12px}.tk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 28px 10px 0}.tk.me{margin:0 0 10px 28px;background:var(--soft)}.tk .st{margin-left:10px}.tk p{margin:4px 0}.tk small{color:var(--mute);font-size:13.5px}
 .li>div+div{margin-left:10px}
+/* Choix de la langue */
+.lgp{display:flex;flex-wrap:wrap;margin:-4px}.lgp .chip{margin:4px}.lgn .lgp{justify-content:center;margin-bottom:18px}
+@media(max-width:480px){.shw:not(.a4) .hdr td:last-child{font-size:10.5px;padding-left:2px;padding-right:2px}}
+.ppr button.ckk{text-align:left}

@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 2.18.0
+- Anglais et allemand pour la page de connexion et tous les écrans des agents. Choix sur la page de connexion ou dans « Profil », gardé sur l'appareil, sans réseau aussi.
+- L'interface complète de l'administrateur est aussi en anglais et en allemand.
+- Le choix de la langue est en haut de « Plus », dans « Réglages », dans le profil des agents et sur la page de connexion. Il change tout de suite et reste gardé sur l'appareil.
+- Les PDF, les fichiers Excel et les notifications restent en français.
+- Les valeurs enregistrées ne changent pas : un BT ouvert en allemand se lit en français chez l'administrateur. Les listes de départ (types de panne, travaux, causes) s'affichent traduites. Ce que les personnes écrivent, les noms, les valeurs ajoutées par l'usine, les notifications, les PDF et les fichiers Excel ne sont pas traduits.
+- Une phrase sans traduction reste en français : elle n'est jamais devinée.
+- APK : le choix d'un PDF ou d'un fichier Excel ouvre la bonne liste de fichiers (avant, seulement les images).
+- PDF du BT : un texte hors alphabet latin est dessiné sur la couleur de la partie.
+- Serveur et base de données : aucun changement.
+
 ## 2.17.0
 - Qualité : non-conformité déclarée depuis un BT ou seule, lot suspect ou bloqué, décision sur le lot réservée à une personne autorisée, recherche de la cause, actions avec un responsable et une date, vérification de l'efficacité, clôture avec conclusion. Historique jamais effacé. PDF et Excel.
 - Contrôles : première pièce, après intervention, échantillonnage. Une mesure est jugée seulement si l'administrateur a saisi une limite avec le document de l'entreprise. L'application ne propose aucune limite.

@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
                 if (picker != null) picker.onReceiveValue(null);
                 picker = cb;
                 try {
-                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK);
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(kind(p.getAcceptTypes())), PICK);
                 } catch (ActivityNotFoundException e) {
                     picker = null;
                     cb.onReceiveValue(null);
@@ -61,6 +61,14 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Native");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Type de fichier demandé par la page : photo, PDF, ou tout fichier (Excel, CSV). La page vérifie ensuite le contenu. */
+    static String kind(String[] accept) {
+        String a = "";
+        if (accept != null) for (String x : accept) a += x + ",";
+        if (a.isEmpty() || a.equals(",") || a.startsWith("image/")) return "image/*";
+        return a.startsWith("application/pdf") ? "application/pdf" : "*/*";
     }
 
     File photoDir() { return new File(getFilesDir(), "photos"); }
